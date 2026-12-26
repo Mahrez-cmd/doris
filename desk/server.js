@@ -39,7 +39,7 @@ function visitor(vid) {
 }
 const saveVisitor = v => jwrite(path.join(DATA, 'visitors', v.vid + '.json'), v);
 function say(vid, from, text, extra = {}) {
-  const v = visitor(vid); const m = { n: (v.messages.at(-1)?.n || 0) + 1, at: new Date().toISOString(), from, text: String(text).slice(0, 2000), ...extra };
+  const v = visitor(vid); const m = { n: (v.messages.at(-1)?.n || 0) + 1, at: new Date().toISOString(), from, text: String(text).slice(0, from === 'you' ? 500 : 20000), ...extra };   // visitors: 500; her own lists (30 problems is about 7,000)
   v.messages.push(m); v.messages = v.messages.slice(-300); saveVisitor(v); return m;
 }
 const visitFile = id => path.join(DATA, 'visits', id + '.json');
