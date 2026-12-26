@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Doris Tries Your Shop</title>
+<title>Doris Tests Your Website</title>
 <style>
 :root{--gold:#FFC22E;--ink:#2B1036;--teal:#0FA3A3;--pink:#FF4D97;--sprout:#7DBB2C;--red:#D7193F;--cream:#FFF3E2;--purple:#5A2A8C}
 *{box-sizing:border-box}
@@ -74,6 +74,7 @@ main{max-width:1120px;margin:16px auto;padding:0 12px;display:grid;grid-template
 .m-knot .unravel{stroke-dasharray:6 7;animation:unravel 1.4s ease-in-out both}
 @keyframes unravel{from{stroke-dashoffset:120;opacity:.2}to{stroke-dashoffset:0;opacity:1}}
 @media (prefers-reduced-motion: reduce){.m-knot .unravel{animation:none}}
+.lead{margin:12px 0 4px;font-size:1.1em}
 .m-memory{max-width:100%;background:#eaf7d9;border-color:var(--sprout);border-style:dashed}.m-memory .from{color:#3f6d10}
 .m-desk{max-width:100%;border:none;text-align:center;font-style:italic;color:#4a2a55;background:rgba(255,255,255,.5)}
 .msg img.shot{display:block;max-width:100%;margin-top:8px;border-radius:10px;border:3px solid var(--ink);cursor:zoom-in}
@@ -91,8 +92,8 @@ dialog img{max-width:92vw;max-height:82vh;display:block}
 </head>
 <body>
 <header>
-  <h1>Doris Tries Your Shop</h1>
-  <p>She shops. She gets stuck. She tells you why. You fix it. She rewinds and tries again.</p>
+  <h1>Doris Tests Your Website</h1>
+  <p>Give her a link. She looks round the site, tries its form the awkward ways, and lists what's wrong, worst first, with pictures and how to see each problem again. Fix it, and she checks again.</p>
 </header>
 <div class="band" aria-hidden="true"></div>
 <main>
@@ -110,7 +111,7 @@ dialog img{max-width:92vw;max-height:82vh;display:block}
 
     <div class="card keepcard">
       <h2>Shopkeeper panel</h2>
-      <p class="hint">Your copy of Jolly Jumpers, a pretend shop with a few problems. When Doris tells you what went wrong, flip a switch, then let her try again.</p>
+      <p class="hint">Your copy of Jolly Jumpers, a pretend shop we built with a few real problems in it. When Doris tells you what went wrong, flip a switch, then let her try again.</p>
       <div id="switches"></div>
       <p><a class="btn sprout" id="shoplink" href="#" target="_blank" rel="noopener">Open your shop</a></p>
     </div>
@@ -127,20 +128,24 @@ dialog img{max-width:92vw;max-height:82vh;display:block}
   <section class="card chat" aria-label="Conversation with Doris">
     <div class="chathead"><h2>Chat with Doris</h2><button class="btn sound" id="sound" type="button" hidden aria-pressed="false">🔈 Sound off</button></div>
     <div id="log" aria-live="polite"></div>
+    <h3 class="lead">Test your website</h3>
+    <form class="say" id="say">
+      <label for="text" class="sr">Message</label>
+      <input id="text" autocomplete="off" placeholder="Paste your website's link (or type to Doris)">
+      <button class="btn" type="submit">Send</button>
+    </form>
+    <p class="hint" id="siteinfo">Paste your website's link above. Doris gives you a short code to put on the site, which proves it's yours, then she tests it. She does a few site tests a day.</p>
+    <p class="hint" id="samplesite" hidden>Or try it on your own copy of Snip &amp; Style, a sample booking site we built: <a id="samplelink" href="#" target="_blank" rel="noopener">open it</a> · <a id="sampleowner" href="#" target="_blank" rel="noopener">its settings (put your code here)</a></p>
     <div class="quick">
+      <button class="btn sprout" id="testdemo" type="button">No site yet? Test the jumper shop for me</button>
       <button class="btn pink" id="go" type="button">Send her to the jumper shop</button>
-      <button class="btn sprout" id="testdemo" type="button">Test the jumper shop for me</button>
       <button class="btn" id="why" type="button">Ask: what went wrong?</button>
       <button class="btn red" id="again" type="button">I fixed it: try again</button>
     </div>
-    <form class="say" id="say">
-      <label for="text" class="sr">Message</label>
-      <input id="text" autocomplete="off" placeholder="Or type to Doris, or paste your website's link to have her test it">
-      <button class="btn" type="submit">Send</button>
-    </form>
+
   </section>
 </main>
-<footer>Doris lives on two Fly.io Sprites: a front desk, and a computer she rewinds. She never pays, never uses real details, and only visits the shop on this page.</footer>
+<footer>Doris lives on two Fly.io Sprites: a front desk, and a computer she rewinds. She tests our own jumper shop, or a website its owner has proved is theirs with a code. She never pays, never uses real details, never deletes anything, and stops at a login.</footer>
 <dialog id="zoom"><img alt="What Doris saw at that moment"><form method="dialog"><button class="btn">Close</button></form></dialog>
 <script>
 let voiceOk = false, soundOn = false, first = true, playing = null; const playQ = [];
@@ -195,6 +200,8 @@ async function poll() {
     shopUrl = location.origin + s.shopUrl; $('shoplink').href = s.shopUrl; fixNames = s.fixNames;
     $('brain').textContent = s.brain;
     $('busy').textContent = s.busy === 'you' ? (s.phase === 'rewinding' ? 'Her computer is rewinding and restarting…' : 'Doris is shopping for you right now…') : s.busy ? (s.queue ? `Doris is busy. You are number ${s.queue} in the queue.` : 'Doris is shopping for someone else.') : 'Doris is free.';
+    if (s.sampleSite) { $('samplesite').hidden = false; $('samplelink').href = s.sampleSite.url; $('sampleowner').href = s.sampleSite.owner; }
+    if (s.limits.testsPerDay) $('siteinfo').textContent = `Paste your website's link above. Doris gives you a short code to put on the site, which proves it's yours, then she tests it. She does ${s.limits.testsPerDay} site tests a day for everyone, ${s.limits.testsPerVisitor} each (${s.tests?.all ?? 0} so far today).`;
     $('limits').textContent = `Limits: ${s.limits.stepsPerVisit} steps a visit, ${s.limits.visitsPerDay} visits a day for everyone (${s.today} so far today).${s.box ? ' Finished visits are kept in Box.' : ''}`;
     $('switches').innerHTML = Object.entries(s.fixes).map(([k, on]) => `<div class="switch"><button data-fix="${k}" data-on="${on ? 0 : 1}" class="${on ? 'on' : ''}" aria-pressed="${on}">${on ? 'FIXED' : 'BROKEN'}</button><span>${esc(fixNames[k])}</span></div>`).join('');
     face = s.busy === 'you' ? 'thinking' : s.visit?.outcome === 'stuck' ? 'stuck' : s.visit?.outcome === 'done' ? 'happy' : 'unimpressed';

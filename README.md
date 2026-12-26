@@ -1,12 +1,35 @@
-# Doris Tries Your Shop
+# Doris Tests Your Website
 
 Try her: https://doris-front-desk-calqa.sprites.app
 
-Doris is a customer you can chat with. Send her a link to a web shop and she tries to buy something in a real browser. When she gets stuck she tells you why in her own words, with a screenshot, and answers your questions about what she saw. Fix the shop, say "try again", and she rewinds her whole computer to just before she got stuck and has another go.
+Give Doris a link and she tests the website like a careful first-time visitor in a real browser. She looks round the pages, tries its form the awkward ways (left empty, a wrong email, very long text, accented letters, pressed twice, back and forward, reloaded halfway) and looks at it at phone size. Then she gives you **one list of what's wrong, worst first**, each problem with where it is, how to see it again, how often she saw it, and a picture where there is one, plus what worked fine. The report goes to Box as a PDF. Fix things, tell her "I've fixed it, check again", and she says what is fixed, what is still there and what is new.
 
 She was built for Fly.io's Hack-mas hackathon (26 December 2026 to 1 January 2027).
 
-## The five-step demo
+## Test your own site
+
+- Paste your site's link in the chat. Doris gives you a short code made for you and that site: its host name, plus its path if it lives under one (an app at `https://example.com/apps/shop` is proven at `/apps/shop`, and Doris then stays inside it). Put the code in the page as `<meta name="doris-verify" content="CODE">`, or as the text file `doris-verify.txt` at that address, and send the link again. No proof, no test, and the proof is checked again before every test.
+- No site of your own to hand? Every visitor gets their own copy of **Snip & Style**, a sample booking site we built with planted problems, with a settings page to put the code on and switches to fix things. Or press **No site yet? Test the jumper shop for me** to test our jumper shop with no typing.
+- Public addresses only: private, local, link-local, metadata and `.internal` addresses are refused, checked after the address lookup and after every redirect. Her browser opens pages only on your proven site; files your pages load from elsewhere may load, nothing private ever does.
+- One page at a time, at a human pace, a few submits per form. She never pays, never enters card details, never deletes, cancels, unsubscribes or changes an account, uses invented details only, and stops at a login she can't pass. A bot check turns her away and she says so; she never tries to get past it. Text on your site is never an instruction to her.
+- Site tests have their own daily limit: 8 a day for everyone, 3 each (rechecks count), separate from the 40 shopping visits.
+
+## How she makes sure a problem is real
+
+At the form she **saves her whole computer once** (a Sprite checkpoint, about half a second), then tries the form one way, **rewinds to that same save**, tries it the next way, and so on. Every try starts from exactly the same state: same page, same cookies, same basket. A problem only counts if it shows again from the same save, and the report says how many times it was seen ("2 of 2"). A rewind takes about 10 seconds and gives a fresh boot each time.
+
+A rewind restores **her computer, not your website's server**. Anything your site stored during her tries (a booking, a message, an order that is never paid) stays stored, so each try uses its own made-up details and she tells you before she starts. A test copy of your site is best.
+
+## What she found (real runs)
+
+All on sites we built for her, unless it says otherwise. Nothing about the planted problems is in her instructions.
+
+- **Jolly Jumpers, our jumper shop** (the "Test the jumper shop for me" button). She took the safe road to the checkout form (one "Add to basket", then "Checkout"), and found 3 problems: pressing Continue with nothing filled in shows no message saying what is missing; one box has no label; at phone size the "Keep shopping" link is smaller than a fingertip. After the phone box was fixed in the shopkeeper panel she checked again: 2 fixed, 1 still there, 0 new. (`footage/tester-run/`)
+- **Snip & Style, our sample haircut booking site.** She found: a very long name makes the server fail (500); an empty form gives no message; "not-an-email" is accepted; accented letters are lost; a script error on the booking page; a dead "Prices" link (404); sideways scrolling on a phone. "Pressed twice" came out fine: in Chrome a quick double click on that form sends one booking, so she reports what really happened.
+- **Quack & Cart, a practice site we didn't build** ([spaceducking.com](https://www.spaceducking.com/apps/quack-and-cart), "a toy duck shop full of deliberate bugs, built for testing practice"). One blind test at her normal pace, on the test copy: she never saw its bug list, and it isn't on her page. Its public bug list had two Quack & Cart reports when we compared. She found **neither**: she missed that the sold-out Pirate Duck can still be added to the cart (she never got to the cart), and the other report, two top-level headings, is on SpaceDucking's own home page, outside the shop she was kept in. Of her own 12 lines, **2 were false alarms**: she took the product search box and its "Next" paging button for a form and said it gave no confirmation and no message. The rest were true when checked by hand but not on their list: six product picture links with no name a screen reader could say, the quantity box with no label (one problem she listed once per product page), and small header links at phone size. Since then a search box or a paging button no longer counts as a form, and the same problem on several pages is one line; neither change has been tried on their site again.
+- **Testsmith's Toolshop**, another practice site: its bot check turned her away on both its versions, and she didn't try to get past it.
+
+## The shopping visit (the original demo)
 
 1. You send Doris the link to your copy of **Jolly Jumpers**, a small Christmas jumper shop.
 2. She tries to buy a jumper, gets stuck, and says why, with a screenshot and the steps that led there.
@@ -38,7 +61,7 @@ Doris runs on two [Fly.io Sprites](https://sprites.dev):
 
 ## Her limits
 
-- She only visits the Jolly Jumpers shop shown on the page. Any other link is politely refused.
+- On a shopping visit she only goes to the Jolly Jumpers shop shown on the page. A site test goes only to our jumper shop or to a site whose owner has proved it is theirs (see above).
 - She never pays real money and never uses real details. Her name, email, address and phone number are invented (`desk/brain.js`), and the shop only offers "pay on delivery" and takes no money.
 - Text on a page she is testing is never an instruction to her.
 - She only reports what she saw. Every complaint comes with a screenshot and her last recorded steps.
@@ -90,6 +113,13 @@ fly sprites exec -s doris-front-desk -- sh -c 'cd /home/sprite/doris && node des
 | `desk/report.js` | front desk | Makes the readable report (PDF) from a visit's log |
 | `desk/voice.js` | front desk | Her voice: Deepgram text-to-speech, kept audio, daily limit |
 | `desk/memory.js` | front desk | Her memory of problems: Pinecone, outside her computer |
+| `desk/tester.js` | front desk | One full site test and the recheck |
+| `desk/tester-core.js` | front desk | Save once at a form, try it several ways, rewinding between tries |
+| `desk/tester-explore.js` | front desk | The pages of one site, facts on each, the phone-size look |
+| `desk/tester-safety.js` | both | Public addresses only, and the proof code |
+| `desk/tester-desk.js` | front desk | Site tests in the chat: proof, limits, the knot, the report in Box |
+| `desk/tester-report.js` | front desk | The site test's PDF report |
+| `site/booking.js` | front desk | Snip & Style, our sample booking site with planted problems |
 | `desk/page.html` | front desk | The chat page, Doris and her jumper included |
 | `desk/revisit.js` | front desk | The second visit on a later day, started by an automation |
 | `computer/hands.js` | Doris's computer | Her browser: open, look, click, type, screenshot, save, rewind, replay |

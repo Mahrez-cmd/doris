@@ -17,7 +17,8 @@ function createBooking({ dataDir }) {
   const load = k => { try { return JSON.parse(fs.readFileSync(file(k), 'utf8')); } catch { return { fixes: Object.fromEntries(Object.keys(FIXES).map(f => [f, false])), bookings: [] }; } };
   const store = (k, s) => fs.writeFileSync(file(k), JSON.stringify(s));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const page = (title, body, extra = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Snip &amp; Style</title>
+  // verify: the owner's proof code for Doris, if they have put one on the site
+  const page = (title, body, extra = '', verify = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8">${verify ? `<meta name="doris-verify" content="${esc(verify)}">` : ''}<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Snip &amp; Style</title>
 <style>body{font:17px/1.5 Georgia,serif;margin:0;background:#f6f1ea;color:#2a2320}header{background:#2a2320;color:#f6f1ea;padding:14px 20px}header a{color:#f6f1ea;margin-right:16px}
 main{max-width:620px;margin:20px auto;padding:0 16px}label{display:block;margin:12px 0 4px}input,select,textarea{font:inherit;padding:8px;width:100%;box-sizing:border-box}
 button{font:inherit;margin-top:16px;padding:10px 22px;background:#8a3b2e;color:#fff;border:0;border-radius:6px}.ok{background:#e4f2e4;padding:12px;border-radius:6px}.err{color:#a11}</style>${extra}</head>
@@ -25,13 +26,14 @@ button{font:inherit;margin-top:16px;padding:10px 22px;background:#8a3b2e;color:#
   const body = req => new Promise(ok => { let s = ''; req.on('data', d => { s += d; if (s.length > 20000) req.destroy(); }); req.on('end', () => ok(Object.fromEntries(new URLSearchParams(s)))); });
   async function handle(req, res, { base, key, keeper }) {
     const url = new URL(req.url, 'http://x'); const p = url.pathname.slice(base.length) || '/';
-    const s = load(key); const f = s.fixes;
+    const s = load(key); const f = s.fixes; const pg = (t, b, e = '') => page(t, b, e, s.verify || '');
     const send = (code, html) => { res.writeHead(code, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(html); };
-    if (p === '/' ) return send(200, page('Welcome', `<h1>Snip &amp; Style</h1><p>Haircuts in Snowbury. Book a time online in a minute.</p><p><a href="book">Book a haircut</a></p>${f.phone ? '' : '<table style="width:720px;border-collapse:collapse;margin-top:20px"><tr><th>Opening hours</th><td>Mon 9–5</td><td>Tue 9–5</td><td>Wed 9–8</td><td>Thu 9–5</td><td>Fri 9–5</td></tr></table>'}`));
-    if (p === '/prices') return f.prices ? send(200, page('Prices', '<h1>Prices</h1><p>Cut £25 · Cut and finish £35 · Children £15</p>')) : send(404, page('Not found', '<h1>Page not found</h1>'));
+    if (p === '/doris-verify.txt') { if (!s.verify) return send(404, pg('Not found', '<h1>Page not found</h1>')); res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }); return res.end(s.verify + '\n'); }
+    if (p === '/' ) return send(200, pg('Welcome', `<h1>Snip &amp; Style</h1><p>Haircuts in Snowbury. Book a time online in a minute.</p><p><a href="book">Book a haircut</a></p>${f.phone ? '' : '<table style="width:720px;border-collapse:collapse;margin-top:20px"><tr><th>Opening hours</th><td>Mon 9–5</td><td>Tue 9–5</td><td>Wed 9–8</td><td>Thu 9–5</td><td>Fri 9–5</td></tr></table>'}`));
+    if (p === '/prices') return f.prices ? send(200, pg('Prices', '<h1>Prices</h1><p>Cut £25 · Cut and finish £35 · Children £15</p>')) : send(404, pg('Not found', '<h1>Page not found</h1>'));
     if (p === '/book' && req.method === 'GET') {
       const err = url.searchParams.get('missing');
-      return send(200, page('Book', `<h1>Book a haircut</h1>${err && f.empty ? `<p class="err">Please fill in: ${esc(err)}</p>` : ''}
+      return send(200, pg('Book', `<h1>Book a haircut</h1>${err && f.empty ? `<p class="err">Please fill in: ${esc(err)}</p>` : ''}
 <form method="post" action="book" id="f"><label for="name">Your name</label><input id="name" name="name"><label for="email">Email</label><input id="email" name="email">
 <label for="day">Day</label><select id="day" name="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
 <label for="time">Time</label><select id="time" name="time"><option>10:00</option><option>11:30</option><option>14:00</option><option>16:30</option></select>
@@ -41,20 +43,21 @@ button{font:inherit;margin-top:16px;padding:10px 22px;background:#8a3b2e;color:#
       const b = await body(req); let name = String(b.name || '').trim(); const email = String(b.email || '').trim();
       const missing = [!name && 'your name', !email && 'email'].filter(Boolean);
       if (missing.length) { res.writeHead(303, { location: `book?missing=${encodeURIComponent(missing.join(', '))}` }); return res.end(); }
-      if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(200, page('Book', `<h1>Book a haircut</h1><p class="err">That email address doesn't look right.</p><p><a href="book">Back to the form</a></p>`));
-      if (!f.long && name.length > 60) return send(500, page('Error', '<h1>Internal Server Error</h1>'));
+      if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(200, pg('Book', `<h1>Book a haircut</h1><p class="err">That email address doesn't look right.</p><p><a href="book">Back to the form</a></p>`));
+      if (!f.long && name.length > 60) return send(500, pg('Error', '<h1>Internal Server Error</h1>'));
       if (!f.accents) name = name.replace(/[^\x20-\x7e]/g, '');
       const now = Date.now(); const dup = s.bookings.find(x => x.email === email && x.day === b.day && x.time === b.time && now - x.at < 5000);
       if (!(f.twice && dup)) { await new Promise(ok => setTimeout(ok, 400)); s.bookings.push({ name, email, day: b.day, time: b.time, at: now }); store(key, s); }
       const mine = s.bookings.filter(x => x.email === email).length;
-      return send(200, page('Booked', `<div class="ok"><h1>You're booked!</h1><p>Thank you, ${esc(name)}. ${esc(b.day)} at ${esc(b.time)}.</p><p>Bookings under ${esc(email)}: ${mine}</p></div><p><a href="./">Home</a></p>`));
+      return send(200, pg('Booked', `<div class="ok"><h1>You're booked!</h1><p>Thank you, ${esc(name)}. ${esc(b.day)} at ${esc(b.time)}.</p><p>Bookings under ${esc(email)}: ${mine}</p></div><p><a href="./">Home</a></p>`));
     }
     if (p === '/keeper' && keeper) {
-      if (req.method === 'POST') { const b = await body(req); if (b.fix in FIXES) { s.fixes[b.fix] = b.on === '1'; store(key, s); } res.writeHead(303, { location: 'keeper' }); return res.end(); }
-      return send(200, page('Owner', `<h1>Owner switches</h1>${Object.entries(FIXES).map(([k, t]) => `<form method="post" action="keeper"><input type="hidden" name="fix" value="${k}"><input type="hidden" name="on" value="${f[k] ? 0 : 1}"><button>${f[k] ? 'Fixed' : 'Broken'}</button> ${esc(t)}</form>`).join('')}<p>Bookings so far: ${s.bookings.length}</p>`));
+      if (req.method === 'POST') { const b = await body(req); if (b.fix in FIXES) { s.fixes[b.fix] = b.on === '1'; store(key, s); } if ('verify' in b) { s.verify = String(b.verify).trim().replace(/[^\w-]/g, '').slice(0, 60); store(key, s); } res.writeHead(303, { location: 'keeper' }); return res.end(); }
+      return send(200, pg('Owner', `<h1>Your site's settings</h1><form method="post" action="keeper"><label for="verify">Doris's proof code (goes in a meta tag on every page and in /doris-verify.txt)</label><input id="verify" name="verify" value="${esc(s.verify || '')}"><button>Save the code on my site</button></form><h2>Fixes</h2>${Object.entries(FIXES).map(([k, t]) => `<form method="post" action="keeper"><input type="hidden" name="fix" value="${k}"><input type="hidden" name="on" value="${f[k] ? 0 : 1}"><button>${f[k] ? 'Fixed' : 'Broken'}</button> ${esc(t)}</form>`).join('')}<p>Bookings so far: ${s.bookings.length}</p>`));
     }
-    return send(404, page('Not found', '<h1>Page not found</h1>'));
+    return send(404, pg('Not found', '<h1>Page not found</h1>'));
   }
-  return { handle, load, store, FIXES };
+  const exists = k => fs.existsSync(file(k));
+  return { handle, load, store, exists, FIXES };
 }
 module.exports = { createBooking, FIXES };

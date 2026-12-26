@@ -16,7 +16,7 @@ const short = s => String(s).replace(/\/s\/[\w]+/g, '');
   console.log('impressions:', JSON.stringify(r.impressions.map(i => ({ page: short(i.path), said: i.said, error: i.error }))));
   console.log('cost:', JSON.stringify(r.cost), 'seconds', Math.round(r.ms / 1000));
   // the owner fixes the email check and the accents, then she checks again
-  const site = path.join(DATA, 'sites', key + '.json'); const s = JSON.parse(fs.readFileSync(site, 'utf8')); s.fixes.email = true; s.fixes.accents = true; s.fixes.prices = true; fs.writeFileSync(site, JSON.stringify(s));
+  const site = path.join(process.env.DORIS_SITES_DATA || '/home/sprite/doris/data', 'sites', key + '.json'); const s = JSON.parse(fs.readFileSync(site, 'utf8')); s.fixes.email = true; s.fixes.accents = true; s.fixes.prices = true; fs.writeFileSync(site, JSON.stringify(s));
   console.log('\n(owner fixed: email check, accents, Prices link)');
   const rc = await t.recheck({ before: r, profile });
   console.log('--- RECHECK ---\n' + short(recheckSummary(rc.verdicts)));

@@ -18,10 +18,10 @@ function createSiteTester({ hands, log = () => {}, model = brain }) {
   const core = createTester({ hands, log });
   const cost = { gemini: 0, tokens: 0, rewinds: 0, pages: 0 };
 
-  async function impressions(pages, profile, site, max = 3) {
+  async function impressions(pages, profile, site, scope, max = 3) {
     const out = [];
     for (const p of pages.filter(p => p.status && p.status < 400).slice(0, max)) {
-      const o = await hands('/open', { url: p.url, profile, site }); const shot = await hands('/shot', {});
+      const o = await hands('/open', { url: p.url, profile, site, scope }); const shot = await hands('/shot', {});
       try {
         const r = await model.gemini(IMPRESSION, [{ text: `Page address: ${p.path}\nVisible text:\n${(o.look?.text || '').slice(0, 1500)}` }, { inline_data: { mime_type: 'image/jpeg', data: shot.jpeg } }], IMPRESSION_SCHEMA, 200);
         cost.gemini++; cost.tokens += r.usage?.totalTokenCount || 0;
@@ -41,30 +41,30 @@ function createSiteTester({ hands, log = () => {}, model = brain }) {
   }
 
   // tries: which form tries to do (all by default; a recheck only repeats what failed, plus the normal way)
-  async function run({ start, profile, site, tries, maxPages = 8 }) {
+  async function run({ start, profile, site, scope, tries, maxPages = 8 }) {
     const t0 = Date.now(); cost.gemini = cost.tokens = cost.rewinds = cost.pages = 0;
-    const ex = await explore({ hands, start, profile, site, maxPages, log });
+    const ex = await explore({ hands, start, profile, site, scope, maxPages, log });
     cost.pages = ex.pages.length + ex.phone.length;
     const facts = findings(ex);
     if (ex.botCheck) return { start, at: new Date().toISOString(), ms: Date.now() - t0, botCheck: ex.botCheck, pages: ex.pages.map(p => ({ path: p.path, status: p.status })), problems: [], impressions: [], cost: { ...cost }, form: null, pictures: { phone: [], pages: [] } };
     const formPage = ex.pages.find(p => p.form && p.status < 400);
     let c = null;
     if (formPage) {
-      c = await core.run({ url: formPage.url, profile, site, tries: tries ? TRIES.filter(t => tries.includes(t.id)) : TRIES, label: 'form' });
+      c = await core.run({ url: formPage.url, profile, site, scope, tries: tries ? TRIES.filter(t => tries.includes(t.id)) : TRIES, label: 'form' });
       cost.rewinds = c.rewinds.length;
     }
     const problems = [...(c ? fromCore(c, formPage.path) : []), ...facts.filter(f => !(c && c.problems.some(p => p.key === f.key)))]
       .sort((a, b) => a.severity - b.severity);
-    const imp = process.env.DORIS_STANDIN === '1' ? [] : await impressions(ex.pages, profile + '-fresh', site);   // the stand-in test copy uses no AI   // a fresh browser: nothing she did in the test shows
+    const imp = process.env.DORIS_STANDIN === '1' ? [] : await impressions(ex.pages, profile + '-fresh', site, scope);   // the stand-in test copy uses no AI   // a fresh browser: nothing she did in the test shows
     return { start, at: new Date().toISOString(), ms: Date.now() - t0, pages: ex.pages.map(p => ({ path: p.path, status: p.status, ms: p.ms, form: p.form, login: p.login })), notVisited: ex.notVisited,
-      form: formPage ? { path: formPage.path, save: c.save, rewinds: c.rewinds.map(r => ({ before: r.before, ms: r.ms, newBoot: r.bootBefore !== r.bootAfter })), results: c.results, fine: c.fine, notRepeated: c.notRepeated } : null,
-      problems, impressions: imp, cost: { ...cost }, pictures: { phone: ex.phone.map(p => ({ path: p.path, png: p.png })), pages: ex.pages.filter(p => p.png).map(p => ({ path: p.path, png: p.png })) } };
+      form: formPage ? { tries: c.results.map(x => ({ n: x.n, try: x.try, again: !!x.again, before: x.jpegBefore, after: x.jpeg, placesBefore: x.placesBefore, placesAfter: x.placesAfter })), path: formPage.path, save: c.save, rewinds: c.rewinds.map(r => ({ before: r.before, ms: r.ms, newBoot: r.bootBefore !== r.bootAfter })), results: c.results, fine: c.fine, notRepeated: c.notRepeated } : null,
+      problems, impressions: imp, cost: { ...cost }, pictures: { phone: ex.phone.map(p => ({ path: p.path, jpeg: p.jpeg, size: p.size })), pages: ex.pages.filter(p => p.jpeg).map(p => ({ path: p.path, status: p.status, jpeg: p.jpeg, places: p.places, size: p.size, from: ex.linksFrom[p.url] || null })) } };
   }
 
   // After "I've fixed it": repeat each problem and say fixed, still there or new.
-  async function recheck({ before, profile, site }) {
+  async function recheck({ before, profile, site, scope }) {
     const tries = ['normal', ...new Set(before.problems.filter(p => p.try).map(p => p.try))];
-    const after = await run({ start: before.start, profile, site, tries });
+    const after = await run({ start: before.start, profile, site, scope, tries });
     const keys = new Set(after.problems.map(p => p.key));
     const verdicts = before.problems.map(p => ({ ...p, now: keys.has(p.key) ? 'still there' : 'fixed' }));
     const fresh = after.problems.filter(p => !before.problems.some(b => b.key === p.key)).map(p => ({ ...p, now: 'new' }));

@@ -11,10 +11,14 @@ let fails = 0; const check = (ok, what) => { console.log(ok ? 'PASS' : 'FAIL', w
   const secret = 'test-secret', code = s.codeFor(secret, 'visitorA', 'example.com');
   check(code !== s.codeFor(secret, 'visitorB', 'example.com') && code !== s.codeFor(secret, 'visitorA', 'other.example.com'), 'the code differs per visitor and per host');
   const fake = pages => async u => pages[u] ? { ok: true, status: 200, text: pages[u] } : { ok: true, status: 404, text: '' };
-  check((await s.proven({ url: 'https://example.com/shop', visitor: 'visitorA', secret, fetcher: fake({ 'https://example.com/doris-verify.txt': code + '\n' }) })).ok, 'proof by text file');
+  check((await s.proven({ url: 'https://example.com/', visitor: 'visitorA', secret, fetcher: fake({ 'https://example.com/doris-verify.txt': code + '\n' }) })).ok, 'proof by text file');
   check((await s.proven({ url: 'https://example.com/', visitor: 'visitorA', secret, fetcher: fake({ 'https://example.com/': `<head><meta name="doris-verify" content="${code}"></head>` }) })).ok, 'proof by meta tag');
   check(!(await s.proven({ url: 'https://example.com/', visitor: 'visitorB', secret, fetcher: fake({ 'https://example.com/doris-verify.txt': code }) })).ok, "another visitor's code does not count");
   check(!(await s.proven({ url: 'https://example.com/', visitor: 'visitorA', secret, fetcher: fake({}) })).ok, 'no proof, no test');
+  const cs = s.codeFor(secret, 'visitorA', 'example.com', '/apps/shop');
+  check(s.scopeOf('https://example.com/apps/shop/') === '/apps/shop' && s.scopeOf('https://example.com/') === '' && s.scopeOf('https://example.com/apps/shop/index.html') === '/apps/shop', 'the site path is taken from the link');
+  check((await s.proven({ url: 'https://example.com/apps/shop/', visitor: 'visitorA', secret, fetcher: fake({ 'https://example.com/apps/shop/doris-verify.txt': cs }) })).ok, 'an app under a path is proven at its own path');
+  check(!(await s.proven({ url: 'https://example.com/apps/other/', visitor: 'visitorA', secret, fetcher: fake({ 'https://example.com/apps/shop/doris-verify.txt': cs }) })).ok, "a code for one path doesn't prove another path");
   delete process.env.DORIS_PRACTICE;
   check(!(await s.proven({ url: 'https://practicesoftwaretesting.com/', visitor: 'v', secret, fetcher: fake({}) })).ok, 'the practice site is refused outside the test copy');
   process.env.DORIS_PRACTICE = '1';

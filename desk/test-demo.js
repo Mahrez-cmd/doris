@@ -33,6 +33,7 @@ const isEnd = m => m.outcome || /used all \d+ steps|couldn't|could not|brain did
   const first = await waitFor(isEnd);
   result.phases.first = { outcome: first.m.outcome || 'other', text: first.m.text, shot: first.m.shot, evidence: first.m.evidence, ms: Date.now() - t0 };
   if (first.m.outcome !== 'stuck') { result.verdict = `she did not get stuck the first time (${first.m.outcome || first.m.text})`; return finish(result); }
+  for (let i = 0; i < 120 && (await api('/api/state')).busy; i++) await new Promise(ok => setTimeout(ok, 1000));   // ask once her go has really ended (her memory may still be looking)
   await api('/api/chat', { text: QUESTION });
   const ans = await waitFor(m => m.from === 'doris' || m.from === 'standin' || (m.from === 'desk' && /couldn't answer/.test(m.text)));
   result.phases.answer = { question: QUESTION, from: ans.m.from, text: ans.m.text };

@@ -19,7 +19,8 @@ const SHOP_INTERNAL = process.env.DORIS_SHOP || 'http://shop--doris-front-desk.s
 const LIMITS = { stepsPerVisit: Number(process.env.DORIS_STEPS || 30), stepsPerRetry: 20, visitsPerDay: Number(process.env.DORIS_DAILY || 40), voicePerDay: Number(process.env.DORIS_VOICE_DAILY || 200), voicePerVisitor: 40, questionsPerVisitor: 10, questionsPerDay: Number(process.env.DORIS_QUESTIONS || 150) };
 for (const d of ['visitors', 'visits', 'shots', 'footage']) fs.mkdirSync(path.join(DATA, d), { recursive: true });
 const shop = createShop({ dataDir: DATA });
-const booking = createBooking({ dataDir: DATA });
+const booking = createBooking({ dataDir: process.env.DORIS_SITES_DATA || DATA });   // the test copy shares the live sample sites, which are public at /s/<site>
+const siteKey = vid => { const v = visitor(vid); if (!v.siteKey) { v.siteKey = crypto.randomBytes(5).toString('hex'); saveVisitor(v); } if (!booking.exists(v.siteKey)) booking.store(v.siteKey, booking.load(v.siteKey)); return v.siteKey; };
 const voice = voiceMod.create(DATA);
 const REVISIT_TOKEN_FILE = path.join(DATA, 'revisit-token');
 if (!fs.existsSync(REVISIT_TOKEN_FILE)) fs.writeFileSync(REVISIT_TOKEN_FILE, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
@@ -286,7 +287,8 @@ async function chat(vid, text, host) {
   say(vid, 'you', text);
   const link = shopLinkFor(vid, text, host);
   // a link to someone's own site: a site test (with proof). Links to this page or Doris's own shop never are.
-  const ownHost = h => { try { const u = new URL(String(text).match(/https?:\/\/[^\s<>"']+/i)[0]); return [h, 'localhost', '127.0.0.1'].includes(u.host) || u.hostname === (h || '').split(':')[0] || u.hostname === new URL(SHOP_INTERNAL).hostname || /\.sprites?\.(app|dev|internal)$/i.test(u.hostname); } catch { return true; } };
+  const ownHost = h => { try { const u = new URL(String(text).match(/https?:\/\/[^\s<>"']+/i)[0]); if (/^\/s\/[\w-]+(\/|$)/.test(u.pathname) && u.protocol === 'https:') return false;   // our public sample sites can be tested like anyone's site, with a proof code
+    return [h, 'localhost', '127.0.0.1'].includes(u.host) || u.hostname === (h || '').split(':')[0] || u.hostname === new URL(SHOP_INTERNAL).hostname || /\.sprites?\.(app|dev|internal)$/i.test(u.hostname); } catch { return true; } };
   if (link?.bad && !ownHost(host) && await T.chat(vid, text)) return;
   if (link?.bad) return say(vid, 'desk', 'Doris only visits the Jolly Jumpers shop shown on this page. That keeps her out of trouble, and keeps strangers from sending her anywhere else.');
   if (link) { visitor(vid).lastKind = 'visit'; const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); } return enqueue({ kind: 'visit', vid, url: link.url, record }); }
@@ -323,12 +325,17 @@ const json = (res, code, o) => { res.writeHead(code, { 'content-type': 'applicat
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
+    // Snip & Style, our sample booking site: each visitor's copy is public at /s/<site>/ so it can be tested like
+    // anyone's site (with a proof code). No cookie, no settings here: those are only at /site/v/<visitor>/keeper.
+    const pub = url.pathname.match(/^\/s\/([a-f0-9]{10})(\/.*)?$/);
+    if (pub && !booking.exists(pub[1])) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found'); }
+    if (pub) { if (!pub[2]) { res.writeHead(301, { location: `/s/${pub[1]}/` }); return res.end(); } return booking.handle(req, res, { base: `/s/${pub[1]}`, key: pub[1], keeper: false }); }
     let vid = cookies(req).desk_vid; const fresh = !/^[a-f0-9]{16}$/.test(vid || '');
     if (fresh) vid = crypto.randomBytes(8).toString('hex');
     const setCookie = fresh ? { 'set-cookie': `desk_vid=${vid}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly` } : {};
     if (url.pathname === '/' && req.method === 'GET') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...setCookie }); return res.end(PAGE); }
     const bsm = url.pathname.match(/^\/site\/v\/([\w-]+)(\/.*)?$/);   // the visitor's own copy of the sample booking site, with owner switches
-    if (bsm) { if (bsm[1] !== vid) { res.writeHead(303, { location: `/site/v/${vid}/`, ...setCookie }); return res.end(); } return booking.handle(req, res, { base: `/site/v/${vid}`, key: vid, keeper: true }); }
+    if (bsm) { if (bsm[1] !== vid) { res.writeHead(303, { location: `/site/v/${vid}/keeper`, ...setCookie }); return res.end(); } return booking.handle(req, res, { base: `/site/v/${vid}`, key: siteKey(vid), keeper: true }); }
     const sm = url.pathname.match(/^\/shop\/v\/([\w-]+)(\/.*)?$/);
     if (sm) { if (sm[1] !== vid) { res.writeHead(303, { location: `/shop/v/${vid}/`, ...setCookie }); return res.end(); } return shop.handle(req, res, { base: `/shop/v/${vid}`, key: vid, keeper: true }); }
     if (url.pathname === '/api/state') {
@@ -337,7 +344,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...setCookie });
       return res.end(JSON.stringify({ vid, shopUrl: `/shop/v/${vid}/`, messages: v.messages.filter(m => m.n > after), fixes: shop.load(vid).fixes, fixNames: FIXES,
         busy: busy ? (busy.vid === vid ? 'you' : 'someone') : null, queue: queuePos(vid), brain: (await brain.connected()) ? `Gemini (${brain.MODEL}) via Fly.io connector` : 'STAND-IN (not AI, not Doris)',
-        limits: { ...LIMITS, ...T.LIM }, today: countToday(), tests: T.used(vid), phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
+        limits: { ...LIMITS, ...T.LIM }, today: countToday(), tests: T.used(vid), sampleSite: { url: `https://${req.headers.host}/s/${siteKey(vid)}/`, owner: `/site/v/${vid}/keeper` }, phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
         visit: last && { id: last.id, outcome: last.outcome, steps: last.steps.map(s => ({ n: s.n, what: `${s.action.kind} ${s.label || '(no label)'}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'changed' : 'nothing changed', shot: s.shot ? `${last.id}/${s.shot}` : null })), saves: last.saves.length, rewinds: last.rewinds } }));
     }
     if (url.pathname === '/api/chat' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); json(res, 200, { ok: true }); return chat(vid, b.text, req.headers.host); }

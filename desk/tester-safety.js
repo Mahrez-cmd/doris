@@ -9,7 +9,8 @@
 'use strict';
 const dns = require('dns').promises, net = require('net'), crypto = require('crypto');
 
-const PRACTICE = ['with-bugs.practicesoftwaretesting.com', 'practicesoftwaretesting.com'];
+// practice sites made for testing practice (test copy only): Testsmith's Toolshop, Spaceducking's Quack & Cart, the Sweet Shop
+const PRACTICE = ['with-bugs.practicesoftwaretesting.com', 'practicesoftwaretesting.com', 'www.spaceducking.com', 'sweetshop.netlify.app'];
 const practiceOn = () => process.env.DORIS_PRACTICE === '1';
 
 function privateV4(ip) {
@@ -54,23 +55,26 @@ async function safeGet(raw, { sameHost = true, max = 200000 } = {}) {
   return { ok: false, reason: 'too many redirects', url };
 }
 
-const codeFor = (secret, visitor, host) => 'doris-' + crypto.createHmac('sha256', secret).update(`${visitor}|${host.toLowerCase()}`).digest('hex').slice(0, 20);
+// The code is made for one visitor and one site: its host, plus the path it lives under if it isn't at the root
+// (an app at https://host/apps/shop is proven at /apps/shop, and Doris then stays inside /apps/shop).
+const codeFor = (secret, visitor, host, scope = '') => 'doris-' + crypto.createHmac('sha256', secret).update(`${visitor}|${host.toLowerCase()}${scope}`).digest('hex').slice(0, 20);
+const scopeOf = url => { const p = new URL(url).pathname.replace(/\/[^/]*\.[a-z0-9]+$/i, '').replace(/\/+$/, ''); return p; };
 
 // Is this visitor allowed to test this site? Returns { ok, host, how, reason, code }
 async function proven({ url, visitor, secret, fetcher = safeGet }) {
   const chk = await publicAddress(url); if (!chk.ok) return { ok: false, reason: chk.reason };
-  const host = chk.host, code = codeFor(secret, visitor, host);
-  if (PRACTICE.includes(host)) return practiceOn() ? { ok: true, host, how: 'practice site (its makers invite testers)' } : { ok: false, host, reason: 'that practice site is only used on the test copy' };
-  const origin = new URL(url).origin;
+  const host = chk.host, scope = scopeOf(url), code = codeFor(secret, visitor, host, scope);
+  if (PRACTICE.includes(host)) return practiceOn() ? { ok: true, host, scope, how: 'practice site (its makers invite testers)' } : { ok: false, host, reason: 'that practice site is only used on the test copy' };
+  const origin = new URL(url).origin + scope;
   const file = await fetcher(origin + '/doris-verify.txt').catch(e => ({ ok: false, reason: e.message }));
-  if (file.ok && file.status === 200 && file.text.split(/\s+/).includes(code)) return { ok: true, host, how: 'doris-verify.txt', code };
+  if (file.ok && file.status === 200 && file.text.split(/\s+/).includes(code)) return { ok: true, host, scope, how: 'doris-verify.txt', code };
   const home = await fetcher(origin + '/').catch(e => ({ ok: false, reason: e.message }));
   if (home.ok && home.status === 200) {
     const metas = [...home.text.matchAll(/<meta\b[^>]*>/gi)].map(m => m[0]);
-    if (metas.some(m => /name\s*=\s*["']?doris-verify["']?/i.test(m) && new RegExp(`content\\s*=\\s*["']?${code}["']?`, 'i').test(m))) return { ok: true, host, how: 'meta tag', code };
+    if (metas.some(m => /name\s*=\s*["']?doris-verify["']?/i.test(m) && new RegExp(`content\\s*=\\s*["']?${code}["']?`, 'i').test(m))) return { ok: true, host, scope, how: 'meta tag', code };
   }
-  if (!home.ok && !file.ok) return { ok: false, host, code, reason: `could not reach the site: ${home.reason || file.reason}` };
-  return { ok: false, host, code, reason: 'the proof code was not found on the site' };
+  if (!home.ok && !file.ok) return { ok: false, host, scope, code, reason: `could not reach the site: ${home.reason || file.reason}` };
+  return { ok: false, host, scope, code, reason: 'the proof code was not found on the site' };
 }
 
-module.exports = { publicAddress, safeGet, proven, codeFor, privateIp, PRACTICE };
+module.exports = { publicAddress, safeGet, proven, codeFor, scopeOf, privateIp, PRACTICE };

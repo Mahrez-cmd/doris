@@ -7,6 +7,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { createSiteTester, summary, recheckSummary } = require('./tester');
 const safety = require('./tester-safety');
 const report = require('./tester-report');
+const memory = require('./memory');
 
 function create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf, SHOP_INTERNAL, plain }) {
   const LIM = { testsPerDay: Number(process.env.DORIS_TESTS || 8), testsPerVisitor: Number(process.env.DORIS_TESTS_EACH || 3) };
@@ -26,7 +27,7 @@ function create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf, SHO
     return null;
   }
   const WARN = 'Before she starts: Doris fills in forms with made-up details, so she may leave a few made-up entries on your site (a booking, a message, an order that is never paid). A test copy of your site is best. She never pays, never deletes anything, and stops at a login.';
-  const codeFor = (vid, host) => safety.codeFor(SECRET, vid, host);
+  const codeFor = (vid, host, scope = '') => safety.codeFor(SECRET, vid, host, scope);
   // shown: what the visitor recognises, without private addresses or her private copy's key
   const shown = (s, job) => String(s ?? '').replace(new RegExp(SHOP_INTERNAL.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'), 'g'), '').replace(/\/v\/[\w-]+/g, '').replace(/^$/, '/');
 
@@ -40,12 +41,12 @@ function create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf, SHO
     const no = allowed(vid); if (no) { say(vid, 'desk', no); return true; }
     const p = await safety.proven({ url: m[0], visitor: vid, secret: SECRET });
     if (!p.ok) {
-      const code = p.code || codeFor(vid, chk.host);
-      say(vid, 'desk', `To let Doris test ${chk.host}, show her it's yours. Put this on your site's front page:\n<meta name="doris-verify" content="${code}">\nor make a text file at https://${chk.host}/doris-verify.txt containing just:\n${code}\nThen send the link again. (${p.reason}.) The code only works for you and for ${chk.host}.\n${WARN}`, { proof: { host: chk.host, code } });
+      const code = p.code || codeFor(vid, chk.host, safety.scopeOf(m[0])), where = chk.host + (p.scope ?? safety.scopeOf(m[0]));
+      say(vid, 'desk', `To let Doris test ${where}, show her it's yours. Put this in the <head> of the page at that link:\n<meta name="doris-verify" content="${code}">\nor make a text file at https://${where}/doris-verify.txt containing just:\n${code}\nThen send the link again. (${p.reason}.) The code only works for you and for ${where}.\n${WARN}`, { proof: { host: where, code } });
       return true;
     }
-    say(vid, 'desk', `${chk.host} is yours (${p.how}). ${WARN}`);
-    mark(vid, 'test'); enqueue({ kind: 'test', vid, url: m[0], host: p.host, site: p.host });
+    say(vid, 'desk', `${p.host}${p.scope} is yours (${p.how}). ${WARN}`);
+    mark(vid, 'test'); enqueue({ kind: 'test', vid, url: m[0], host: p.host + p.scope, site: p.host, scope: p.scope });
     return true;
   }
   // The one press for judges and anyone without a site: the same full test on the visitor's own jumper shop.
@@ -79,22 +80,46 @@ function create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf, SHO
     if (job.kind === 'recheck') {
       before = jread(path.join(DIR, visitor(vid).lastTest + '.json'), null); if (!before) return say(vid, 'desk', 'There is no earlier test to check again.');
       say(vid, 'doris', `Right, checking ${before.host} again: the problems from last time, the form the normal way, and anything new.`);
-      rc = await t.recheck({ before: before.result, profile, site: before.site }); r = rc.after;
+      if (before.memory?.saved && await memory.connected()) {   // the note from the first test, read back from outside her computer
+        let found = 0; for (let i = 1; i <= before.result.problems.length; i++) { const h = await memory.has(`site-${before.id}#${i}`).catch(() => ({ ok: false })); if (h.ok && h.found) found++; }
+        const rw = before.result.form?.rewinds?.length || 0;
+        say(vid, 'memory', found ? `Doris's memory is kept outside her computer: she still has her notes on ${found === before.result.problems.length ? `all ${found}` : `${found} of the ${before.result.problems.length}`} problem${before.result.problems.length === 1 ? '' : 's'} from your last test, after ${rw} rewinds of her computer.` : "Doris's memory couldn't find her notes from last time, so she is going by the test record.", { memory: { found, of: before.result.problems.length } });
+      }
+      rc = await t.recheck({ before: before.result, profile, site: before.site, scope: before.scope || '' }); r = rc.after;
       say(vid, 'doris', shown(recheckSummary(rc.verdicts)));
+      { const c = k => rc.verdicts.filter(x => x.now === k).length; say(vid, 'doris', `${c('fixed')} fixed, ${c('still there')} still there, ${c('new')} new.`, { speak: true }); }
     } else {
-      say(vid, 'doris', `Testing ${job.host}: I'll look round, find a form, tie a knot there and try it every way I can think of.`);
-      r = await t.run({ start: job.url, profile, site: job.site, tries: job.site ? ['normal', 'empty', 'email', 'long', 'accents', 'twice'] : undefined });
+      say(vid, 'doris', `Testing ${job.host}: I'll look round, find a form, tie a knot there and try it every way I can think of.`, { speak: true });
+      r = await t.run({ start: job.url, profile, site: job.site, scope: job.scope || '', tries: job.site ? ['normal', 'empty', 'email', 'long', 'accents', 'twice'] : undefined });
       say(vid, 'doris', shown(summary(r)));
+      if (r.problems.length) say(vid, 'doris', `${r.problems.length} problem${r.problems.length === 1 ? '' : 's'}. The worst: ${shown(r.problems[0].what)}.`, { speak: true });
     }
     const pictures = {}; for (const p of r.problems) if (p.picture) pictures[p.key] = p.picture;
-    const strip = x => JSON.parse(JSON.stringify(x, (k, v) => ['png', 'jpeg', 'picture'].includes(k) ? undefined : v));
-    const rec = { id, kind: job.kind, host: before?.host || job.host, site: before?.site ?? job.site, demo: before?.demo ?? !!job.demo, start: r.start, result: strip(r), recheckOf: before?.id || null, verdicts: rc ? strip(rc.verdicts) : null };
+    const strip = x => JSON.parse(JSON.stringify(x, (k, v) => ['png', 'jpeg', 'jpegBefore', 'picture'].includes(k) || (typeof v === 'string' && v.length > 5000) ? undefined : v));   // pictures are kept as files, not in the record
+    const rec = { id, kind: job.kind, host: before?.host || job.host, site: before?.site ?? job.site, scope: before?.scope ?? job.scope ?? '', demo: before?.demo ?? !!job.demo, start: r.start, result: strip(r), recheckOf: before?.id || null, verdicts: rc ? strip(rc.verdicts) : null };
     fs.writeFileSync(path.join(DIR, id + '.json'), JSON.stringify(rec, null, 1));
+    try {   // the pictures from this one test, kept with it (good-quality JPEG)
+      const pd = path.join(DIR, id); fs.mkdirSync(pd, { recursive: true }); const put = (n, b64) => b64 && fs.writeFileSync(path.join(pd, n), Buffer.from(b64, 'base64'));
+      (r.form?.tries || []).forEach(x => { put(`try-${String(x.n).padStart(2, '0')}-${x.try}${x.again ? '-again' : ''}-before.jpg`, x.before); put(`try-${String(x.n).padStart(2, '0')}-${x.try}${x.again ? '-again' : ''}-after.jpg`, x.after); });
+      r.pictures.pages.forEach((x, i) => put(`page-${String(i + 1).padStart(2, '0')}.jpg`, x.jpeg));
+      r.pictures.phone.forEach((x, i) => put(`phone-${String(i + 1).padStart(2, '0')}.jpg`, x.jpeg));
+      const tryName = x => `try-${String(x.n).padStart(2, '0')}-${x.try}${x.again ? '-again' : ''}`;
+      fs.writeFileSync(path.join(pd, 'pictures.json'), JSON.stringify({
+        note: 'Places are CSS pixels from the top left of the full-page picture; pictures are at device scale 1.',
+        pages: r.pictures.pages.map((x, i) => ({ file: `page-${String(i + 1).padStart(2, '0')}.jpg`, path: shown(x.path), status: x.status, size: x.size, places: x.places,
+          deadLinkFrom: x.status >= 400 && x.from ? { page: shown(x.from.from), text: x.from.text, box: x.from.box } : undefined })),
+        phone: r.pictures.phone.map((x, i) => ({ file: `phone-${String(i + 1).padStart(2, '0')}.jpg`, path: shown(x.path), width: x.size?.w, screen: x.size?.vw, slidesSideways: x.size ? x.size.w > x.size.vw + 2 : null })),
+        tries: (r.form?.tries || []).map(x => ({ n: x.n, try: x.try, again: x.again, before: tryName(x) + '-before.jpg', after: tryName(x) + '-after.jpg', placesBefore: x.placesBefore, placesAfter: x.placesAfter })) }, null, 1));
+    } catch (e) { console.error('pictures', e.message); }
     const v = visitor(vid); if (job.kind === 'test') v.lastTest = id; saveVisitor(v);
+    if (job.kind === 'test' && r.problems.length && await memory.connected()) {   // her memory, outside her computer: each problem she found
+      let saved = 0; for (const [i, p] of r.problems.entries()) { const m = await memory.remember({ id: `site-${id}#${i + 1}`, text: shown(p.what), page: `${rec.host} ${shown(p.where)}`, at: rec.result.at }).catch(e => ({ ok: false, reason: e.message })); if (m.ok) saved++; }
+      rec.memory = { saved, of: r.problems.length }; fs.writeFileSync(path.join(DIR, id + '.json'), JSON.stringify(rec, null, 1));
+    }
     // the report in Box, made only from the result
     try {
       const html = report.build(r, { site: rec.host, shown: s => shown(s), recheck: rc, pictures });
-      const file = await pdf(html); fs.mkdirSync(path.join(DATA, 'reports'), { recursive: true }); fs.writeFileSync(path.join(DATA, 'reports', `test-${id}.pdf`), file);
+      const file = await pdf(html); fs.mkdirSync(path.join(DATA, 'reports'), { recursive: true }); fs.writeFileSync(path.join(DATA, 'reports', `test-${id}.pdf`), file); fs.writeFileSync(path.join(DATA, 'reports', `test-${id}.html`), html);
       const files = [{ name: 'report.pdf', data: file, type: 'application/pdf', replace: true }, { name: 'notes.json', data: JSON.stringify({ ...rec, start: shown(rec.start) }, (k, val) => typeof val === 'string' ? shown(val) : val, 1), type: 'application/json', replace: true }];
       let n = 0; for (const p of r.problems) if (p.picture && n < 20) { const [, mime, b64] = p.picture.match(/^data:(image\/\w+);base64,(.*)$/) || []; if (b64) files.push({ name: `problem-${++n}.${mime.endsWith('png') ? 'png' : 'jpg'}`, data: Buffer.from(b64, 'base64'), type: mime }); }
       const b = await box.saveFiles(`site test ${id}`, files);

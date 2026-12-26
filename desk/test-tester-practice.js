@@ -14,7 +14,7 @@ const hands = async (p, body, ms = 180000) => { const r = await fetch(HANDS + p,
   console.log('allowed?', JSON.stringify(ok)); if (!ok.ok) process.exit(1);
   const key = 'practice' + Date.now().toString(36);
   const t = createSiteTester({ hands, log: e => console.log(JSON.stringify(e)) });
-  const r = await t.run({ start, profile: 'tester-' + key, site: ok.host, tries: ['normal', 'empty', 'email', 'accents'], maxPages: 8 });
+  const r = await t.run({ start, profile: 'tester-' + key, site: ok.host, scope: new URL(start).pathname.replace(/\/?$/, ''), tries: ['normal', 'empty', 'email', 'accents'], maxPages: 8 });
   console.log('\n--- HER REPORT ---\n' + summary(r));
   console.log('pages:', r.pages.map(p => `${p.path} ${p.status} ${p.ms}ms${p.form ? ' form' : ''}${p.login ? ' login' : ''}`).join(' | '));
   console.log('impressions:', JSON.stringify(r.impressions));

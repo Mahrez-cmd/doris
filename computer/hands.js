@@ -30,7 +30,7 @@ const allowed = u => { try { const x = new URL(u); return (x.protocol === 'http:
 // pages open only on that one host; files a page needs may come from other public addresses; nothing private,
 // local or internal is ever reached, checked here again after the address lookup (cached per host for a minute).
 const { publicAddress } = require('./tester-safety');
-let site = null; const pub = new Map();
+let site = null, scope = ''; const pub = new Map();
 async function isPublic(host) { const c = pub.get(host); if (c && Date.now() - c.at < 60000) return c.ok; const r = await publicAddress('https://' + host + '/'); pub.set(host, { ok: r.ok, at: Date.now() }); return r.ok; }
 async function allowedReq(u, nav) {
   if (allowed(u) || u.startsWith('data:') || u.startsWith('blob:')) return true;
@@ -38,7 +38,7 @@ async function allowedReq(u, nav) {
   let x; try { x = new URL(u); } catch { return false; }
   if (!/^https?:$/.test(x.protocol) || x.username || x.password) return false;
   const host = x.hostname.toLowerCase();
-  if (nav && host !== site) { signals.push({ type: 'left the site', text: `a page tried to go to ${host}`.slice(0, 200) }); return false; }
+  if (nav && (host !== site || !(x.pathname === scope || x.pathname.startsWith(scope + '/')))) { signals.push({ type: 'left the site', text: `a page tried to go to ${host}${x.pathname}`.slice(0, 200) }); return false; }
   return isPublic(host);
 }
 const run = (cmd, args, timeout = 120000) => new Promise(done => execFile(cmd, args, { timeout, maxBuffer: 8e6 }, (e, out, err) => done({ code: e ? (e.code ?? 1) : 0, out: String(out), err: String(err) })));
@@ -68,7 +68,7 @@ let signals = [];
 async function shut() { if (ctx) { const c = ctx; ctx = null; page = null; await c.close().catch(() => {}); } }
 
 async function goto(url) {
-  if (!allowed(url) && !(site && new URL(url).hostname.toLowerCase() === site && await isPublic(site))) throw new Error('that address is not on the approved list');
+  if (!allowed(url) && !(site && new URL(url).hostname.toLowerCase() === site && (new URL(url).pathname + '/').startsWith(scope + '/') && await isPublic(site))) throw new Error('that address is not on the approved list');
   signals = []; const t0 = Date.now();
   const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
   const ms = Date.now() - t0;
@@ -83,7 +83,7 @@ async function survey({ phone } = {}) {
   const f = await page.evaluate(() => {
     const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
     const clean = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-    const links = [...document.querySelectorAll('a[href]')].filter(vis).map(a => ({ text: clean(a.innerText || a.getAttribute('aria-label')), href: a.href }));
+    const links = [...document.querySelectorAll('a[href]')].filter(vis).map(a => { const r = a.getBoundingClientRect(); return { text: clean(a.innerText || a.getAttribute('aria-label')), href: a.href, box: [Math.round(r.left + scrollX), Math.round(r.top + scrollY), Math.round(r.width), Math.round(r.height)] }; });
     const unlabelled = [...document.querySelectorAll('input,select,textarea')].filter(e => e.type !== 'hidden' && !['submit', 'button'].includes(e.type) && vis(e)).filter(e => !(e.labels && [...e.labels].some(l => clean(l.innerText))) && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')).map(e => ({ kind: e.tagName.toLowerCase(), placeholder: clean(e.getAttribute('placeholder')), near: clean(e.previousElementSibling?.innerText || e.parentElement?.innerText).slice(0, 60) }));
     const nameless = [...document.querySelectorAll('button,[role=button],input[type=submit],a[href]')].filter(vis).filter(e => !clean(e.innerText || e.value || e.getAttribute('aria-label') || e.getAttribute('title'))).length;
     const W = innerWidth;
@@ -93,8 +93,9 @@ async function survey({ phone } = {}) {
     return { width: W, links, unlabelled, nameless, sideways, scrollWidth: document.documentElement.scrollWidth, cutOff, tiny };
   });
   const png = phone ? (await page.screenshot({ type: 'png', fullPage: true })).toString('base64') : undefined;
+  const jpeg = phone ? (await page.screenshot({ type: 'jpeg', quality: 90, fullPage: true })).toString('base64') : undefined;   // full width too, for a page that slides sideways
   if (phone) await page.setViewportSize(recording ? { width: 800, height: 900 } : { width: 1000, height: 760 });
-  return { ok: true, facts: f, png, address: new URL(page.url()).pathname };
+  return { ok: true, facts: f, png, jpeg, address: new URL(page.url()).pathname };
 }
 async function settle() { await page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {}); if (site) await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {}); await page.waitForTimeout(600); }
 
@@ -114,7 +115,7 @@ async function look() {
       const labels = e.labels ? [...e.labels].map(l => clean(l.innerText)).filter(Boolean) : [];
       let label = kind === 'link' || kind === 'button' ? clean(e.innerText || e.value || e.getAttribute('aria-label')) : clean(labels.join(' ') || e.getAttribute('aria-label') || e.getAttribute('placeholder'));
       const x = { ref, kind, label };
-      if (kind === 'text box') { x.value = clean(e.value); if (type === 'password') x.secret = true; }
+      if (kind === 'text box') { x.value = clean(e.value); if (type === 'password') x.secret = true; if (type === 'search' || e.getAttribute('role') === 'searchbox' || e.closest('[role=search]') || /search|find|filter/i.test(label || '')) x.search = true; }
       if (kind === 'checkbox' || kind === 'radio') x.checked = e.checked;
       if (kind === 'dropdown') { x.value = clean(e.options[e.selectedIndex]?.text); x.options = [...e.options].map(o => clean(o.text)); }
       els.push(x);
@@ -231,13 +232,19 @@ const routes = {
   'GET /status': async () => ({ ok: true, boot: BOOT, uptime: uptime(), open: !!page, address: page ? new URL(page.url()).pathname : null, allow: ALLOW }),
   'POST /open': async b => {
     // site: the host of a website the front desk has checked; anything else turns site mode off
-    if (b.site) { const h = String(b.site).toLowerCase(); if (!(await isPublic(h))) throw new Error('that site is not a public address'); site = h; } else site = null;
+    if (b.site) { const h = String(b.site).toLowerCase(); if (!(await isPublic(h))) throw new Error('that site is not a public address'); site = h; scope = String(b.scope || '').replace(/\/+$/, ''); } else { site = null; scope = ''; }
     await launch(b.profile, b.record); const g = await goto(b.url); return { ok: true, status: g.status, ms: g.ms, look: await look(), png: recording ? await full() : undefined, signals: signals.splice(0) }; },
   'POST /survey': survey,
   'POST /capture': async () => { if (!page) throw new Error('the browser is not open'); return { ok: true, png: await full() }; },
   'POST /look': async () => ({ ok: true, look: await look() }),
   'POST /act': act,
-  'POST /shot': async () => { if (!page) throw new Error('the browser is not open'); return { ok: true, jpeg: (await page.screenshot({ type: 'jpeg', quality: 60 })).toString('base64') }; },
+  'POST /shot': async b => {
+    if (!page) throw new Error('the browser is not open'); const q = Math.min(95, Math.max(30, Number(b?.quality) || 60));
+    // places: where each box, button and link is, in the picture's own pixels (CSS px; full: from the page's top left)
+    const places = b?.places ? await page.evaluate(full => [...document.querySelectorAll('input,select,textarea,button,a[href],[role=button]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.type !== 'hidden'; }).slice(0, 80).map(e => { const r = e.getBoundingClientRect(); const lab = e.labels && e.labels[0] ? e.labels[0].innerText : ''; return { kind: e.tagName.toLowerCase() === 'a' ? 'link' : /button|submit/.test(e.type) || e.tagName === 'BUTTON' ? 'button' : 'box', label: (lab || e.innerText || e.value || e.getAttribute('aria-label') || e.getAttribute('placeholder') || '').trim().slice(0, 60), x: Math.round(r.left + (full ? scrollX : 0)), y: Math.round(r.top + (full ? scrollY : 0)), w: Math.round(r.width), h: Math.round(r.height) }; }), !!b.full) : undefined;
+    const size = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight, vw: innerWidth, vh: innerHeight }));
+    return { ok: true, jpeg: (await page.screenshot({ type: 'jpeg', quality: q, fullPage: !!b?.full })).toString('base64'), places, size };
+  },
   'POST /save': save,
   'POST /rewind': async b => {
     if (!/^v\d+$/.test(b.to || '')) throw new Error('which save?');
@@ -248,7 +255,7 @@ const routes = {
     setTimeout(() => execFile('sprite-env', ['checkpoint', 'restore', b.to], () => {}), 300);
     return { ok: true, rewinding: b.to, boot: BOOT };
   },
-  'POST /resume': async b => { if (b.site) { const h = String(b.site).toLowerCase(); if (!(await isPublic(h))) throw new Error('that site is not a public address'); site = h; } else site = null; await launch(b.profile, b.record); await goto(b.url); const steps = Array.isArray(b.steps) ? b.steps : []; const replayed = await replay(steps); return { ok: true, replayed, verified: await verify(steps), look: await look() }; },
+  'POST /resume': async b => { if (b.site) { const h = String(b.site).toLowerCase(); if (!(await isPublic(h))) throw new Error('that site is not a public address'); site = h; scope = String(b.scope || '').replace(/\/+$/, ''); } else { site = null; scope = ''; } await launch(b.profile, b.record); await goto(b.url); const steps = Array.isArray(b.steps) ? b.steps : []; const replayed = await replay(steps); return { ok: true, replayed, verified: await verify(steps), look: await look() }; },
   'POST /forget': forget,
   'POST /close': async () => { await shut(); return { ok: true }; },
 };
