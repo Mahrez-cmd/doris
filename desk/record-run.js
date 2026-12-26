@@ -25,7 +25,7 @@ const nap = ms => new Promise(ok => setTimeout(ok, ms));
   const api = async (p, body, headers = {}) => (await page.request.fetch(DESK + p, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', ...headers }, data: body ? JSON.stringify(body) : undefined })).json();
   const st0 = await api('/api/state'); const vid = st0.vid;
   console.log('visitor', vid, 'brain', st0.brain);
-  console.log('record-next', JSON.stringify(await api('/api/record-next', {}, { 'x-revisit-token': token })));
+  console.log('record-next', (await fetch('http://127.0.0.1:8079/record-next', { method: 'POST', headers: { 'content-type': 'application/json', 'x-revisit-token': token }, body: JSON.stringify({ vid }) })).status);
   await api('/api/keeper', { fix: 'phone', on: false }); await api('/api/keeper', { fix: 'delivery', on: true }); await api('/api/keeper', { fix: 'confirm', on: true });
 
   const shots = [], keeper = {}; let n = 0, visitId = null, outDir = null;

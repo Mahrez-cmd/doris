@@ -12,7 +12,7 @@ const nap = ms => new Promise(ok => setTimeout(ok, ms));
 (async () => {
   for (let i = 0; i < 60; i++) { try { if ((await fetch(DESK + '/health')).ok) break; } catch {} await nap(2000); }
   const v0 = JSON.parse(fs.readFileSync(path.join(DATA, 'visitors', vid + '.json'), 'utf8')).visits.length;
-  const r = await fetch(DESK + '/api/revisit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-revisit-token': token }, body: JSON.stringify({ vid }) });
+  const r = await fetch('http://127.0.0.1:' + (process.env.PRIVATE_PORT || 8079) + '/revisit', { method: 'POST', headers: { 'content-type': 'application/json', 'x-revisit-token': token }, body: JSON.stringify({ vid }) });
   console.log(new Date().toISOString(), 'revisit asked:', r.status, await r.text());
   for (let i = 0; i < 300; i++) {
     await nap(3000);

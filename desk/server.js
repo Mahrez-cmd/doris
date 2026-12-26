@@ -11,12 +11,15 @@ const { doris } = require('./doris');
 const DATA = process.env.DORIS_DATA || path.join(__dirname, '..', 'data');
 const HANDS = process.env.DORIS_HANDS || 'http://hands--mcp-doris-computer.sprite.internal';
 const SHOP_INTERNAL = process.env.DORIS_SHOP || 'http://shop--doris-front-desk.sprite.internal';
-const LIMITS = { stepsPerVisit: Number(process.env.DORIS_STEPS || 30), stepsPerRetry: 20, visitsPerDay: Number(process.env.DORIS_DAILY || 40) };
+const LIMITS = { stepsPerVisit: Number(process.env.DORIS_STEPS || 30), stepsPerRetry: 20, visitsPerDay: Number(process.env.DORIS_DAILY || 40), questionsPerVisitor: 10, questionsPerDay: Number(process.env.DORIS_QUESTIONS || 150) };
 for (const d of ['visitors', 'visits', 'shots', 'footage']) fs.mkdirSync(path.join(DATA, d), { recursive: true });
 const shop = createShop({ dataDir: DATA });
 const REVISIT_TOKEN_FILE = path.join(DATA, 'revisit-token');
 if (!fs.existsSync(REVISIT_TOKEN_FILE)) fs.writeFileSync(REVISIT_TOKEN_FILE, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
 const REVISIT_TOKEN = fs.readFileSync(REVISIT_TOKEN_FILE, 'utf8').trim();
+
+// Error texts shown on the page never carry an address.
+const plain = e => String(e?.message || e).replace(/https?:\/\/\S+/g, '(address hidden)').replace(/[\w-]+--[\w-]+\.sprite\.internal\S*/g, '(address hidden)').slice(0, 200);
 
 // ---------- small stores ----------
 const jread = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
@@ -75,7 +78,7 @@ async function pump() {
   if (busy || !queue.length) return;
   const job = queue.shift(); busy = job; countToday(1);
   try { await (job.kind === 'retry' ? retry(job) : visit(job)); }
-  catch (e) { say(job.vid, 'desk', `Something broke on the way: ${e.message}`); console.error(e); }
+  catch (e) { say(job.vid, 'desk', `Something broke on the way: ${plain(e)}`); console.error(e); }
   finally { busy = null; setImmediate(pump); }
 }
 
@@ -106,7 +109,7 @@ async function loop(visitRec, look, budget) {
   while (used < budget) {
     let d;
     try { d = await brain.decide({ look, steps: visitRec.steps, notes: visitRec.notes, goal: visitRec.goal, left: budget - used }); }
-    catch (e) { visitRec.outcome = 'brain error'; storeVisit(visitRec); return say(vid, 'desk', `Doris's brain didn't answer: ${e.message}`); }
+    catch (e) { visitRec.outcome = 'brain error'; storeVisit(visitRec); return say(vid, 'desk', `Doris's brain didn't answer: ${plain(e)}`); }
     const from = d.by === 'stand-in' ? 'standin' : 'doris';
     visitRec.calls.push({ at: new Date().toISOString(), by: d.by, model: d.model, ms: d.ms, tries: d.tries, usage: d.usage, prompt: d.prompt, reply: d.reply || JSON.stringify({ say: d.say, action: d.action, complaint: d.complaint }) });
     if (d.noticed) { visitRec.notes.push(`On ${look.address.replace(/^\/v\/[\w-]+/, '') || '/'}: ${d.noticed}`); }
@@ -223,7 +226,7 @@ async function ask(vid, question) {
   const v = visitor(vid); const visitRec = v.visits.length ? loadVisit(v.visits.at(-1)) : null;
   let jpeg = null; if (visitRec?.finalShot) try { jpeg = fs.readFileSync(path.join(DATA, 'shots', visitRec.id, visitRec.finalShot)).toString('base64'); } catch {}
   try { const a = await brain.answer({ question, visit: visitRec, look: visitRec?.lastLook, jpeg }); say(vid, a.by === 'stand-in' ? 'standin' : 'doris', a.text); if (visitRec) { visitRec.calls.push({ at: new Date().toISOString(), by: a.by, model: a.model, ms: a.ms, usage: a.usage, question, reply: a.text }); storeVisit(visitRec); } }
-  catch (e) { say(vid, 'desk', `Doris couldn't answer just now: ${e.message}`); }
+  catch (e) { console.error('answer failed:', e.message); say(vid, 'desk', "Doris couldn't answer just now. Please try again in a minute."); }
 }
 
 // ---------- what the person types ----------
@@ -243,8 +246,14 @@ async function chat(vid, text, host) {
   if (link) { const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); } return enqueue({ kind: 'visit', vid, url: link.url, record }); }
   if (/\b(try again|retry|go again|have another go|try it again)\b/i.test(text)) return enqueue({ kind: 'retry', vid });
   if (busy?.vid === vid) return say(vid, 'desk', "She's concentrating. Ask her when she's finished this go.");
-  return ask(vid, text);
+  // Questions use the AI too, so they have their own limits: one at a time each, 10 a day each, 150 a day for everyone.
+  const f = path.join(DATA, 'days.json'), d = jread(f, {}), qk = `questions ${today()}`, vk = `questions ${today()} ${vid}`;
+  if (asking.has(vid)) return say(vid, 'desk', 'One question at a time, please. She is still answering the last one.');
+  if ((d[vk] || 0) >= LIMITS.questionsPerVisitor || (d[qk] || 0) >= LIMITS.questionsPerDay) return say(vid, 'desk', "Doris has answered all the questions she's allowed today. She'll be back tomorrow.");
+  d[qk] = (d[qk] || 0) + 1; d[vk] = (d[vk] || 0) + 1; jwrite(f, d);
+  asking.add(vid); try { return await ask(vid, text); } finally { asking.delete(vid); }
 }
+const asking = new Set();
 
 // ---------- web ----------
 const svgCache = new Map();
@@ -294,21 +303,23 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/health') return json(res, 200, { ok: true });
     const dm = url.pathname.match(/^\/doris\/(unimpressed|thinking|stuck|happy)-([012])-(full|bust)\.svg$/);
     if (dm) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); return res.end(dorisSvg(dm[1], Number(dm[2]), dm[3])); }
-    if (url.pathname === '/api/record-next' && req.method === 'POST') {   // marks this visitor's next visit as a recording for the film
-      const given = String(req.headers['x-revisit-token'] || '');
-      if (given.length !== REVISIT_TOKEN.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(REVISIT_TOKEN))) return json(res, 403, { error: 'no' });
-      const v = visitor(vid); v.recordNext = true; saveVisitor(v); return json(res, 200, { ok: true, vid });
-    }
-    if (url.pathname === '/api/revisit' && req.method === 'POST') {   // used by the scheduled automation on this machine
-      const given = String(req.headers['x-revisit-token'] || '');
-      if (given.length !== REVISIT_TOKEN.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(REVISIT_TOKEN))) return json(res, 403, { error: 'no' });
-      const b = JSON.parse(await body(req) || '{}'); if (!/^[a-f0-9]{16}$/.test(b.vid || '')) return json(res, 400, { error: 'which visitor?' });
-      enqueue({ kind: 'visit', vid: b.vid, url: `${SHOP_INTERNAL}/v/${b.vid}/`, goal: brain.RETURN_GOAL, returning: true });
-      return json(res, 200, { ok: true, queued: true });
-    }
     json(res, 404, { error: 'not found' });
-  } catch (e) { console.error(e); try { json(res, 500, { error: e.message }); } catch {} }
+  } catch (e) { console.error(e); try { json(res, 500, { error: 'failed' }); } catch {} }
 }).listen(Number(process.env.PORT || 8080), () => console.log('front desk on', process.env.PORT || 8080));
+
+// The two private doors: only programs on this machine can reach them (bound to 127.0.0.1, not served by the
+// Sprite's public address), and they still need the token in data/revisit-token.
+http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x');
+    const given = String(req.headers['x-revisit-token'] || '');
+    if (req.method !== 'POST' || given.length !== REVISIT_TOKEN.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(REVISIT_TOKEN))) return json(res, 403, { error: 'no' });
+    const b = JSON.parse(await body(req) || '{}'); if (!/^[a-f0-9]{16}$/.test(b.vid || '')) return json(res, 400, { error: 'which visitor?' });
+    if (url.pathname === '/record-next') { const v = visitor(b.vid); v.recordNext = true; saveVisitor(v); return json(res, 200, { ok: true }); }   // the next visit is recorded for the film
+    if (url.pathname === '/revisit') { enqueue({ kind: 'visit', vid: b.vid, url: `${SHOP_INTERNAL}/v/${b.vid}/`, goal: brain.RETURN_GOAL, returning: true }); return json(res, 200, { ok: true, queued: true }); }   // the scheduled second visit
+    json(res, 404, { error: 'not found' });
+  } catch (e) { try { json(res, 500, { error: 'failed' }); } catch {} }
+}).listen(Number(process.env.PRIVATE_PORT || 8079), '127.0.0.1', () => console.log('private door on 127.0.0.1:', process.env.PRIVATE_PORT || 8079));
 
 // Doris's browser sees the shop here. No shopkeeper panel on this side.
 http.createServer((req, res) => {
