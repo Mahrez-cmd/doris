@@ -285,7 +285,9 @@ async function chat(vid, text, host) {
   text = String(text || '').trim().slice(0, 500); if (!text) return;
   say(vid, 'you', text);
   const link = shopLinkFor(vid, text, host);
-  if (link?.bad && T && await T.chat(vid, text)) return;   // a link to someone's own site: a site test (with proof)
+  // a link to someone's own site: a site test (with proof). Links to this page or Doris's own shop never are.
+  const ownHost = h => { try { const u = new URL(String(text).match(/https?:\/\/[^\s<>"']+/i)[0]); return [h, 'localhost', '127.0.0.1'].includes(u.host) || u.hostname === (h || '').split(':')[0] || u.hostname === new URL(SHOP_INTERNAL).hostname || /\.sprites?\.(app|dev|internal)$/i.test(u.hostname); } catch { return true; } };
+  if (link?.bad && !ownHost(host) && await T.chat(vid, text)) return;
   if (link?.bad) return say(vid, 'desk', 'Doris only visits the Jolly Jumpers shop shown on this page. That keeps her out of trouble, and keeps strangers from sending her anywhere else.');
   if (link) { visitor(vid).lastKind = 'visit'; const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); } return enqueue({ kind: 'visit', vid, url: link.url, record }); }
   if (T.wantsRecheck(vid) && /\b(fixed|check again|recheck|test again|try again|go again|have another go|try it again)\b/i.test(text)) return T.recheck(vid);

@@ -55,7 +55,7 @@ function createSiteTester({ hands, log = () => {}, model = brain }) {
     }
     const problems = [...(c ? fromCore(c, formPage.path) : []), ...facts.filter(f => !(c && c.problems.some(p => p.key === f.key)))]
       .sort((a, b) => a.severity - b.severity);
-    const imp = await impressions(ex.pages, profile + '-fresh', site);   // a fresh browser: nothing she did in the test shows
+    const imp = process.env.DORIS_STANDIN === '1' ? [] : await impressions(ex.pages, profile + '-fresh', site);   // the stand-in test copy uses no AI   // a fresh browser: nothing she did in the test shows
     return { start, at: new Date().toISOString(), ms: Date.now() - t0, pages: ex.pages.map(p => ({ path: p.path, status: p.status, ms: p.ms, form: p.form, login: p.login })), notVisited: ex.notVisited,
       form: formPage ? { path: formPage.path, save: c.save, rewinds: c.rewinds.map(r => ({ before: r.before, ms: r.ms, newBoot: r.bootBefore !== r.bootAfter })), results: c.results, fine: c.fine, notRepeated: c.notRepeated } : null,
       problems, impressions: imp, cost: { ...cost }, pictures: { phone: ex.phone.map(p => ({ path: p.path, png: p.png })), pages: ex.pages.filter(p => p.png).map(p => ({ path: p.path, png: p.png })) } };

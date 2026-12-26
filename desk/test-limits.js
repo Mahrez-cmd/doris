@@ -60,6 +60,29 @@ const texts = s => s.messages.map(m => `${m.from}: ${m.text}`);
     check((await A.api('/api/voice/1.mp3')).status === 404, "a line that isn't Doris's own can't be spoken");
   } else console.log('voice is on: tested separately');
   check((await B.api('/api/voice/999999.mp3')).status === 404, 'a line that does not exist cannot be spoken');
+  // site tests (run the test copy with DORIS_TESTS=1): their own limit, private addresses refused, proof per visitor
+  if (process.env.SITE_TESTS) {
+    for (const bad of ['http://127.0.0.1:8080/', 'http://169.254.169.254/latest/meta-data', 'http://shop--doris-front-desk.sprite.internal/', 'http://[::1]/', 'http://localtest.me/']) {
+      await A.api('/api/chat', { text: `Please test my site ${bad}` }); await nap(1500);
+    }
+    const sa = await A.state(); const refusals = texts(sa).filter(t => /can't test that address|only visits the Jolly Jumpers shop/.test(t)).length;
+    check(refusals === 5 && !sa.messages.some(m => m.proof) && !texts(sa).some(t => /tied a knot/.test(t)), `private and internal addresses are refused, with no proof code and no test (${refusals} of 5)`);
+    await A.api('/api/chat', { text: 'Please test https://example.com/' }); await B.api('/api/chat', { text: 'Please test https://example.com/' }); await nap(4000);
+    const codeOf = st => (st.messages.find(m => m.proof)?.proof || {}).code;
+    const ca = codeOf(await A.state()), cb = codeOf(await B.state());
+    check(!!ca && !!cb && ca !== cb, 'an unproven site is not tested, and each visitor gets their own proof code');
+    check(!texts(await B.state()).some(t => t.includes(ca)), "B never sees A's proof code");
+    const visitsBefore = (await A.state()).today;
+    await A.api('/api/test-demo', {});
+    let st; for (let i = 0; i < 300; i++) { st = await A.state(); if (texts(st).some(t => /report \(PDF|could not be made|Box said no|Something broke/.test(t)) && !st.busy) break; await nap(2000); }
+    check(texts(st).some(t => /worst first|no problems/.test(t)), 'the one-press site test ran');
+    check((await A.state()).today === visitsBefore, 'a site test does not use up the shopping visits');
+    await B.api('/api/test-demo', {}); await nap(2500);
+    check(texts(await B.state()).some(t => /all the site tests she can do today \(1\)/.test(t)), 'the next site test is refused at the daily site-test limit');
+    check(!texts(await B.state()).some(t => /worst first|tied a knot/.test(t)), "B sees nothing of A's site test");
+    await B.api('/api/chat', { text: 'I have fixed it. Check again please!' }); await nap(2500);
+    check(!texts(await B.state()).some(t => /checking .* again/i.test(t)), "B can't recheck A's site test");
+  }
   console.log(fails ? `RESULT limits FAIL (${fails})` : 'RESULT limits PASS');
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('ERROR', e.stack); process.exit(1); });
