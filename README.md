@@ -1,5 +1,7 @@
 # Doris Tries Your Shop
 
+Try her: https://doris-front-desk-calqa.sprites.app
+
 Doris is a customer you can chat with. Send her a link to a web shop and she tries to buy something in a real browser. When she gets stuck she tells you why in her own words, with a screenshot, and answers your questions about what she saw. Fix the shop, say "try again", and she rewinds her whole computer to just before she got stuck and has another go.
 
 She was built for Fly.io's Hack-mas hackathon (26 December 2026 to 1 January 2027).
@@ -44,7 +46,7 @@ Doris runs on two [Fly.io Sprites](https://sprites.dev):
 
 ## How to run her
 
-You need Fly.io's `fly` command (0.5.34 or newer), signed in to the organization `maazi_mahrez`.
+You need Fly.io's `fly` command (0.5.34 or newer), signed in to your Fly.io organization.
 
 ```
 bash deploy.sh                  # copy the code to both Sprites and restart their services
@@ -63,7 +65,7 @@ fly sprites grants create doris-to-shop --source mcp-doris-computer --target dor
 
 Doris's computer needs Playwright and Chromium in `/home/sprite/doris`. Day 1's `setup` step installed them.
 
-The chat page is at the front desk's URL (`fly sprites url -s doris-front-desk`). It is private to the organization until it is made public.
+The chat page is at the front desk's URL (`fly sprites url -s doris-front-desk`). Make it public with `fly sprites config update doris-front-desk --url-auth public --private-service shop`, so the page is open while the shop service and Doris's computer stay private.
 
 Tests, all run on the real Sprites:
 
