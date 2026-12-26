@@ -1,0 +1,67 @@
+// Doris the tester, part 1: explore a site from one link and collect facts, not opinions.
+// She stays on the one site she was given (same address), opens one page at a time at a human pace, and never
+// presses buttons while exploring (a button could delete or buy something). Pressing happens only in the form
+// tries (tester-core.js), on invented details.
+'use strict';
+const nap = ms => new Promise(ok => setTimeout(ok, ms));
+const SLOW_MS = Number(process.env.DORIS_SLOW_MS || 3000);
+const SKIP = /log ?out|sign ?out|delete|remove|cancel|unsubscribe|pay|checkout\/pay|admin|account\/close/i;
+
+function sameSite(href, origin) { try { const u = new URL(href); return u.origin === origin && /^https?:$/.test(u.protocol); } catch { return false; } }
+const tidy = href => { const u = new URL(href); u.hash = ''; return u.href; };
+
+async function explore({ hands, start, profile, maxPages = 8, phonePages = 3, log = () => {}, record = false }) {
+  const origin = new URL(start).origin;
+  const queue = [tidy(start)], seen = new Set(queue), pages = [], linksFrom = new Map();
+  while (queue.length && pages.length < maxPages) {
+    const url = queue.shift();
+    const o = await hands('/open', { url, profile, record });
+    if (!o.ok) { pages.push({ url, path: new URL(url).pathname, error: o.error }); continue; }
+    const s = await hands('/survey', {});
+    const p = { url, path: new URL(url).pathname + new URL(url).search, status: o.status, ms: o.ms, title: o.look.title, signals: o.signals || [], facts: s.facts, form: o.look.elements.some(e => e.kind === 'text box') && o.look.elements.some(e => e.kind === 'button'), png: o.png };
+    pages.push(p); log({ type: 'page', path: p.path, status: p.status, ms: p.ms });
+    if (p.status < 400) for (const l of s.facts.links) {
+      if (!sameSite(l.href, origin) || SKIP.test(l.href) || SKIP.test(l.text)) continue;
+      const h = tidy(l.href); if (!linksFrom.has(h)) linksFrom.set(h, { from: p.path, text: l.text });
+      if (!seen.has(h)) { seen.add(h); queue.push(h); }
+    }
+    await nap(800);   // a human pace
+  }
+  // phone size: the first few pages that opened
+  const phone = [];
+  for (const p of pages.filter(p => p.status && p.status < 400).slice(0, phonePages)) {
+    await hands('/open', { url: p.url, profile, record });
+    const s = await hands('/survey', { phone: true });
+    phone.push({ path: p.path, facts: s.facts, png: s.png }); log({ type: 'phone', path: p.path, sideways: s.facts.sideways });
+    await nap(800);
+  }
+  return { origin, pages, phone, linksFrom: Object.fromEntries(linksFrom), notVisited: queue.length };
+}
+
+// Turn what was seen into problems, worst first. Every problem names the page and how to see it again.
+function findings(ex) {
+  const out = [], add = (severity, key, what, where, repeat, png) => out.push({ severity, key, what, where, repeat, png, seen: 1, tries: 1 });
+  for (const p of ex.pages) {
+    const from = ex.linksFrom[p.url];
+    if (p.error) add(2, `open:${p.path}`, `The page would not open: ${p.error}`, p.path, `Open ${p.path}`);
+    else if (p.status >= 500) add(1, `5xx:${p.path}`, `The server failed (${p.status}) on this page`, p.path, `Open ${p.path}`);
+    else if (p.status >= 400) add(2, `dead:${p.path}`, `A dead link: "${from?.text || p.path}" leads to a page that says ${p.status}`, from?.from || p.path, from ? `On ${from.from}, click "${from.text}"` : `Open ${p.path}`, p.png);
+    if (p.ms > SLOW_MS) add(3, `slow:${p.path}`, `A slow page: it took ${(p.ms / 1000).toFixed(1)} s to load`, p.path, `Open ${p.path}`);
+    for (const s of p.signals || []) {
+      if (s.type === 'script error') add(3, `js:${s.text}`, `A script error on the page: ${s.text}`, p.path, `Open ${p.path} with the browser's console open`);
+      if (s.type === 'request failed') add(3, `req:${s.text}`, `Something the page needs failed to load: ${s.text}`, p.path, `Open ${p.path}`);
+      if (s.type === 'error answer' && !s.text.endsWith(' ' + new URL(p.url).pathname)) add(3, `sub:${s.text}`, `Something the page asked for got an error: ${s.text}`, p.path, `Open ${p.path}`);
+    }
+    if (p.facts?.unlabelled?.length) add(3, `label:${p.path}`, `${p.facts.unlabelled.length} box${p.facts.unlabelled.length > 1 ? 'es have' : ' has'} no label${p.facts.unlabelled[0].placeholder ? ` (one only says "${p.facts.unlabelled[0].placeholder}" inside)` : ''}`, p.path, `Open ${p.path} and look for the box with no name next to it`);
+    if (p.facts?.nameless) add(3, `nameless:${p.path}`, `${p.facts.nameless} button${p.facts.nameless > 1 ? 's or links have' : ' or link has'} no name a screen reader could say`, p.path, `Open ${p.path}`);
+  }
+  for (const ph of ex.phone) {
+    const f = ph.facts;
+    if (f.sideways) add(2, `phone-sideways:${ph.path}`, `At phone size (390 px) the page scrolls sideways: it is ${f.scrollWidth} px wide`, ph.path, `Open ${ph.path} on a phone, or narrow the window to 390 px`, ph.png);
+    if (f.cutOff.length) add(2, `phone-cut:${ph.path}`, `At phone size, things are cut off at the edge: ${f.cutOff.slice(0, 3).map(t => `"${t}"`).join(', ')}`, ph.path, `Open ${ph.path} at 390 px wide`, ph.png);
+    if (f.tiny.length) add(3, `phone-tiny:${ph.path}`, `At phone size, ${f.tiny.length} link${f.tiny.length > 1 ? "s or buttons are" : " or button is"} smaller than a fingertip (under 24 px): ${f.tiny.slice(0, 3).map(t => `"${t}"`).join(', ')}`, ph.path, `Open ${ph.path} at 390 px wide`, ph.png);
+  }
+  const byKey = new Map(); for (const f of out) if (!byKey.has(f.key)) byKey.set(f.key, f);
+  return [...byKey.values()].sort((a, b) => a.severity - b.severity);
+}
+module.exports = { explore, findings, sameSite };

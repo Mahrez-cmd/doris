@@ -5,11 +5,12 @@
 //  - a very long name makes the server fail (500);
 //  - letters with accents are stripped from the name;
 //  - pressing "Book" twice quickly makes two bookings;
-//  - the "Prices" link is dead (404), and the booking page logs a script error.
+//  - the "Prices" link is dead (404), and the booking page logs a script error;
+//  - the opening-hours table on the home page is too wide for a phone.
 // Each visitor gets their own copy (data/sites/<key>.json). Fixes: switches on /keeper, like the shop.
 'use strict';
 const fs = require('fs'), path = require('path');
-const FIXES = { empty: 'Say which boxes are missing', email: 'Check the email address', long: 'Cope with long names', accents: 'Keep accented letters', twice: 'Ignore a second press', prices: 'Mend the Prices link' };
+const FIXES = { empty: 'Say which boxes are missing', email: 'Check the email address', long: 'Cope with long names', accents: 'Keep accented letters', twice: 'Ignore a second press', prices: 'Mend the Prices link', phone: 'Fit the opening hours on a phone' };
 function createBooking({ dataDir }) {
   const dir = path.join(dataDir, 'sites'); fs.mkdirSync(dir, { recursive: true });
   const file = k => path.join(dir, k.replace(/[^\w-]/g, '') + '.json');
@@ -26,7 +27,7 @@ button{font:inherit;margin-top:16px;padding:10px 22px;background:#8a3b2e;color:#
     const url = new URL(req.url, 'http://x'); const p = url.pathname.slice(base.length) || '/';
     const s = load(key); const f = s.fixes;
     const send = (code, html) => { res.writeHead(code, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(html); };
-    if (p === '/' ) return send(200, page('Welcome', `<h1>Snip &amp; Style</h1><p>Haircuts in Snowbury. Book a time online in a minute.</p><p><a href="book">Book a haircut</a></p>`));
+    if (p === '/' ) return send(200, page('Welcome', `<h1>Snip &amp; Style</h1><p>Haircuts in Snowbury. Book a time online in a minute.</p><p><a href="book">Book a haircut</a></p>${f.phone ? '' : '<table style="width:720px;border-collapse:collapse;margin-top:20px"><tr><th>Opening hours</th><td>Mon 9–5</td><td>Tue 9–5</td><td>Wed 9–8</td><td>Thu 9–5</td><td>Fri 9–5</td></tr></table>'}`));
     if (p === '/prices') return f.prices ? send(200, page('Prices', '<h1>Prices</h1><p>Cut £25 · Cut and finish £35 · Children £15</p>')) : send(404, page('Not found', '<h1>Page not found</h1>'));
     if (p === '/book' && req.method === 'GET') {
       const err = url.searchParams.get('missing');

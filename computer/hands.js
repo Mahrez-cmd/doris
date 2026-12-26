@@ -56,8 +56,32 @@ async function shut() { if (ctx) { const c = ctx; ctx = null; page = null; await
 
 async function goto(url) {
   if (!allowed(url)) throw new Error('that address is not on the approved list');
-  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  signals = []; const t0 = Date.now();
+  const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  const ms = Date.now() - t0;
   await settle(); pageSteps = [];
+  return { status: resp ? resp.status() : null, ms };
+}
+// Facts about the page in front of her, for a site test. phone: look at it about 390 px wide.
+async function survey({ phone } = {}) {
+  if (!page) throw new Error('the browser is not open');
+  await page.setViewportSize(phone ? { width: 390, height: 844 } : (recording ? { width: 800, height: 900 } : { width: 1000, height: 760 }));
+  await page.waitForTimeout(500);
+  const f = await page.evaluate(() => {
+    const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+    const clean = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const links = [...document.querySelectorAll('a[href]')].filter(vis).map(a => ({ text: clean(a.innerText || a.getAttribute('aria-label')), href: a.href }));
+    const unlabelled = [...document.querySelectorAll('input,select,textarea')].filter(e => e.type !== 'hidden' && !['submit', 'button'].includes(e.type) && vis(e)).filter(e => !(e.labels && [...e.labels].some(l => clean(l.innerText))) && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')).map(e => ({ kind: e.tagName.toLowerCase(), placeholder: clean(e.getAttribute('placeholder')), near: clean(e.previousElementSibling?.innerText || e.parentElement?.innerText).slice(0, 60) }));
+    const nameless = [...document.querySelectorAll('button,[role=button],input[type=submit],a[href]')].filter(vis).filter(e => !clean(e.innerText || e.value || e.getAttribute('aria-label') || e.getAttribute('title'))).length;
+    const W = innerWidth;
+    const sideways = document.documentElement.scrollWidth > W + 2;
+    const cutOff = [...document.querySelectorAll('button,a[href],input,select,textarea,img,h1,h2,p')].filter(vis).filter(e => { const r = e.getBoundingClientRect(); return r.right > W + 2 || r.left < -2; }).slice(0, 8).map(e => clean(e.innerText || e.value || e.getAttribute('alt') || e.tagName));
+    const tiny = [...document.querySelectorAll('button,a[href],input[type=submit],input[type=checkbox],input[type=radio]')].filter(vis).filter(e => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).slice(0, 8).map(e => clean(e.innerText || e.value || e.getAttribute('aria-label') || e.type));
+    return { width: W, links, unlabelled, nameless, sideways, scrollWidth: document.documentElement.scrollWidth, cutOff, tiny };
+  });
+  const png = phone ? (await page.screenshot({ type: 'png', fullPage: true })).toString('base64') : undefined;
+  if (phone) await page.setViewportSize(recording ? { width: 800, height: 900 } : { width: 1000, height: 760 });
+  return { ok: true, facts: f, png, address: new URL(page.url()).pathname };
 }
 async function settle() { await page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(600); }
 
@@ -192,7 +216,8 @@ async function forget({ id }) {
 
 const routes = {
   'GET /status': async () => ({ ok: true, boot: BOOT, uptime: uptime(), open: !!page, address: page ? new URL(page.url()).pathname : null, allow: ALLOW }),
-  'POST /open': async b => { await launch(b.profile, b.record); await goto(b.url); return { ok: true, look: await look(), png: recording ? await full() : undefined }; },
+  'POST /open': async b => { await launch(b.profile, b.record); const g = await goto(b.url); return { ok: true, status: g.status, ms: g.ms, look: await look(), png: recording ? await full() : undefined, signals: signals.splice(0) }; },
+  'POST /survey': survey,
   'POST /capture': async () => { if (!page) throw new Error('the browser is not open'); return { ok: true, png: await full() }; },
   'POST /look': async () => ({ ok: true, look: await look() }),
   'POST /act': act,
