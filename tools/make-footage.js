@@ -1,67 +1,76 @@
-// Builds footage/ for the film from one real demo run: run.json, the screenshots, and the log.
-// Usage: node tools/make-footage.js <demo-run.json> <visit.json> <shots dir> <log.txt> <out dir>
-// Doris's words are taken from the model's raw replies, word for word. Nothing is fixed or shortened.
-// Private values (the visitor's key, connector addresses) are replaced before anything is written.
+// Builds footage/ for the film from one real recorded run (desk/record-run.js), in the shape the film asked for.
+// Usage: node tools/make-footage.js <pulled footage dir> <visit.json> <out dir>
+// Doris's words ("says") come from the model's raw replies, word for word: nothing is fixed or shortened.
+// Private values (the visitor's key, connector and Sprite addresses) are replaced before anything is written.
 'use strict';
 const fs = require('fs'), path = require('path');
-const [demoF, visitF, shotsDir, logF, out] = process.argv.slice(2);
-const demo = JSON.parse(fs.readFileSync(demoF, 'utf8')), v = JSON.parse(fs.readFileSync(visitF, 'utf8'));
-const vid = v.vid;
-const scrub = t => String(t).split(vid).join('VISITOR')
+const [src, visitF, out] = process.argv.slice(2);
+const v = JSON.parse(fs.readFileSync(visitF, 'utf8'));
+const chatRec = JSON.parse(fs.readFileSync(path.join(src, 'chat.json'), 'utf8'));
+const LIVE = 'https://doris-front-desk-calqa.sprites.app';
+const scrub = t => String(t).split(v.vid).join('VISITOR')
   .replace(/http:\/\/sprite\.internal\/v1\/gateway\/[\w/-]+/g, 'CONNECTOR')
-  .replace(/https?:\/\/[\w.-]*sprites\.app[^\s"]*/g, 'SPRITE-URL')
-  .replace(/https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/g, '');
-fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
+  .replace(/https?:\/\/[\w.-]*\.sprites\.app[^\s"]*/g, 'SPRITE-URL')
+  .replace(/https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/g, '')
+  .replace(/https?:\/\/[\w-]+--[\w-]+\.sprite\.internal/g, '')
+  .replace(/[\w-]+--[\w-]+\.sprite\.internal/g, 'THE-SHOP');
+fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 
-// Each model reply belongs to the decision made just before a step (or to the final done/stuck).
-const replies = v.calls.filter(c => c.by === 'gemini' && c.prompt).map(c => { try { return JSON.parse(c.reply); } catch { return null; } });
-const qa = v.calls.filter(c => c.question);
+const ICONS = [[/\/checkout\/review/, 'gift'], [/\/checkout\/delivery/, 'van'], [/\/checkout\/details/, 'form'], [/\/basket/, 'basket'], [/\/p\//, 'jumper'], [/.*/, 'shop']];
+const page = a => String(a || '').replace(/^\/v\/[\w-]+/, '') || '/';
+const icon = a => ICONS.find(([re]) => re.test(page(a)))[1];
+const replies = v.calls.filter(c => c.by === 'gemini' && c.prompt).map(c => JSON.parse(c.reply));
 const firstGo = (v.earlier || [])[0];
-const decisions = [];   // in order: first go up to the rewind, then the second go
-const kept = v.steps.slice(0, firstGo ? firstGo.steps[0].n - 1 : v.steps.length);
-const tagged = [...kept.map(s => ({ s, go: 1 })), ...(firstGo ? firstGo.steps.map(s => ({ s, go: 1 })) : []), ...(firstGo ? v.steps.slice(kept.length).map(s => ({ s, go: 2 })) : [])];
-let ri = 0, mismatches = 0;
+const kept = firstGo ? v.steps.slice(0, firstGo.steps[0].n - 1) : v.steps;
+const second = firstGo ? v.steps.slice(kept.length) : [];
+const order = [...kept.map(s => ({ s, go: 1 })), ...(firstGo ? firstGo.steps.map(s => ({ s, go: 1 })) : []), ...(firstGo ? [{ final: 'stuck', go: 1 }] : []), ...second.map(s => ({ s, go: 2 })), { final: v.outcome, go: firstGo ? 2 : 1 }];
+const finals = v.recFinal || [];
+let ri = 0, mismatch = 0, hookSeen = false;
 const steps = [];
-const shotsUsed = new Set();
-function pushStep(go, base, reply) {
-  const e = { n: steps.length + 1, go, ...base };
-  if (reply && typeof reply.say === 'string' && reply.say !== '') e.says = reply.say;   // her exact words; left out when she wrote nothing
-  if (reply && reply.complaint) e.complaint = reply.complaint;
-  if (reply && reply.noticed) e.noticed = reply.noticed;
-  if (reply && reply.evidence) e.proof = reply.evidence;
-  steps.push(e);
-}
-for (const { s, go } of tagged) {
-  const reply = replies[ri++];
-  if (reply && (reply.say || '') !== (s.say || '')) mismatches++;
-  if (s.shot) shotsUsed.add(s.shot);
-  pushStep(go, { action: s.action.kind, on: s.label || null, typed: s.action.kind === 'type' ? s.action.text : undefined, chose: s.action.kind === 'select' ? s.action.text : undefined,
-    page: scrub(s.address).replace(/^\/v\/VISITOR/, '') || '/', result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'page changed' : 'nothing changed', shot: s.shot ? `shots/${go}-${s.shot}` : null, at: s.at }, reply);
-  // the stuck decision ends the first go
-  if (firstGo && go === 1 && s === firstGo.steps.at(-1)) { const r = replies[ri++]; pushStep(1, { action: 'stuck', shot: firstGo.finalShot ? `shots/1-${firstGo.finalShot}` : null }, r); if (firstGo.finalShot) shotsUsed.add(firstGo.finalShot); }
-}
-const last = replies[ri++]; pushStep(firstGo ? 2 : 1, { action: v.outcome, shot: v.finalShot ? `shots/${firstGo ? 2 : 1}-${v.finalShot}` : null }, last);
-if (v.finalShot) shotsUsed.add(v.finalShot);
+const copy = (from, to) => { if (!from) return null; const f = path.join(src, from); if (!fs.existsSync(f)) return null; fs.copyFileSync(f, path.join(out, to)); return to; };
+const said = r => (r && typeof r.say === 'string' && r.say !== '') ? r.say : undefined;
+const nn = n => String(n).padStart(2, '0');
 
-// copy pictures; the go number is in the name so nothing from the first go is overwritten
-for (const st of steps) if (st.shot) { const src = path.join(shotsDir, st.shot.replace(/^shots\/\d-/, '')); if (fs.existsSync(src)) fs.copyFileSync(src, path.join(out, st.shot)); else st.shot = null; }
+// 1: opening the shop
+steps.push({ n: 1, part: 'shop', icon: 'shop', do: 'open', what: 'Opened the shop', at: v.recOpen?.at || v.started, box: null, save: null, before: null, after: copy(v.recOpen?.after, 's01-after.png') });
+for (const o of order) {
+  const n = steps.length + 1, r = replies[ri++];
+  if (o.final) {
+    const f = finals.find(x => x.kind === o.final && !x.used); if (f) f.used = true;
+    steps.push({ n, part: o.go === 1 ? 'hook' : 'through', icon: o.final === 'done' ? 'gift' : 'form', do: o.final, what: o.final === 'stuck' ? 'Said she was stuck' : o.final === 'done' ? 'Saw her order confirmed' : o.final,
+      at: f?.at || null, box: null, save: null, before: null, after: copy(f?.png, `s${nn(n)}-after.png`), says: said(r), complaint: r?.complaint || undefined, proof: o.final === 'done' ? v.proof : undefined });
+    continue;
+  }
+  const s = o.s;
+  if (r && (r.say || '') !== (s.say || '')) mismatch++;
+  const nothing = s.action.kind === 'click' && !s.changed && !s.navigated && !s.error;
+  if (o.go === 1 && nothing) hookSeen = true;
+  const part = o.go === 2 ? 'through' : nothing ? 'hook' : hookSeen ? 'hook' : 'shop';
+  const k = s.action.kind, lab = s.label ? `“${s.label}”` : 'a box with no label';
+  const what = k === 'type' ? `Typed “${s.action.text}” into ${lab}` : k === 'select' ? `Chose “${s.action.text}” for ${lab}` : k === 'check' ? `Ticked ${lab}` : k === 'wait' ? 'Waited and looked again'
+    : k === 'done' ? 'Said the order was done (turned down: her proof was not on the screen)' : `${s.kind === 'link' ? 'Clicked' : 'Pressed'} ${lab}`;
+  steps.push({ n, part, icon: icon(s.address), do: k, what, at: s.at || null, box: s.rec?.box || null, save: s.rec?.save || null,
+    before: copy(s.rec?.before, `s${nn(n)}-before.png`), after: copy(s.rec?.after, `s${nn(n)}-after.png`), result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'page changed' : 'nothing changed', says: said(r) });
+}
 
+const chat = chatRec.chat.map(c => ({ part: c.part, who: c.who, text: scrub(c.text), shot: copy(c.shot, c.shot), ...(c.note ? { note: c.note } : {}) }));
+const keeper = { before: copy(chatRec.keeper.before, 'keeper-before.png'), after: copy(chatRec.keeper.after, 'keeper-after.png'), box: chatRec.keeper.box, scale: 3 };
 const rw = v.rewinds.at(-1);
+const rewind = rw ? { asked: rw.asked, back: rw.back, seconds: Math.round(rw.ms / 100) / 10, bootBefore: rw.bootBefore, bootAfter: rw.bootAfter, basket: rw.basket, onShopPage: rw.onShop, detailsBack: rw.valuesBack,
+  measured: 'from when the front desk asked for the rewind until she was back on her page with her details filled in again, as checked by the program', raw: 'rewind.txt' } : null;
+if (fs.existsSync(path.join(src, 'rewind.txt'))) fs.writeFileSync(path.join(out, 'rewind.txt'), scrub(fs.readFileSync(path.join(src, 'rewind.txt'), 'utf8')));
+const knit = [{ icon: 'shop' }, ...v.saves.map(s => ({ icon: icon(s.address) }))];
+const to = rw ? v.saves.findIndex(s => s.id === rw.to) : -1;
 const run = {
-  what: 'One real run of the five-step Doris demo, recorded for the film',
-  recorded: demo.started, brain: demo.brain,
-  steps,
-  question: qa[0] ? { asked: qa[0].question, answer: qa[0].reply } : null,
-  rewind: rw && {
-    seconds: Math.round(rw.ms / 100) / 10,
-    measured: 'from when the front desk asked for the rewind until she was back on her page with her details filled in again and checked',
-    to: rw.to, new_boot: rw.bootAfter !== rw.bootBefore, same_page: rw.samePage, details_back: rw.valuesBack, replayed: rw.replayed,
-  },
-  saves: v.saves.map(s => ({ before_step: s.beforeStep, on: s.label, seconds: Math.round(s.ms / 100) / 10 })),
-  outcome: v.outcome, proof: v.proof || null,
-  chat: demo.messages.map(m => ({ at: m.at, from: m.from, text: scrub(m.text), shot: m.shot ? path.basename(m.shot) : undefined })),
-  check: { replies: replies.length, says_differ_from_record: mismatches },
+  scale: 3, chatScale: 4,
+  recorded: v.started, brain: `Gemini ${replies.length ? v.calls.find(c => c.model)?.model : ''} via a Fly.io Sprites connector`,
+  firstGo: chatRec.firstGo, outcome: v.outcome,
+  steps, chat, keeper, rewind, knit,
+  stuckSquare: to >= 0 ? to + 1 : null,
+  box: !!(v.box && v.box.ok),
+  links: { live: LIVE, code: null },
+  notes: ['links.live is private to the Fly.io organization until Mahrez makes it public', 'links.code is empty: the code is not on GitHub yet'],
+  check: { modelReplies: replies.length, repliesUsed: ri, saysDifferFromRecord: mismatch },
 };
-fs.writeFileSync(path.join(out, 'run.json'), scrub(JSON.stringify(run, null, 1)) + '\n');
-fs.writeFileSync(path.join(out, 'log.txt'), scrub(fs.readFileSync(logF, 'utf8')));
-console.log(`steps ${steps.length}, with words ${steps.filter(s => s.says).length}, shots ${fs.readdirSync(path.join(out, 'shots')).length}, rewind ${run.rewind?.seconds}s, replies ${replies.length}, mismatches ${mismatches}`);
+fs.writeFileSync(path.join(out, 'run.json'), scrub(JSON.stringify(run, null, 1)).replace('"live": "SPRITE-URL"', `"live": "${LIVE}"`) + '\n');
+console.log(`steps ${steps.length} (with words ${steps.filter(s => s.says).length}), chat ${chat.length}, rewind ${rewind?.seconds}s, knit ${knit.length}, stuckSquare ${run.stuckSquare}, box ${run.box}, replies ${replies.length}/${ri}, mismatches ${mismatch}`);

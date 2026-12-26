@@ -1,0 +1,9 @@
+asked 2026-12-26T11:40:48.573Z
+GET /status before -> {"ok":true,"boot":"da95fd3a-8794-4b1b-b04b-9666a467568e","uptime":457.55,"open":true,"address":"/v/VISITOR/checkout/details","allow":["THE-SHOP"]}
+POST /rewind {"to":"v76"} -> {"ok":true,"rewinding":"v76","boot":"da95fd3a-8794-4b1b-b04b-9666a467568e"}
+GET /status after (first answer with a new boot id) -> {"ok":true,"boot":"3bd656ba-def3-48aa-8ca2-e3c993379160","uptime":5.84,"open":false,"address":null,"allow":["THE-SHOP"]}
+POST /resume -> {"ok":true,"replayed":["Full name","Email","Address","Town","Postcode"],"verified":{"all":true,"checked":5,"items":[{"label":"Full name","ok":true,"saw":"Doris Tinselworth"},{"label":"Email","ok":true,"saw":"doris.tinselworth@example.com"},{"label":"Address","ok":true,"saw":"12 Holly Lane"},{"label":"Town","ok":true,"saw":"Snowbury"},{"label":"Postcode","ok":true,"saw":"SN0 1WY"}]},"look":{"title":"Your details | Jolly Jumpers","text":"Jolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nPhone number (the courier texts you on the day)\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.","elements":"<9 elements>","address":"/v/VISITOR/checkout/details","open":true,"hash":"1a01e713af5c"}}
+back 2026-12-26T11:41:02.087Z
+seconds 13.5
+basket still full: true
+on the shop's page: true

@@ -6,12 +6,13 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { createShop, FIXES } = require('../shop/shop');
 const brain = require('./brain');
 const box = require('./box');
+const { doris } = require('./doris');
 
 const DATA = process.env.DORIS_DATA || path.join(__dirname, '..', 'data');
 const HANDS = process.env.DORIS_HANDS || 'http://hands--mcp-doris-computer.sprite.internal';
 const SHOP_INTERNAL = process.env.DORIS_SHOP || 'http://shop--doris-front-desk.sprite.internal';
 const LIMITS = { stepsPerVisit: Number(process.env.DORIS_STEPS || 30), stepsPerRetry: 20, visitsPerDay: Number(process.env.DORIS_DAILY || 40) };
-for (const d of ['visitors', 'visits', 'shots']) fs.mkdirSync(path.join(DATA, d), { recursive: true });
+for (const d of ['visitors', 'visits', 'shots', 'footage']) fs.mkdirSync(path.join(DATA, d), { recursive: true });
 const shop = createShop({ dataDir: DATA });
 const REVISIT_TOKEN_FILE = path.join(DATA, 'revisit-token');
 if (!fs.existsSync(REVISIT_TOKEN_FILE)) fs.writeFileSync(REVISIT_TOKEN_FILE, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
@@ -51,6 +52,15 @@ async function shot(visit) {
   return { name, jpeg: r.jpeg };
 }
 
+// ---------- recordings for the film (only when a visit is started in record mode) ----------
+function keepPng(visit, label, b64) {
+  if (!visit.record || !b64) return null;
+  const dir = path.join(DATA, 'footage', visit.id); fs.mkdirSync(dir, { recursive: true });
+  const n = visit.recN = (visit.recN || 0) + 1;
+  const name = `${String(n).padStart(3, '0')}-${label}.png`; fs.writeFileSync(path.join(dir, name), Buffer.from(b64, 'base64')); return name;
+}
+const strip = o => JSON.parse(JSON.stringify(o, (k, v) => (['png', 'jpeg', 'before', 'after'].includes(k) && typeof v === 'string' && v.length > 200) ? `<${v.length} chars of picture>` : k === 'elements' ? `<${v.length} elements>` : v));
+
 // ---------- one visit at a time ----------
 let busy = null; const queue = [];
 function queuePos(vid) { const i = queue.findIndex(q => q.vid === vid); return i < 0 ? 0 : i + 1; }
@@ -72,14 +82,15 @@ async function pump() {
 const isSend = el => el && el.kind === 'button';  // pressing a button can send something, so she saves first
 const label = (look, ref) => look.elements.find(e => e.ref === ref);
 
-async function visit({ vid, url, goal, returning }) {
+async function visit({ vid, url, goal, returning, record }) {
   const v = visitor(vid);
   // tidy up: her saves from this visitor's earlier visits are no longer needed
   for (const old of v.visits.slice(-5)) { const ov = loadVisit(old); for (const s of ov?.saves || []) if (!s.forgotten) { const r = await hands('/forget', { id: s.id }).catch(() => null); s.forgotten = !!r?.ok; } if (ov) storeVisit(ov); }
   const id = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12) + '-' + crypto.randomBytes(2).toString('hex');
-  const visitRec = { id, vid, started: new Date().toISOString(), url, goal: goal || brain.GOAL, returning: !!returning, steps: [], saves: [], notes: [], rewinds: [], calls: [], outcome: null, complaint: null, stuckStep: null };
+  const visitRec = { id, vid, started: new Date().toISOString(), url, goal: goal || brain.GOAL, returning: !!returning, record: !!record, steps: [], saves: [], notes: [], rewinds: [], calls: [], outcome: null, complaint: null, stuckStep: null };
   v.visits.push(id); saveVisitor(v); storeVisit(visitRec);
-  const opened = await hands('/open', { url, profile: vid });
+  const opened = await hands('/open', { url, profile: record ? vid + '-rec' : vid, record: !!record });
+  if (record) { visitRec.recOpen = { at: new Date().toISOString(), after: keepPng(visitRec, 'open-after', opened.png) }; delete opened.png; }
   if (!opened.ok) { visitRec.outcome = 'could not open'; storeVisit(visitRec); return say(vid, 'desk', `Doris couldn't open the shop: ${opened.error}`); }
   visitRec.firstScreen = { address: opened.look.address, text: opened.look.text.slice(0, 600) };
   if (returning) {
@@ -112,15 +123,19 @@ async function loop(visitRec, look, budget) {
       visitRec.proof = d.evidence;
     }
     if (kind === 'wait') {
+      const pb = visitRec.record ? (await hands('/capture', {})).png : null;
       await new Promise(ok => setTimeout(ok, 3000));
       const r = await hands('/look', {}); const changed = r.look && r.look.hash !== look.hash;
-      const step = { n: visitRec.steps.length + 1, at: new Date().toISOString(), action: { kind: 'wait' }, label: null, address: look.address, ok: !!r.ok, error: r.error || null, changed: !!changed, navigated: false, say: d.say || '' };
+      const pa = visitRec.record ? (await hands('/capture', {})).png : null;
+      const rec = visitRec.record ? { box: null, before: keepPng(visitRec, `s${visitRec.steps.length + 1}-before`, pb), after: keepPng(visitRec, `s${visitRec.steps.length + 1}-after`, pa), save: null } : null;
+      const step = { rec, n: visitRec.steps.length + 1, at: new Date().toISOString(), action: { kind: 'wait' }, label: null, address: look.address, ok: !!r.ok, error: r.error || null, changed: !!changed, navigated: false, say: d.say || '' };
       if (d.say) say(vid, from, d.say);
       const s = await shot(visitRec); step.shot = s?.name || null; visitRec.steps.push(step); storeVisit(visitRec); used++;
       if (r.look) look = r.look; continue;
     }
     if (kind === 'done' || kind === 'stuck') {
       const s = await shot(visitRec);
+      if (visitRec.record) { const c = await hands('/capture', {}); (visitRec.recFinal = visitRec.recFinal || []).push({ kind, at: new Date().toISOString(), png: keepPng(visitRec, `${kind}`, c.png) }); }
       visitRec.outcome = kind; visitRec.finalShot = s?.name || null; visitRec.lastLook = look;
       if (kind === 'stuck') { visitRec.complaint = d.complaint || d.say || 'I got stuck.'; visitRec.stuckStep = visitRec.steps.length; }
       storeVisit(visitRec);
@@ -148,7 +163,9 @@ async function loop(visitRec, look, budget) {
       }
     }
     const r = await hands('/act', { kind, ref: d.action.ref, text: d.action.text });
-    const step = { n: visitRec.steps.length + 1, at: new Date().toISOString(), action: d.action, label: el.label, kind: el.kind, address: look.address, ok: !!r.ok, error: r.error || null, changed: !!r.changed, navigated: !!r.navigated, say: d.say || '' };
+    let rec = null;
+    if (r.rec) { rec = { box: r.rec.box, before: keepPng(visitRec, `s${visitRec.steps.length + 1}-before`, r.rec.before), after: keepPng(visitRec, `s${visitRec.steps.length + 1}-after`, r.rec.after), save: (visitRec.saves.at(-1)?.beforeStep === visitRec.steps.length + 1) ? visitRec.saves.at(-1).id : null }; delete r.rec; }
+    const step = { rec, n: visitRec.steps.length + 1, at: new Date().toISOString(), action: d.action, label: el.label, kind: el.kind, address: look.address, ok: !!r.ok, error: r.error || null, changed: !!r.changed, navigated: !!r.navigated, say: d.say || '' };
     const s = await shot(visitRec); step.shot = s?.name || null;
     visitRec.steps.push(step); storeVisit(visitRec); used++;
     if (r.look) look = r.look;
@@ -171,7 +188,7 @@ async function retry({ vid }) {
   const save = visitRec.saves.filter(s => s.beforeStep <= visitRec.stuckStep + 1 && !s.forgotten).at(-1);
   if (!save) return say(vid, 'desk', 'Doris had not saved before she got stuck, so she cannot rewind. Send her the link again to start over.');
   say(vid, 'desk', `Rewinding Doris's whole computer to just before step ${save.beforeStep} ("${save.label}")…`);
-  const t0 = Date.now();
+  const t0 = Date.now(), asked = new Date().toISOString(); if (busy) busy.phase = 'rewinding';
   const before = await hands('/status');
   const r = await hands('/rewind', { to: save.id });
   if (!r.ok) return say(vid, 'desk', `The rewind was refused: ${r.error}`);
@@ -179,11 +196,18 @@ async function retry({ vid }) {
   let st = null;
   for (let i = 0; i < 120; i++) { await new Promise(ok => setTimeout(ok, 1000)); st = await hands('/status', undefined, 5000).catch(() => null); if (st?.ok && st.boot !== before.boot) break; st = null; }
   if (!st) { visitRec.rewinds.push({ to: save.id, ok: false, at: new Date().toISOString() }); storeVisit(visitRec); return say(vid, 'desk', 'Doris\'s computer did not come back within two minutes of the rewind.'); }
-  const back = await hands('/resume', { url: save.url, steps: save.steps, profile: vid });
-  const ms = Date.now() - t0;
+  const back = await hands('/resume', { url: save.url, steps: save.steps, profile: visitRec.record ? vid + '-rec' : vid, record: visitRec.record });
+  const ms = Date.now() - t0, backAt = new Date().toISOString(); if (busy) busy.phase = null;
+  const basket = back.ok ? Number((back.look.text.match(/Basket \((\d+)\)/) || [])[1] || 0) > 0 : false;   // checked by the program on the page she is back on
+  const onShop = back.ok && back.look.address.startsWith(`/v/${vid}/`);
+  if (visitRec.record) {
+    const dir = path.join(DATA, 'footage', visitRec.id); fs.mkdirSync(dir, { recursive: true });
+    fs.appendFileSync(path.join(dir, 'rewind.txt'), [`asked ${asked}`, `GET /status before -> ${JSON.stringify(strip(before))}`, `POST /rewind {"to":"${save.id}"} -> ${JSON.stringify(strip(r))}`,
+      `GET /status after (first answer with a new boot id) -> ${JSON.stringify(strip(st))}`, `POST /resume -> ${JSON.stringify(strip(back))}`, `back ${backAt}`, `seconds ${(ms / 1000).toFixed(1)}`, `basket still full: ${basket}`, `on the shop's page: ${onShop}`, ''].join('\n'));
+  }
   const samePage = back.ok && back.look.address === save.address, valuesBack = !!back.verified?.all;
   const really = samePage && valuesBack && st.boot !== before.boot;
-  visitRec.rewinds.push({ to: save.id, ok: really, ms, bootBefore: before.boot, bootAfter: st.boot, replayed: back.replayed, at: new Date().toISOString(), samePage, valuesBack, verified: back.verified, pageUnchanged: back.look?.hash === save.hash });
+  visitRec.rewinds.push({ asked, back: backAt, basket, onShop, to: save.id, ok: really, ms, bootBefore: before.boot, bootAfter: st.boot, replayed: back.replayed, at: new Date().toISOString(), samePage, valuesBack, verified: back.verified, pageUnchanged: back.look?.hash === save.hash });
   if (!back.ok) { storeVisit(visitRec); return say(vid, 'desk', `Doris came back but could not reopen her page: ${back.error}`); }
   say(vid, 'desk', `Rewound in ${(ms / 1000).toFixed(1)}s. New boot: yes. Same page: ${samePage ? 'yes' : 'NO (' + back.look.address + ')'}. What she had filled in: ${back.verified.checked ? (valuesBack ? `all ${back.verified.checked} back` : `NOT all back (${back.verified.items.filter(x => !x.ok).map(x => x.label || '?').join(', ')})`) : 'nothing to restore'}.${back.look.hash === save.hash ? '' : ' The page itself looks different now, which is what a fix does.'}`);
   if (!really) { visitRec.outcome = 'rewind not clean'; storeVisit(visitRec); return say(vid, 'desk', 'Doris is not exactly where she saved, so she will not carry on from here. Send her the link to start over.'); }
@@ -216,13 +240,25 @@ async function chat(vid, text, host) {
   say(vid, 'you', text);
   const link = shopLinkFor(vid, text, host);
   if (link?.bad) return say(vid, 'desk', 'Doris only visits the Jolly Jumpers shop shown on this page. That keeps her out of trouble, and keeps strangers from sending her anywhere else.');
-  if (link) return enqueue({ kind: 'visit', vid, url: link.url });
+  if (link) { const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); } return enqueue({ kind: 'visit', vid, url: link.url, record }); }
   if (/\b(try again|retry|go again|have another go|try it again)\b/i.test(text)) return enqueue({ kind: 'retry', vid });
   if (busy?.vid === vid) return say(vid, 'desk', "She's concentrating. Ask her when she's finished this go.");
   return ask(vid, text);
 }
 
 // ---------- web ----------
+const svgCache = new Map();
+function dorisSvg(face, lights, crop) { const k = `${face}${lights}${crop}`; if (!svgCache.has(k)) svgCache.set(k, doris({ face, lights, crop })); return svgCache.get(k); }
+// The knitting on the page: one square for each stretch between two saves, labelled by where that stretch began.
+const ICONS = [[/\/checkout\/review/, 'gift'], [/\/checkout\/delivery/, 'van'], [/\/checkout\/details/, 'form'], [/\/basket/, 'basket'], [/\/p\//, 'jumper'], [/.*/, 'shop']];
+const iconFor = a => ICONS.find(([re]) => re.test(String(a || '').replace(/^\/v\/[\w-]+/, '')))[1];
+function knit(v) {
+  if (!v) return null;
+  const squares = [{ icon: 'shop' }, ...v.saves.map(s => ({ icon: iconFor(s.address) }))];
+  let stuckSquare = null;
+  if (v.outcome === 'stuck') stuckSquare = v.saves.filter(s => s.beforeStep <= v.stuckStep + 1).length;
+  return { squares, stuckSquare, done: v.outcome === 'done' };
+}
 const PAGE = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
 function cookies(req) { return Object.fromEntries((req.headers.cookie || '').split(/;\s*/).filter(Boolean).map(c => { const i = c.indexOf('='); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; })); }
 const body = req => new Promise(done => { let d = ''; req.on('data', c => { d += c; if (d.length > 1e5) req.destroy(); }); req.on('end', () => done(d)); });
@@ -243,13 +279,26 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...setCookie });
       return res.end(JSON.stringify({ vid, shopUrl: `/shop/v/${vid}/`, messages: v.messages.filter(m => m.n > after), fixes: shop.load(vid).fixes, fixNames: FIXES,
         busy: busy ? (busy.vid === vid ? 'you' : 'someone') : null, queue: queuePos(vid), brain: (await brain.connected()) ? `Gemini (${brain.MODEL}) via Fly.io connector` : 'STAND-IN (not AI, not Doris)',
-        limits: LIMITS, today: countToday(), visit: last && { id: last.id, outcome: last.outcome, steps: last.steps.map(s => ({ n: s.n, what: `${s.action.kind} ${s.label || '(no label)'}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'changed' : 'nothing changed', shot: s.shot ? `${last.id}/${s.shot}` : null })), saves: last.saves.length, rewinds: last.rewinds } }));
+        limits: LIMITS, today: countToday(), phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()),
+        visit: last && { id: last.id, outcome: last.outcome, steps: last.steps.map(s => ({ n: s.n, what: `${s.action.kind} ${s.label || '(no label)'}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'changed' : 'nothing changed', shot: s.shot ? `${last.id}/${s.shot}` : null })), saves: last.saves.length, rewinds: last.rewinds } }));
     }
     if (url.pathname === '/api/chat' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); json(res, 200, { ok: true }); return chat(vid, b.text, req.headers.host); }
+    if (url.pathname === '/api/go' && req.method === 'POST') {   // the "Send her to the jumper shop" button: no link to type, and none shown
+      json(res, 200, { ok: true }); say(vid, 'you', 'Hi Doris, please try my shop, Jolly Jumpers.');
+      const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); }
+      return enqueue({ kind: 'visit', vid, url: `${SHOP_INTERNAL}/v/${vid}/`, record });
+    }
     if (url.pathname === '/api/keeper' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); const s = shop.load(vid); if (b.fix in FIXES) { s.fixes[b.fix] = !!b.on; shop.store(vid, s); } return json(res, 200, { fixes: s.fixes }); }
     const shotm = url.pathname.match(/^\/api\/shot\/([\w-]+)\/(\d{3}\.jpg)$/);
     if (shotm) { const vr = loadVisit(shotm[1]); if (!vr || vr.vid !== vid) return json(res, 404, { error: 'not yours' }); const f = path.join(DATA, 'shots', shotm[1], shotm[2]); if (!fs.existsSync(f)) return json(res, 404, {}); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' }); return fs.createReadStream(f).pipe(res); }
     if (url.pathname === '/health') return json(res, 200, { ok: true });
+    const dm = url.pathname.match(/^\/doris\/(unimpressed|thinking|stuck|happy)-([012])-(full|bust)\.svg$/);
+    if (dm) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); return res.end(dorisSvg(dm[1], Number(dm[2]), dm[3])); }
+    if (url.pathname === '/api/record-next' && req.method === 'POST') {   // marks this visitor's next visit as a recording for the film
+      const given = String(req.headers['x-revisit-token'] || '');
+      if (given.length !== REVISIT_TOKEN.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(REVISIT_TOKEN))) return json(res, 403, { error: 'no' });
+      const v = visitor(vid); v.recordNext = true; saveVisitor(v); return json(res, 200, { ok: true, vid });
+    }
     if (url.pathname === '/api/revisit' && req.method === 'POST') {   // used by the scheduled automation on this machine
       const given = String(req.headers['x-revisit-token'] || '');
       if (given.length !== REVISIT_TOKEN.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(REVISIT_TOKEN))) return json(res, 403, { error: 'no' });

@@ -158,7 +158,7 @@ function createShop({ dataDir }) {
     }
     if (p === '/keeper' && mount.keeper) {
       return page('Shopkeeper panel', `<h1>Shopkeeper panel</h1><p>Fix the shop one switch at a time. Only your copy of the shop changes.</p>
-        ${Object.entries(FIXES).map(([k, v]) => `<form method="post" action="${base}/keeper" class="switch"><input type="hidden" name="fix" value="${k}"><input type="hidden" name="on" value="${fix[k] ? 0 : 1}"><button class="btn ${fix[k] ? 'on' : ''}" type="submit">${fix[k] ? 'Fixed' : 'Broken'}</button> ${esc(v)}</form>`).join('')}
+        ${Object.entries(FIXES).map(([k, v]) => `<form method="post" action="${base}/keeper" class="switch"><input type="hidden" name="fix" value="${k}"><input type="hidden" name="on" value="${fix[k] ? 0 : 1}"><button class="btn ${fix[k] ? '' : 'broken'}" type="submit">${fix[k] ? 'Fixed' : 'Broken'}</button> ${esc(v)}</form>`).join('')}
         <p>Orders so far: ${state.orders.length}</p>`);
     }
     return send(404, layout({ base, title: 'Not found', inner: '<h1>Page not found</h1>', count }));
@@ -187,7 +187,7 @@ h1{color:#c8102e;margin:.4em 0}
 .price{font-size:1.3em;font-weight:bold;color:#1b7f3b}
 .product{display:flex;gap:20px;flex-wrap:wrap}
 .btn{display:inline-block;background:#1b7f3b;color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:bold;cursor:pointer;text-decoration:none}
-.btn.on{background:#c8102e}
+.btn.broken{background:#c8102e}
 .link{background:none;border:0;color:#c8102e;text-decoration:underline;font:inherit;cursor:pointer}
 input,select{font:inherit;padding:6px 8px;border:2px solid #b99;border-radius:6px;max-width:100%}
 .lines{border-collapse:collapse;width:100%;margin:10px 0}.lines td,.lines th{border-bottom:1px solid #dcc;padding:6px;text-align:left}

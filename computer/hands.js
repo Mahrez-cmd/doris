@@ -21,19 +21,21 @@ const HOME = path.join(__dirname, 'profiles');
 const SAVE_PREFIX = 'doris-visit-';
 const BOOT = fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
 
-let ctx = null, page = null, profile = null, pageSteps = [], navs = 0;
+let ctx = null, page = null, profile = null, pageSteps = [], navs = 0, recording = false;
 
 const allowed = u => { try { const x = new URL(u); return (x.protocol === 'http:' || x.protocol === 'https:') && ALLOW.includes(x.hostname); } catch { return false; } };
 const run = (cmd, args, timeout = 120000) => new Promise(done => execFile(cmd, args, { timeout, maxBuffer: 8e6 }, (e, out, err) => done({ code: e ? (e.code ?? 1) : 0, out: String(out), err: String(err) })));
 const uptime = () => Number(fs.readFileSync('/proc/uptime', 'utf8').split(' ')[0]);
 
-async function launch(prof) {
-  if (ctx && profile === prof) return;
+// record: for the film, an 800 px wide window at device scale 3, with full-page pictures around every step
+async function launch(prof, record = false) {
+  if (ctx && profile === prof && recording === !!record) return;
   await shut();
   if (!/^[\w-]{1,40}$/.test(prof || '')) throw new Error('bad profile name');
   fs.mkdirSync(HOME, { recursive: true });
-  ctx = await chromium.launchPersistentContext(path.join(HOME, prof), { channel: 'chromium', headless: true, viewport: { width: 1000, height: 760 }, locale: 'en-GB' });
-  profile = prof;
+  ctx = await chromium.launchPersistentContext(path.join(HOME, prof), { channel: 'chromium', headless: true, locale: 'en-GB',
+    viewport: record ? { width: 800, height: 900 } : { width: 1000, height: 760 }, deviceScaleFactor: record ? 3 : 1 });
+  profile = prof; recording = !!record;
   // The browser may only reach approved addresses, whatever a page asks for.
   await ctx.route('**/*', r => allowed(r.request().url()) || r.request().url().startsWith('data:') ? r.continue() : r.abort('blockedbyclient'));
   page = ctx.pages()[0] || await ctx.newPage();
@@ -108,15 +110,23 @@ async function act({ kind, ref, text }) {
   const target = before.elements.find(e => e.ref === ref); if (!target) return { ok: false, error: `there is nothing called ${ref} on this page`, look: before };
   const sel = await selectorFor(ref);
   const step = { do: kind, sel, text: text ?? null, label: target.label, kind: target.kind };
+  let rec = null;
+  if (recording) {   // the box of the thing she uses, in page pixels before scaling, scroll included
+    const b = await page.locator(sel).first().boundingBox().catch(() => null);
+    const [sx, sy] = await page.evaluate(() => [scrollX, scrollY]);
+    rec = { before: await full(), box: b ? [Math.round(b.x + sx), Math.round(b.y + sy), Math.round(b.width), Math.round(b.height)] : null };
+  }
   const n0 = navs; let error = null;
   try { await perform(step); } catch (e) { error = e.message.split('\n')[0]; }
   await settle();
   const after = await look();
   const navigated = navs !== n0;
   if (!error) { if (navigated) pageSteps = []; else pageSteps.push(step); }
-  return { ok: !error, error, step, navigated, changed: after.hash !== before.hash, look: after };
+  if (rec) rec.after = await full();
+  return { ok: !error, error, step, navigated, changed: after.hash !== before.hash, look: after, rec };
 }
 
+const full = async () => (await page.screenshot({ type: 'png', fullPage: true })).toString('base64');
 async function replay(steps) {
   const done = [];
   for (const s of steps) { await perform(s); await settle(); done.push(s.label || s.sel); }
@@ -141,14 +151,14 @@ async function verify(steps) {
 
 async function save({ comment }) {
   if (!page) throw new Error('the browser is not open');
-  const url = page.url(), steps = pageSteps.slice(), prof = profile, name = SAVE_PREFIX + String(comment || Date.now()).replace(/[^\w-]/g, '').slice(0, 60);
+  const url = page.url(), steps = pageSteps.slice(), prof = profile, rec = recording, name = SAVE_PREFIX + String(comment || Date.now()).replace(/[^\w-]/g, '').slice(0, 60);
   const t0 = Date.now();
   await shut(); execFileSync('sync');
   const r = await run('sprite-env', ['checkpoint', 'create', '--comment', name]);
   const ms = Date.now() - t0;
   let id = null;
   if (r.code === 0) { const l = await run('sprite-env', ['checkpoint', 'list']); try { id = JSON.parse(l.out).checkpoints.find(c => c.name === name)?.local_id || null; } catch {} }
-  await launch(prof); await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }); await settle(); pageSteps = [];
+  await launch(prof, rec); await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }); await settle(); pageSteps = [];
   const replayed = await replay(steps);
   if (r.code !== 0 || !id) return { ok: false, error: 'the save did not work: ' + (r.err || r.out).slice(0, 300), look: await look() };
   return { ok: true, id, name, url, steps, ms, replayed, look: await look() };
@@ -165,7 +175,8 @@ async function forget({ id }) {
 
 const routes = {
   'GET /status': async () => ({ ok: true, boot: BOOT, uptime: uptime(), open: !!page, address: page ? new URL(page.url()).pathname : null, allow: ALLOW }),
-  'POST /open': async b => { await launch(b.profile); await goto(b.url); return { ok: true, look: await look() }; },
+  'POST /open': async b => { await launch(b.profile, b.record); await goto(b.url); return { ok: true, look: await look(), png: recording ? await full() : undefined }; },
+  'POST /capture': async () => { if (!page) throw new Error('the browser is not open'); return { ok: true, png: await full() }; },
   'POST /look': async () => ({ ok: true, look: await look() }),
   'POST /act': act,
   'POST /shot': async () => { if (!page) throw new Error('the browser is not open'); return { ok: true, jpeg: (await page.screenshot({ type: 'jpeg', quality: 60 })).toString('base64') }; },
@@ -179,7 +190,7 @@ const routes = {
     setTimeout(() => execFile('sprite-env', ['checkpoint', 'restore', b.to], () => {}), 300);
     return { ok: true, rewinding: b.to, boot: BOOT };
   },
-  'POST /resume': async b => { await launch(b.profile); await goto(b.url); const steps = Array.isArray(b.steps) ? b.steps : []; const replayed = await replay(steps); return { ok: true, replayed, verified: await verify(steps), look: await look() }; },
+  'POST /resume': async b => { await launch(b.profile, b.record); await goto(b.url); const steps = Array.isArray(b.steps) ? b.steps : []; const replayed = await replay(steps); return { ok: true, replayed, verified: await verify(steps), look: await look() }; },
   'POST /forget': forget,
   'POST /close': async () => { await shut(); return { ok: true }; },
 };
