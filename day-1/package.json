@@ -1,0 +1,1 @@
+{ "name": "doris-day-1", "private": true, "version": "0.0.1", "description": "Go or no-go test for Doris's rewind", "dependencies": { "playwright": "1.66.1" } }
