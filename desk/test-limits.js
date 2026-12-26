@@ -52,6 +52,14 @@ const texts = s => s.messages.map(m => `${m.from}: ${m.text}`);
   for (const q of ['What did you see?', 'Why?', 'And then?']) { await C.api('/api/chat', { text: q }); await nap(1200); }
   const qs = texts(await C.state());
   check(qs.filter(t => t.startsWith('standin:')).length === 2 && qs.some(t => /answered all the questions she's allowed today/.test(t)), 'third question of the day is refused at a limit of 2');
+  // voice and memory: switched off cleanly while their connectors aren't there
+  const sv = await A.state();
+  if (!sv.voice) {
+    check(sv.voice === false, 'voice is reported off');
+    const firstDoris = (await A.state()).messages; // all of A's messages so far are in the earlier states
+    check((await A.api('/api/voice/1.mp3')).status === 404, "a line that isn't Doris's own can't be spoken");
+  } else console.log('voice is on: tested separately');
+  check((await B.api('/api/voice/999999.mp3')).status === 404, 'a line that does not exist cannot be spoken');
   console.log(fails ? `RESULT limits FAIL (${fails})` : 'RESULT limits PASS');
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('ERROR', e.stack); process.exit(1); });

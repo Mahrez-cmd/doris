@@ -7,14 +7,17 @@ const { createShop, FIXES } = require('../shop/shop');
 const brain = require('./brain');
 const box = require('./box');
 const report = require('./report');
+const voiceMod = require('./voice');
+const memory = require('./memory');
 const { doris } = require('./doris');
 
 const DATA = process.env.DORIS_DATA || path.join(__dirname, '..', 'data');
 const HANDS = process.env.DORIS_HANDS || 'http://hands--mcp-doris-computer.sprite.internal';
 const SHOP_INTERNAL = process.env.DORIS_SHOP || 'http://shop--doris-front-desk.sprite.internal';
-const LIMITS = { stepsPerVisit: Number(process.env.DORIS_STEPS || 30), stepsPerRetry: 20, visitsPerDay: Number(process.env.DORIS_DAILY || 40), questionsPerVisitor: 10, questionsPerDay: Number(process.env.DORIS_QUESTIONS || 150) };
+const LIMITS = { stepsPerVisit: Number(process.env.DORIS_STEPS || 30), stepsPerRetry: 20, visitsPerDay: Number(process.env.DORIS_DAILY || 40), voicePerDay: Number(process.env.DORIS_VOICE_DAILY || 200), voicePerVisitor: 40, questionsPerVisitor: 10, questionsPerDay: Number(process.env.DORIS_QUESTIONS || 150) };
 for (const d of ['visitors', 'visits', 'shots', 'footage']) fs.mkdirSync(path.join(DATA, d), { recursive: true });
 const shop = createShop({ dataDir: DATA });
+const voice = voiceMod.create(DATA);
 const REVISIT_TOKEN_FILE = path.join(DATA, 'revisit-token');
 if (!fs.existsSync(REVISIT_TOKEN_FILE)) fs.writeFileSync(REVISIT_TOKEN_FILE, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
 const REVISIT_TOKEN = fs.readFileSync(REVISIT_TOKEN_FILE, 'utf8').trim();
@@ -134,7 +137,7 @@ async function loop(visitRec, look, budget) {
       const pa = visitRec.record ? (await hands('/capture', {})).png : null;
       const rec = visitRec.record ? { box: null, before: keepPng(visitRec, `s${visitRec.steps.length + 1}-before`, pb), after: keepPng(visitRec, `s${visitRec.steps.length + 1}-after`, pa), save: null } : null;
       const step = { rec, n: visitRec.steps.length + 1, at: new Date().toISOString(), action: { kind: 'wait' }, label: null, address: look.address, ok: !!r.ok, error: r.error || null, changed: !!changed, navigated: false, say: d.say || '' };
-      if (d.say) say(vid, from, d.say);
+      if (d.say) say(vid, from, d.say, { speak: from === 'doris' });
       const s = await shot(visitRec); step.shot = s?.name || null; visitRec.steps.push(step); storeVisit(visitRec); used++;
       if (r.look) look = r.look; continue;
     }
@@ -144,14 +147,15 @@ async function loop(visitRec, look, budget) {
       visitRec.outcome = kind; visitRec.finalShot = s?.name || null; visitRec.lastLook = look;
       if (kind === 'stuck') { visitRec.complaint = d.complaint || d.say || 'I got stuck.'; visitRec.stuckStep = visitRec.steps.length; }
       storeVisit(visitRec);
-      say(vid, from, kind === 'stuck' ? visitRec.complaint : (d.say || 'Done! The order is confirmed.'), { shot: s ? `${visitRec.id}/${s.name}` : null, outcome: kind, evidence: evidence(visitRec) });
+      say(vid, from, kind === 'stuck' ? visitRec.complaint : (d.say || 'Done! The order is confirmed.'), { speak: from === 'doris', shot: s ? `${visitRec.id}/${s.name}` : null, outcome: kind, evidence: evidence(visitRec) });
+      if (kind === 'stuck' && from === 'doris') await recallAndRemember(visitRec, look);
       if (kind === 'done') await finishVisit(visitRec);
       else say(vid, 'desk', 'Ask Doris anything about it. When you have fixed the shop, tell her "try again".');
       return;
     }
     // Every remark is kept in the record; the chat shows one when something happened: a new page, a surprise, or trouble.
     const lastStep = visitRec.steps.at(-1);
-    if (d.say && (d.noticed || !lastStep || lastStep.navigated || lastStep.error || (!lastStep.changed && lastStep.action.kind === 'click'))) say(vid, from, d.say);
+    if (d.say && (d.noticed || !lastStep || lastStep.navigated || lastStep.error || (!lastStep.changed && lastStep.action.kind === 'click'))) say(vid, from, d.say, { speak: from === 'doris' });
     const el = label(look, d.action?.ref);
     if (!el) { visitRec.steps.push({ n: visitRec.steps.length + 1, action: d.action, label: null, address: look.address, error: `there is no ${d.action?.ref} on the screen`, changed: false, navigated: false }); used++; storeVisit(visitRec); continue; }
     if (kind === 'click' && isSend(el)) {
@@ -179,6 +183,24 @@ async function loop(visitRec, look, budget) {
   say(vid, 'desk', `Doris used all ${budget} steps she's allowed for one go and stopped there.`);
 }
 const evidence = v => v.steps.slice(-4).map(s => ({ n: s.n, shot: s.shot ? `${v.id}/${s.shot}` : null, what: `${s.action.kind} ${s.label || '(no label)'}${s.action.kind === 'type' ? ' = ' + s.action.text : ''}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'page changed' : 'nothing changed' }));
+
+// Her memory of problems (Pinecone). Only her own complaint goes in; a match is only claimed when a real earlier
+// record on the same page is close enough, and the count is the true number of those records.
+const pageOf = a => String(a || '').replace(/^\/v\/[\w-]+/, '').replace(/[?#].*$/, '') || '/';
+const PAGE_NAMES = { '/': 'shop front', '/basket': 'basket', '/checkout/details': '"Your details"', '/checkout/delivery': '"Delivery"', '/checkout/review': '"Review and pay"' };
+const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 2 ? 'just now' : m < 120 ? `${m} minutes ago` : m < 2880 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; };
+async function recallAndRemember(visitRec, look) {
+  const page = pageOf(look.address), go = (visitRec.earlier || []).length + 1, id = `${visitRec.id}#${go}`, at = new Date().toISOString();
+  try {
+    const r = await memory.recall(visitRec.complaint, page, visitRec.id);
+    if (!r.ok) { if (r.reason !== 'memory is off') console.error('memory:', r.reason); return; }
+    const mem = { go, page, count: r.count, lastAt: r.lastAt, best: r.best, scores: r.scores, threshold: memory.THRESHOLD, matched: r.count > 0 };
+    if (mem.matched) { mem.text = `she has met this problem before: ${r.count} time${r.count === 1 ? '' : 's'} on the ${PAGE_NAMES[page] || page} page, most recently ${ago(r.lastAt)}.`; say(visitRec.vid, 'memory', `Doris's memory: ${mem.text}`); }
+    const w = await memory.remember({ id, text: visitRec.complaint, page, at });
+    mem.saved = w.ok ? { id: go, at } : null; if (!w.ok) console.error('memory:', w.reason);
+    (visitRec.memories = visitRec.memories || []).push(mem); visitRec.memory = mem; storeVisit(visitRec);
+  } catch (e) { console.error('memory failed:', plain(e)); }
+}
 
 async function finishVisit(visitRec) {
   visitRec.ended = new Date().toISOString(); storeVisit(visitRec);
@@ -222,6 +244,12 @@ async function retry({ vid }) {
   const really = samePage && valuesBack && st.boot !== before.boot;
   visitRec.rewinds.push({ asked, back: backAt, basket, onShop, to: save.id, ok: really, ms, bootBefore: before.boot, bootAfter: st.boot, replayed: back.replayed, at: new Date().toISOString(), samePage, valuesBack, verified: back.verified, pageUnchanged: back.look?.hash === save.hash });
   if (!back.ok) { storeVisit(visitRec); return say(vid, 'desk', `Doris came back but could not reopen her page: ${back.error}`); }
+  const lastMem = (visitRec.memories || []).at(-1);
+  if (lastMem?.saved) {   // the rewind took her computer back to before she got stuck; her memory is not on that computer
+    const h = await memory.has(`${visitRec.id}#${lastMem.saved.id}`).catch(e => ({ ok: false, reason: plain(e) }));
+    lastMem.afterRewind = { checkedAt: new Date().toISOString(), ...h }; storeVisit(visitRec);
+    if (h.ok) say(vid, 'memory', h.found ? `Doris's memory is kept outside her computer, so the rewind didn't erase it: her note about this problem, saved at ${new Date(h.at).toISOString().slice(11, 19)} UTC before the rewind, is still there.` : 'Her note about this problem was not found in her memory after the rewind.');
+  }
   say(vid, 'desk', `Rewound in ${(ms / 1000).toFixed(1)}s. New boot: yes. Same page: ${samePage ? 'yes' : 'NO (' + back.look.address + ')'}. What she had filled in: ${back.verified.checked ? (valuesBack ? `all ${back.verified.checked} back` : `NOT all back (${back.verified.items.filter(x => !x.ok).map(x => x.label || '?').join(', ')})`) : 'nothing to restore'}.${back.look.hash === save.hash ? '' : ' The page itself looks different now, which is what a fix does.'}`);
   if (!really) { visitRec.outcome = 'rewind not clean'; storeVisit(visitRec); return say(vid, 'desk', 'Doris is not exactly where she saved, so she will not carry on from here. Send her the link to start over.'); }
   visitRec.notes.push('The shopkeeper says they fixed something, and you have been put back on this page just as you were before you got stuck. Try again from here.');
@@ -298,7 +326,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...setCookie });
       return res.end(JSON.stringify({ vid, shopUrl: `/shop/v/${vid}/`, messages: v.messages.filter(m => m.n > after), fixes: shop.load(vid).fixes, fixNames: FIXES,
         busy: busy ? (busy.vid === vid ? 'you' : 'someone') : null, queue: queuePos(vid), brain: (await brain.connected()) ? `Gemini (${brain.MODEL}) via Fly.io connector` : 'STAND-IN (not AI, not Doris)',
-        limits: LIMITS, today: countToday(), phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()),
+        limits: LIMITS, today: countToday(), phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
         visit: last && { id: last.id, outcome: last.outcome, steps: last.steps.map(s => ({ n: s.n, what: `${s.action.kind} ${s.label || '(no label)'}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'changed' : 'nothing changed', shot: s.shot ? `${last.id}/${s.shot}` : null })), saves: last.saves.length, rewinds: last.rewinds } }));
     }
     if (url.pathname === '/api/chat' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); json(res, 200, { ok: true }); return chat(vid, b.text, req.headers.host); }
@@ -311,6 +339,16 @@ http.createServer(async (req, res) => {
     const shotm = url.pathname.match(/^\/api\/shot\/([\w-]+)\/(\d{3}\.jpg)$/);
     if (shotm) { const vr = loadVisit(shotm[1]); if (!vr || vr.vid !== vid) return json(res, 404, { error: 'not yours' }); const f = path.join(DATA, 'shots', shotm[1], shotm[2]); if (!fs.existsSync(f)) return json(res, 404, {}); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' }); return fs.createReadStream(f).pipe(res); }
     if (url.pathname === '/health') return json(res, 200, { ok: true });
+    const vm = url.pathname.match(/^\/api\/voice\/(\d{1,6})\.mp3$/);
+    if (vm) {   // only this visitor's own messages, and only the lines the server marked as Doris's
+      const m = visitor(vid).messages.find(x => x.n === Number(vm[1]));
+      if (!m || m.from !== 'doris' || !m.speak) return json(res, 404, { error: 'no such line' });
+      const allowNew = () => { const f = path.join(DATA, 'days.json'), d = jread(f, {}), k = `voice ${today()}`, kv = `voice ${today()} ${vid}`;
+        if ((d[k] || 0) >= LIMITS.voicePerDay || (d[kv] || 0) >= LIMITS.voicePerVisitor) return false; d[k] = (d[k] || 0) + 1; d[kv] = (d[kv] || 0) + 1; jwrite(f, d); return true; };
+      const r = await voice.speak(m.text, allowNew);
+      if (!r.mp3) return json(res, r.status || 502, { error: r.error });
+      res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': r.mp3.length, 'cache-control': 'private, max-age=86400' }); return res.end(r.mp3);
+    }
     const dm = url.pathname.match(/^\/doris\/(unimpressed|thinking|stuck|happy)-([012])-(full|bust)\.svg$/);
     if (dm) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); return res.end(dorisSvg(dm[1], Number(dm[2]), dm[3])); }
     json(res, 404, { error: 'not found' });
