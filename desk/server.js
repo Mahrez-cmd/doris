@@ -1,0 +1,231 @@
+// The front desk. Runs on the Sprite doris-front-desk and is never rewound.
+// Port 8080 (service "http"): the chat page, its API and the person's view of their own shop (/shop/v/KEY/).
+// Port 8081 (service "shop"): the same shop as Doris's browser sees it, reachable only by her computer (a service grant).
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { createShop, FIXES } = require('../shop/shop');
+const brain = require('./brain');
+const box = require('./box');
+
+const DATA = process.env.DORIS_DATA || path.join(__dirname, '..', 'data');
+const HANDS = process.env.DORIS_HANDS || 'http://hands--mcp-doris-computer.sprite.internal';
+const SHOP_INTERNAL = process.env.DORIS_SHOP || 'http://shop--doris-front-desk.sprite.internal';
+const LIMITS = { stepsPerVisit: Number(process.env.DORIS_STEPS || 30), stepsPerRetry: 20, visitsPerDay: Number(process.env.DORIS_DAILY || 40) };
+for (const d of ['visitors', 'visits', 'shots']) fs.mkdirSync(path.join(DATA, d), { recursive: true });
+const shop = createShop({ dataDir: DATA });
+
+// ---------- small stores ----------
+const jread = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
+const jwrite = (f, o) => { fs.writeFileSync(f + '.tmp', JSON.stringify(o, null, 1)); fs.renameSync(f + '.tmp', f); };
+const visitors = new Map();
+function visitor(vid) {
+  if (!visitors.has(vid)) visitors.set(vid, jread(path.join(DATA, 'visitors', vid + '.json'), { vid, created: new Date().toISOString(), messages: [], visits: [] }));
+  return visitors.get(vid);
+}
+const saveVisitor = v => jwrite(path.join(DATA, 'visitors', v.vid + '.json'), v);
+function say(vid, from, text, extra = {}) {
+  const v = visitor(vid); const m = { n: (v.messages.at(-1)?.n || 0) + 1, at: new Date().toISOString(), from, text: String(text).slice(0, 2000), ...extra };
+  v.messages.push(m); v.messages = v.messages.slice(-300); saveVisitor(v); return m;
+}
+const visitFile = id => path.join(DATA, 'visits', id + '.json');
+const loadVisit = id => jread(visitFile(id), null);
+const storeVisit = v => jwrite(visitFile(v.id), v);
+const today = () => new Date().toISOString().slice(0, 10);
+function countToday(add = 0) { const f = path.join(DATA, 'days.json'), d = jread(f, {}); d[today()] = (d[today()] || 0) + add; if (add) jwrite(f, d); return d[today()]; }
+
+// ---------- Doris's computer ----------
+async function hands(route, body, timeout = 120000) {
+  const r = await fetch(HANDS + route, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
+  const j = await r.json().catch(() => ({ ok: false, error: `the computer answered ${r.status}` }));
+  return j;
+}
+async function shot(visit, n) {
+  const r = await hands('/shot', {}).catch(e => ({ ok: false, error: e.message }));
+  if (!r.ok) return null;
+  const dir = path.join(DATA, 'shots', visit.id); fs.mkdirSync(dir, { recursive: true });
+  const name = `${String(n).padStart(3, '0')}.jpg`; fs.writeFileSync(path.join(dir, name), Buffer.from(r.jpeg, 'base64'));
+  return { name, jpeg: r.jpeg };
+}
+
+// ---------- one visit at a time ----------
+let busy = null; const queue = [];
+function queuePos(vid) { const i = queue.findIndex(q => q.vid === vid); return i < 0 ? 0 : i + 1; }
+function enqueue(job) {
+  if (countToday() >= LIMITS.visitsPerDay) return say(job.vid, 'desk', `Doris has done all the shopping she's allowed today (${LIMITS.visitsPerDay} visits). She'll be back tomorrow, jumper and all.`);
+  if (busy?.vid === job.vid || queue.some(q => q.vid === job.vid)) return say(job.vid, 'desk', 'Doris is already on it. One errand at a time, please!');
+  queue.push(job);
+  if (busy) say(job.vid, 'desk', `Doris is mid-shop for someone else. You're number ${queuePos(job.vid)} in the queue. Grab a mince pie, she won't be long.`);
+  pump();
+}
+async function pump() {
+  if (busy || !queue.length) return;
+  const job = queue.shift(); busy = job; countToday(1);
+  try { await (job.kind === 'retry' ? retry(job) : visit(job)); }
+  catch (e) { say(job.vid, 'desk', `Something broke on the way: ${e.message}`); console.error(e); }
+  finally { busy = null; setImmediate(pump); }
+}
+
+const isSend = el => el && el.kind === 'button';  // pressing a button can send something, so she saves first
+const label = (look, ref) => look.elements.find(e => e.ref === ref);
+
+async function visit({ vid, url, goal, returning }) {
+  const v = visitor(vid);
+  // tidy up: her saves from this visitor's earlier visits are no longer needed
+  for (const old of v.visits.slice(-5)) { const ov = loadVisit(old); for (const s of ov?.saves || []) if (!s.forgotten) { const r = await hands('/forget', { id: s.id }).catch(() => null); s.forgotten = !!r?.ok; } if (ov) storeVisit(ov); }
+  const id = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12) + '-' + crypto.randomBytes(2).toString('hex');
+  const visitRec = { id, vid, started: new Date().toISOString(), url, goal: goal || brain.GOAL, returning: !!returning, steps: [], saves: [], notes: [], rewinds: [], calls: [], outcome: null, complaint: null, stuckStep: null };
+  v.visits.push(id); saveVisitor(v); storeVisit(visitRec);
+  const opened = await hands('/open', { url, profile: vid });
+  if (!opened.ok) { visitRec.outcome = 'could not open'; storeVisit(visitRec); return say(vid, 'desk', `Doris couldn't open the shop: ${opened.error}`); }
+  await loop(visitRec, opened.look, LIMITS.stepsPerVisit);
+}
+
+async function loop(visitRec, look, budget) {
+  const vid = visitRec.vid; let used = 0;
+  while (used < budget) {
+    let d;
+    try { d = await brain.decide({ look, steps: visitRec.steps, notes: visitRec.notes, goal: visitRec.goal, left: budget - used }); }
+    catch (e) { visitRec.outcome = 'brain error'; storeVisit(visitRec); return say(vid, 'desk', `Doris's brain didn't answer: ${e.message}`); }
+    const from = d.by === 'stand-in' ? 'standin' : 'doris';
+    visitRec.calls.push({ at: new Date().toISOString(), by: d.by, model: d.model, ms: d.ms, usage: d.usage, prompt: d.prompt, reply: d.reply || JSON.stringify({ say: d.say, action: d.action, complaint: d.complaint }) });
+    if (d.noticed) { visitRec.notes.push(`On ${look.address.replace(/^\/v\/[\w-]+/, '') || '/'}: ${d.noticed}`); }
+    const kind = d.action?.kind;
+    if (kind === 'done' || kind === 'stuck') {
+      const s = await shot(visitRec, visitRec.steps.length + 1);
+      visitRec.outcome = kind; visitRec.finalShot = s?.name || null; visitRec.lastLook = look;
+      if (kind === 'stuck') { visitRec.complaint = d.complaint || d.say || 'I got stuck.'; visitRec.stuckStep = visitRec.steps.length; }
+      storeVisit(visitRec);
+      say(vid, from, kind === 'stuck' ? visitRec.complaint : (d.say || 'Done! The order is confirmed.'), { shot: s ? `${visitRec.id}/${s.name}` : null, outcome: kind, evidence: evidence(visitRec) });
+      if (kind === 'done') await finishVisit(visitRec);
+      else say(vid, 'desk', 'Ask Doris anything about it. When you have fixed the shop, tell her "try again".');
+      return;
+    }
+    if (d.say) say(vid, from, d.say);
+    const el = label(look, d.action?.ref);
+    if (!el) { visitRec.steps.push({ n: visitRec.steps.length + 1, action: d.action, label: null, address: look.address, error: `there is no ${d.action?.ref} on the screen`, changed: false, navigated: false }); used++; storeVisit(visitRec); continue; }
+    if (kind === 'click' && isSend(el)) {
+      const lastSave = visitRec.saves.at(-1);
+      if (!lastSave || lastSave.hash !== look.hash) {
+        const s = await hands('/save', { comment: `${visitRec.id}-s${visitRec.steps.length + 1}` }, 180000);
+        if (!s.ok) { visitRec.outcome = 'save failed'; storeVisit(visitRec); return say(vid, 'desk', `Doris couldn't save her place, so she stopped rather than carry on unsaved: ${s.error}`); }
+        visitRec.saves.push({ id: s.id, beforeStep: visitRec.steps.length + 1, url: SHOP_INTERNAL + s.look.address, address: s.look.address, steps: s.steps, hash: s.look.hash, ms: s.ms, label: el.label });
+        storeVisit(visitRec);
+        look = s.look;
+        const again = look.elements.find(e => e.kind === el.kind && e.label === el.label);
+        if (!again) { visitRec.outcome = 'lost her place after saving'; storeVisit(visitRec); return say(vid, 'desk', 'After saving, the page did not come back the same, so Doris stopped.'); }
+        d.action.ref = again.ref;
+      }
+    }
+    const r = await hands('/act', { kind, ref: d.action.ref, text: d.action.text });
+    const step = { n: visitRec.steps.length + 1, at: new Date().toISOString(), action: d.action, label: el.label, kind: el.kind, address: look.address, ok: !!r.ok, error: r.error || null, changed: !!r.changed, navigated: !!r.navigated, say: d.say || '' };
+    const s = await shot(visitRec, step.n); step.shot = s?.name || null;
+    visitRec.steps.push(step); storeVisit(visitRec); used++;
+    if (r.look) look = r.look;
+  }
+  visitRec.outcome = 'out of steps'; visitRec.lastLook = look; storeVisit(visitRec);
+  say(vid, 'desk', `Doris used all ${budget} steps she's allowed for one go and stopped there.`);
+}
+const evidence = v => v.steps.slice(-4).map(s => ({ n: s.n, shot: s.shot ? `${v.id}/${s.shot}` : null, what: `${s.action.kind} ${s.label || '(no label)'}${s.action.kind === 'type' ? ' = ' + s.action.text : ''}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'page changed' : 'nothing changed' }));
+
+async function finishVisit(visitRec) {
+  visitRec.ended = new Date().toISOString(); storeVisit(visitRec);
+  for (const s of visitRec.saves) { const r = await hands('/forget', { id: s.id }).catch(() => null); s.forgotten = !!r?.ok; }
+  storeVisit(visitRec);
+  box.saveVisit(visitRec, path.join(DATA, 'shots', visitRec.id)).then(r => { if (r?.ok) { visitRec.box = r; storeVisit(visitRec); say(visitRec.vid, 'desk', `Her screenshots and notes are in Box: ${r.folderName}`); } }).catch(() => {});
+}
+
+async function retry({ vid }) {
+  const v = visitor(vid); const visitRec = loadVisit(v.visits.at(-1));
+  if (!visitRec || visitRec.outcome !== 'stuck') return say(vid, 'desk', "There's nothing to try again yet. Send Doris the shop link first.");
+  const save = visitRec.saves.filter(s => s.beforeStep <= visitRec.stuckStep + 1 && !s.forgotten).at(-1);
+  if (!save) return say(vid, 'desk', 'Doris had not saved before she got stuck, so she cannot rewind. Send her the link again to start over.');
+  say(vid, 'desk', `Rewinding Doris's whole computer to just before step ${save.beforeStep} ("${save.label}")…`);
+  const t0 = Date.now();
+  const before = await hands('/status');
+  const r = await hands('/rewind', { to: save.id });
+  if (!r.ok) return say(vid, 'desk', `The rewind was refused: ${r.error}`);
+  // Whoever asks for a rewind gets no answer from the machine after it restarts. So wait for a new boot id.
+  let st = null;
+  for (let i = 0; i < 120; i++) { await new Promise(ok => setTimeout(ok, 1000)); st = await hands('/status', undefined, 5000).catch(() => null); if (st?.ok && st.boot !== before.boot) break; st = null; }
+  if (!st) { visitRec.rewinds.push({ to: save.id, ok: false, at: new Date().toISOString() }); storeVisit(visitRec); return say(vid, 'desk', 'Doris\'s computer did not come back within two minutes of the rewind.'); }
+  const back = await hands('/resume', { url: save.url, steps: save.steps, profile: vid });
+  const ms = Date.now() - t0;
+  const really = back.ok && back.look.address === save.address && back.look.hash === save.hash;
+  visitRec.rewinds.push({ to: save.id, ok: really, ms, bootBefore: before.boot, bootAfter: st.boot, replayed: back.replayed, at: new Date().toISOString(), expected: save.hash, got: back.look?.hash });
+  if (!back.ok) { storeVisit(visitRec); return say(vid, 'desk', `Doris came back but could not reopen her page: ${back.error}`); }
+  say(vid, 'desk', `Rewound in ${(ms / 1000).toFixed(1)}s. New boot, same page: ${really ? 'yes, she is exactly where she was' : 'not quite, the page differs from her save'}. She replayed ${back.replayed.length} step(s) on it.`);
+  visitRec.notes.push('The shopkeeper says they fixed something, and you have been put back on this page just as you were before you got stuck. Try again from here.');
+  visitRec.earlier = (visitRec.earlier || []).concat([{ steps: visitRec.steps.slice(save.beforeStep - 1), complaint: visitRec.complaint, outcome: visitRec.outcome, finalShot: visitRec.finalShot }]);
+  visitRec.outcome = null; visitRec.complaint = null;
+  visitRec.steps = visitRec.steps.slice(0, save.beforeStep - 1);
+  storeVisit(visitRec);
+  await loop(visitRec, back.look, LIMITS.stepsPerRetry);
+}
+
+async function ask(vid, question) {
+  const v = visitor(vid); const visitRec = v.visits.length ? loadVisit(v.visits.at(-1)) : null;
+  let jpeg = null; if (visitRec?.finalShot) try { jpeg = fs.readFileSync(path.join(DATA, 'shots', visitRec.id, visitRec.finalShot)).toString('base64'); } catch {}
+  try { const a = await brain.answer({ question, visit: visitRec, look: visitRec?.lastLook, jpeg }); say(vid, a.by === 'stand-in' ? 'standin' : 'doris', a.text); if (visitRec) { visitRec.calls.push({ at: new Date().toISOString(), by: a.by, model: a.model, ms: a.ms, usage: a.usage, question, reply: a.text }); storeVisit(visitRec); } }
+  catch (e) { say(vid, 'desk', `Doris couldn't answer just now: ${e.message}`); }
+}
+
+// ---------- what the person types ----------
+function shopLinkFor(vid, text, host) {
+  const m = String(text).match(/https?:\/\/[^\s<>"']+/i); if (!m) return null;
+  let u; try { u = new URL(m[0]); } catch { return { bad: true }; }
+  const own = [host, 'localhost', '127.0.0.1'].includes(u.host) || u.host.split(':')[0] === (host || '').split(':')[0] || u.hostname === new URL(SHOP_INTERNAL).hostname;
+  const pm = u.pathname.match(/^(?:\/shop)?\/v\/([\w-]+)(\/.*)?$/);
+  if (!own || !pm || pm[1] !== vid) return { bad: true };
+  return { url: `${SHOP_INTERNAL}/v/${vid}${pm[2] || '/'}${u.search}` };
+}
+async function chat(vid, text, host) {
+  text = String(text || '').trim().slice(0, 500); if (!text) return;
+  say(vid, 'you', text);
+  const link = shopLinkFor(vid, text, host);
+  if (link?.bad) return say(vid, 'desk', 'Doris only visits the Jolly Jumpers shop shown on this page. That keeps her out of trouble, and keeps strangers from sending her anywhere else.');
+  if (link) return enqueue({ kind: 'visit', vid, url: link.url });
+  if (/\b(try again|retry|go again|have another go|try it again)\b/i.test(text)) return enqueue({ kind: 'retry', vid });
+  if (busy?.vid === vid) return say(vid, 'desk', "She's concentrating. Ask her when she's finished this go.");
+  return ask(vid, text);
+}
+
+// ---------- web ----------
+const PAGE = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
+function cookies(req) { return Object.fromEntries((req.headers.cookie || '').split(/;\s*/).filter(Boolean).map(c => { const i = c.indexOf('='); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; })); }
+const body = req => new Promise(done => { let d = ''; req.on('data', c => { d += c; if (d.length > 1e5) req.destroy(); }); req.on('end', () => done(d)); });
+const json = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+
+http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x');
+    let vid = cookies(req).desk_vid; const fresh = !/^[a-f0-9]{16}$/.test(vid || '');
+    if (fresh) vid = crypto.randomBytes(8).toString('hex');
+    const setCookie = fresh ? { 'set-cookie': `desk_vid=${vid}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly` } : {};
+    if (url.pathname === '/' && req.method === 'GET') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...setCookie }); return res.end(PAGE); }
+    const sm = url.pathname.match(/^\/shop\/v\/([\w-]+)(\/.*)?$/);
+    if (sm) { if (sm[1] !== vid) { res.writeHead(303, { location: `/shop/v/${vid}/`, ...setCookie }); return res.end(); } return shop.handle(req, res, { base: `/shop/v/${vid}`, key: vid, keeper: true }); }
+    if (url.pathname === '/api/state') {
+      const v = visitor(vid); const after = Number(url.searchParams.get('after') || 0);
+      const last = v.visits.length ? loadVisit(v.visits.at(-1)) : null;
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...setCookie });
+      return res.end(JSON.stringify({ vid, shopUrl: `/shop/v/${vid}/`, messages: v.messages.filter(m => m.n > after), fixes: shop.load(vid).fixes, fixNames: FIXES,
+        busy: busy ? (busy.vid === vid ? 'you' : 'someone') : null, queue: queuePos(vid), brain: (await brain.connected()) ? `Gemini (${brain.MODEL}) via Fly.io connector` : 'STAND-IN (not AI, not Doris)',
+        limits: LIMITS, today: countToday(), visit: last && { id: last.id, outcome: last.outcome, steps: last.steps.map(s => ({ n: s.n, what: `${s.action.kind} ${s.label || '(no label)'}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'changed' : 'nothing changed', shot: s.shot ? `${last.id}/${s.shot}` : null })), saves: last.saves.length, rewinds: last.rewinds } }));
+    }
+    if (url.pathname === '/api/chat' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); json(res, 200, { ok: true }); return chat(vid, b.text, req.headers.host); }
+    if (url.pathname === '/api/keeper' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); const s = shop.load(vid); if (b.fix in FIXES) { s.fixes[b.fix] = !!b.on; shop.store(vid, s); } return json(res, 200, { fixes: s.fixes }); }
+    const shotm = url.pathname.match(/^\/api\/shot\/([\w-]+)\/(\d{3}\.jpg)$/);
+    if (shotm) { const vr = loadVisit(shotm[1]); if (!vr || vr.vid !== vid) return json(res, 404, { error: 'not yours' }); const f = path.join(DATA, 'shots', shotm[1], shotm[2]); if (!fs.existsSync(f)) return json(res, 404, {}); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' }); return fs.createReadStream(f).pipe(res); }
+    if (url.pathname === '/health') return json(res, 200, { ok: true });
+    json(res, 404, { error: 'not found' });
+  } catch (e) { console.error(e); try { json(res, 500, { error: e.message }); } catch {} }
+}).listen(Number(process.env.PORT || 8080), () => console.log('front desk on', process.env.PORT || 8080));
+
+// Doris's browser sees the shop here. No shopkeeper panel on this side.
+http.createServer((req, res) => {
+  const m = new URL(req.url, 'http://x').pathname.match(/^\/v\/([\w-]+)/);
+  if (!m) { res.writeHead(404); return res.end('Jolly Jumpers: no shop here'); }
+  shop.handle(req, res, { base: `/v/${m[1]}`, key: m[1], keeper: false });
+}).listen(Number(process.env.SHOP_PORT || 8081), () => console.log('shop for Doris on', process.env.SHOP_PORT || 8081));
+
+module.exports = { chat, enqueue, visitor, loadVisit, hands, LIMITS };

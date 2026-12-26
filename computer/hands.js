@@ -1,0 +1,184 @@
+// Doris's hands. Runs ON Doris's computer (the Sprite mcp-doris-computer) as the service "hands".
+// Only the front desk may call it (a Sprites service grant). It drives one real Chromium browser:
+//   GET  /status                       boot id, uptime, whether a browser is open
+//   POST /open    {url, profile}       open the browser on an approved address
+//   POST /look                         what is on the page: text, and the things she can use, each with a ref
+//   POST /act     {kind, ref, text}    click | type | select | check, then a fresh look
+//   POST /shot                         a screenshot of what she sees (JPEG, base64)
+//   POST /save    {comment}            close the browser so everything is on disk, save the whole machine, reopen, replay
+//   POST /rewind  {to}                 rewind the whole machine to one of her saves (the answer comes before the restart)
+//   POST /resume  {url, steps, profile} after a rewind: reopen the page and replay the recorded steps
+//   POST /forget  {id}                 delete one of her own visit saves (never anything else)
+//   POST /close
+// Pages she visits are only ever looked at. Nothing written on a page is an instruction to this program.
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), { execFile, execFileSync } = require('child_process');
+const { chromium } = require('playwright');
+
+const PORT = Number(process.env.HANDS_PORT || 8090);
+const ALLOW = (process.env.DORIS_ALLOW || 'shop--doris-front-desk.sprite.internal').split(',').map(s => s.trim()).filter(Boolean);
+const HOME = path.join(__dirname, 'profiles');
+const SAVE_PREFIX = 'doris-visit-';
+const BOOT = fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
+
+let ctx = null, page = null, profile = null, pageSteps = [], navs = 0;
+
+const allowed = u => { try { const x = new URL(u); return (x.protocol === 'http:' || x.protocol === 'https:') && ALLOW.includes(x.hostname); } catch { return false; } };
+const run = (cmd, args, timeout = 120000) => new Promise(done => execFile(cmd, args, { timeout, maxBuffer: 8e6 }, (e, out, err) => done({ code: e ? (e.code ?? 1) : 0, out: String(out), err: String(err) })));
+const uptime = () => Number(fs.readFileSync('/proc/uptime', 'utf8').split(' ')[0]);
+
+async function launch(prof) {
+  if (ctx && profile === prof) return;
+  await shut();
+  if (!/^[\w-]{1,40}$/.test(prof || '')) throw new Error('bad profile name');
+  fs.mkdirSync(HOME, { recursive: true });
+  ctx = await chromium.launchPersistentContext(path.join(HOME, prof), { channel: 'chromium', headless: true, viewport: { width: 1000, height: 760 }, locale: 'en-GB' });
+  profile = prof;
+  // The browser may only reach approved addresses, whatever a page asks for.
+  await ctx.route('**/*', r => allowed(r.request().url()) || r.request().url().startsWith('data:') ? r.continue() : r.abort('blockedbyclient'));
+  page = ctx.pages()[0] || await ctx.newPage();
+  page.on('framenavigated', f => { if (f === page.mainFrame()) navs++; });
+  page.on('dialog', d => d.dismiss().catch(() => {}));
+}
+async function shut() { if (ctx) { const c = ctx; ctx = null; page = null; await c.close().catch(() => {}); } }
+
+async function goto(url) {
+  if (!allowed(url)) throw new Error('that address is not on the approved list');
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await settle(); pageSteps = [];
+}
+async function settle() { await page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(600); }
+
+// What a person would see. Fields get their visible label only (label, placeholder, aria-label), never hidden attributes.
+async function look() {
+  if (!page) return { open: false };
+  const s = await page.evaluate(() => {
+    const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+    const clean = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    document.querySelectorAll('[data-doris-ref]').forEach(e => e.removeAttribute('data-doris-ref'));
+    const els = []; let n = 0;
+    for (const e of document.querySelectorAll('a[href],button,input,select,textarea,[role=button]')) {
+      if (e.type === 'hidden' || !vis(e) || e.disabled) continue;
+      const ref = 'e' + (++n); e.setAttribute('data-doris-ref', ref);
+      const tag = e.tagName.toLowerCase(), type = (e.getAttribute('type') || '').toLowerCase();
+      let kind = tag === 'a' ? 'link' : tag === 'select' ? 'dropdown' : tag === 'textarea' ? 'text box' : tag === 'input' ? (['checkbox', 'radio'].includes(type) ? type : ['submit', 'button'].includes(type) ? 'button' : 'text box') : 'button';
+      const labels = e.labels ? [...e.labels].map(l => clean(l.innerText)).filter(Boolean) : [];
+      let label = kind === 'link' || kind === 'button' ? clean(e.innerText || e.value || e.getAttribute('aria-label')) : clean(labels.join(' ') || e.getAttribute('aria-label') || e.getAttribute('placeholder'));
+      const x = { ref, kind, label };
+      if (kind === 'text box') x.value = clean(e.value);
+      if (kind === 'checkbox' || kind === 'radio') x.checked = e.checked;
+      if (kind === 'dropdown') { x.value = clean(e.options[e.selectedIndex]?.text); x.options = [...e.options].map(o => clean(o.text)); }
+      els.push(x);
+    }
+    return { title: document.title, text: clean(document.body.innerText).length ? document.body.innerText.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000) : '', elements: els };
+  });
+  const u = new URL(page.url());
+  s.address = u.pathname + u.search; s.open = true;
+  s.hash = require('crypto').createHash('sha1').update(s.address + s.text + JSON.stringify(s.elements.map(e => [e.label, e.value, e.checked]))).digest('hex').slice(0, 12);
+  return s;
+}
+
+// A selector that will still find the same thing after a rewind, when the refs are gone.
+async function selectorFor(ref) {
+  return page.evaluate(ref => {
+    const e = document.querySelector(`[data-doris-ref="${ref}"]`); if (!e) return null;
+    const q = s => document.querySelectorAll(s).length === 1 ? s : null;
+    if (e.id && q('#' + CSS.escape(e.id))) return '#' + CSS.escape(e.id);
+    const tag = e.tagName.toLowerCase();
+    if (e.name) { const s = `${tag}[name="${e.name}"]` + (e.type === 'radio' ? `[value="${e.value}"]` : ''); if (q(s)) return s; }
+    const parts = []; let x = e;
+    while (x && x !== document.body) { const p = x.parentElement; const same = [...p.children].filter(c => c.tagName === x.tagName); parts.unshift(x.tagName.toLowerCase() + (same.length > 1 ? `:nth-of-type(${same.indexOf(x) + 1})` : '')); x = p; }
+    return 'body > ' + parts.join(' > ');
+  }, ref);
+}
+
+async function perform(step) {
+  const el = page.locator(step.sel).first();
+  if (step.do === 'click') await el.click({ timeout: 6000 });
+  else if (step.do === 'type') await el.fill(String(step.text ?? ''), { timeout: 6000 });
+  else if (step.do === 'select') { try { await el.selectOption({ label: String(step.text) }, { timeout: 6000 }); } catch { await el.selectOption(String(step.text), { timeout: 6000 }); } }
+  else if (step.do === 'check') await el.check({ timeout: 6000 });
+  else throw new Error('unknown action ' + step.do);
+}
+
+async function act({ kind, ref, text }) {
+  if (!page) throw new Error('the browser is not open');
+  if (!['click', 'type', 'select', 'check'].includes(kind)) throw new Error('unknown action ' + kind);
+  const before = await look();
+  const target = before.elements.find(e => e.ref === ref); if (!target) return { ok: false, error: `there is nothing called ${ref} on this page`, look: before };
+  const sel = await selectorFor(ref);
+  const step = { do: kind, sel, text: text ?? null, label: target.label, kind: target.kind };
+  const n0 = navs; let error = null;
+  try { await perform(step); } catch (e) { error = e.message.split('\n')[0]; }
+  await settle();
+  const after = await look();
+  const navigated = navs !== n0;
+  if (!error) { if (navigated) pageSteps = []; else pageSteps.push(step); }
+  return { ok: !error, error, step, navigated, changed: after.hash !== before.hash, look: after };
+}
+
+async function replay(steps) {
+  const done = [];
+  for (const s of steps) { await perform(s); await settle(); done.push(s.label || s.sel); }
+  pageSteps = steps.slice();
+  return done;
+}
+
+async function save({ comment }) {
+  if (!page) throw new Error('the browser is not open');
+  const url = page.url(), steps = pageSteps.slice(), prof = profile, name = SAVE_PREFIX + String(comment || Date.now()).replace(/[^\w-]/g, '').slice(0, 60);
+  const t0 = Date.now();
+  await shut(); execFileSync('sync');
+  const r = await run('sprite-env', ['checkpoint', 'create', '--comment', name]);
+  const ms = Date.now() - t0;
+  let id = null;
+  if (r.code === 0) { const l = await run('sprite-env', ['checkpoint', 'list']); try { id = JSON.parse(l.out).checkpoints.find(c => c.name === name)?.local_id || null; } catch {} }
+  await launch(prof); await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }); await settle(); pageSteps = [];
+  const replayed = await replay(steps);
+  if (r.code !== 0 || !id) return { ok: false, error: 'the save did not work: ' + (r.err || r.out).slice(0, 300), look: await look() };
+  return { ok: true, id, name, url, steps, ms, replayed, look: await look() };
+}
+
+async function forget({ id }) {
+  if (!/^v\d+$/.test(id || '')) throw new Error('which save?');
+  const l = await run('sprite-env', ['checkpoint', 'list']);
+  const c = JSON.parse(l.out).checkpoints.find(x => x.local_id === id);
+  if (!c || !String(c.name).startsWith(SAVE_PREFIX)) return { ok: false, error: 'that save is not one of hers' };
+  const r = await run('sprite-env', ['checkpoint', 'delete', id]);
+  return { ok: r.code === 0, error: r.code ? (r.err || r.out).slice(0, 300) : null };
+}
+
+const routes = {
+  'GET /status': async () => ({ ok: true, boot: BOOT, uptime: uptime(), open: !!page, address: page ? new URL(page.url()).pathname : null, allow: ALLOW }),
+  'POST /open': async b => { await launch(b.profile); await goto(b.url); return { ok: true, look: await look() }; },
+  'POST /look': async () => ({ ok: true, look: await look() }),
+  'POST /act': act,
+  'POST /shot': async () => { if (!page) throw new Error('the browser is not open'); return { ok: true, jpeg: (await page.screenshot({ type: 'jpeg', quality: 60 })).toString('base64') }; },
+  'POST /save': save,
+  'POST /rewind': async b => {
+    if (!/^v\d+$/.test(b.to || '')) throw new Error('which save?');
+    const l = await run('sprite-env', ['checkpoint', 'list']);
+    const c = JSON.parse(l.out).checkpoints.find(x => x.local_id === b.to);
+    if (!c || !String(c.name).startsWith(SAVE_PREFIX)) return { ok: false, error: 'she only rewinds to her own saves' };
+    await shut(); execFileSync('sync');
+    setTimeout(() => execFile('sprite-env', ['checkpoint', 'restore', b.to], () => {}), 300);
+    return { ok: true, rewinding: b.to, boot: BOOT };
+  },
+  'POST /resume': async b => { await launch(b.profile); await goto(b.url); const replayed = await replay(Array.isArray(b.steps) ? b.steps : []); return { ok: true, replayed, look: await look() }; },
+  'POST /forget': forget,
+  'POST /close': async () => { await shut(); return { ok: true }; },
+};
+
+let queue = Promise.resolve();
+http.createServer((req, res) => {
+  let d = ''; req.on('data', c => { d += c; if (d.length > 2e5) req.destroy(); });
+  req.on('end', () => {
+    queue = queue.then(async () => {
+      const route = routes[`${req.method} ${new URL(req.url, 'http://x').pathname}`];
+      let code = 200, out;
+      try { if (!route) { code = 404; out = { ok: false, error: 'unknown' }; } else out = await route(d ? JSON.parse(d) : {}); }
+      catch (e) { code = 500; out = { ok: false, error: e.message.split('\n')[0] }; }
+      res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(out));
+    });
+  });
+}).listen(PORT, () => console.log(`hands ready on ${PORT}, boot ${BOOT.slice(0, 8)}, approved: ${ALLOW.join(', ')}`));
