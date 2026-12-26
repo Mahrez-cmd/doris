@@ -150,10 +150,12 @@ async function retry({ vid }) {
   if (!st) { visitRec.rewinds.push({ to: save.id, ok: false, at: new Date().toISOString() }); storeVisit(visitRec); return say(vid, 'desk', 'Doris\'s computer did not come back within two minutes of the rewind.'); }
   const back = await hands('/resume', { url: save.url, steps: save.steps, profile: vid });
   const ms = Date.now() - t0;
-  const really = back.ok && back.look.address === save.address && back.look.hash === save.hash;
-  visitRec.rewinds.push({ to: save.id, ok: really, ms, bootBefore: before.boot, bootAfter: st.boot, replayed: back.replayed, at: new Date().toISOString(), expected: save.hash, got: back.look?.hash });
+  const samePage = back.ok && back.look.address === save.address, valuesBack = !!back.verified?.all;
+  const really = samePage && valuesBack && st.boot !== before.boot;
+  visitRec.rewinds.push({ to: save.id, ok: really, ms, bootBefore: before.boot, bootAfter: st.boot, replayed: back.replayed, at: new Date().toISOString(), samePage, valuesBack, verified: back.verified, pageUnchanged: back.look?.hash === save.hash });
   if (!back.ok) { storeVisit(visitRec); return say(vid, 'desk', `Doris came back but could not reopen her page: ${back.error}`); }
-  say(vid, 'desk', `Rewound in ${(ms / 1000).toFixed(1)}s. New boot, same page: ${really ? 'yes, she is exactly where she was' : 'not quite, the page differs from her save'}. She replayed ${back.replayed.length} step(s) on it.`);
+  say(vid, 'desk', `Rewound in ${(ms / 1000).toFixed(1)}s. New boot: yes. Same page: ${samePage ? 'yes' : 'NO (' + back.look.address + ')'}. What she had filled in: ${back.verified.checked ? (valuesBack ? `all ${back.verified.checked} back` : `NOT all back (${back.verified.items.filter(x => !x.ok).map(x => x.label || '?').join(', ')})`) : 'nothing to restore'}.${back.look.hash === save.hash ? '' : ' The page itself looks different now, which is what a fix does.'}`);
+  if (!really) { visitRec.outcome = 'rewind not clean'; storeVisit(visitRec); return say(vid, 'desk', 'Doris is not exactly where she saved, so she will not carry on from here. Send her the link to start over.'); }
   visitRec.notes.push('The shopkeeper says they fixed something, and you have been put back on this page just as you were before you got stuck. Try again from here.');
   visitRec.earlier = (visitRec.earlier || []).concat([{ steps: visitRec.steps.slice(save.beforeStep - 1), complaint: visitRec.complaint, outcome: visitRec.outcome, finalShot: visitRec.finalShot }]);
   visitRec.outcome = null; visitRec.complaint = null;

@@ -41,6 +41,7 @@ const isEnd = m => m.outcome || /used all \d+ steps|couldn't|could not|brain did
   await api('/api/chat', { text: 'I have fixed it. Try again please!' });
   const rew = await waitFor(m => m.from === 'desk' && /^Rewound in|did not come back|refused|could not reopen|cannot rewind/.test(m.text));
   result.phases.rewind = { text: rew.m.text };
+  if (!/^Rewound in/.test(rew.m.text)) { result.verdict = 'NO REWIND: ' + rew.m.text; return finish(result); }
   const second = await waitFor(isEnd);
   result.phases.second = { outcome: second.m.outcome || 'other', text: second.m.text, shot: second.m.shot, ms: Date.now() - t1 };
   const st = await api('/api/state'); result.visit = st.visit;

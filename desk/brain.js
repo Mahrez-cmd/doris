@@ -104,7 +104,10 @@ function standin({ look, steps }) {
   const guess = { name: IDENTITY.name, email: IDENTITY.email, address: IDENTITY.address, town: IDENTITY.town, postcode: IDENTITY.postcode, phone: IDENTITY.phone };
   for (const e of els) if (e.kind === 'text box' && !e.value && e.label) { const k = Object.keys(guess).find(k => low(e.label).includes(k)); if (k) return { by: 'stand-in', say: '', action: { kind: 'type', ref: e.ref, text: guess[k] } }; }
   for (const e of els) if (e.kind === 'dropdown' && e.options?.includes('M') && e.value !== 'M') return { by: 'stand-in', say: '', action: { kind: 'select', ref: e.ref, text: 'M' } };
-  const order = [/place order|confirm|pay now/, /continue|next|review/, /checkout/, /add to basket|add to bag|buy/, /view|jumper/];
+  const same = steps.slice(-3);
+  if (same.length === 3 && same.every(s => s.action.kind === same[0].action.kind && s.label === same[0].label && s.address === same[0].address))
+    return { by: 'stand-in', say: '', action: { kind: 'stuck' }, complaint: `Stand-in: I did "${same[0].label}" three times in a row and got nowhere.` };
+  const order = [/place order|confirm|pay now/, /continue|next|review/, /checkout/, /add to basket|add to bag|buy/, /\bview\b/];
   for (const re of order) { const e = els.find(x => (x.kind === 'button' || x.kind === 'link') && re.test(low(x.label))); if (e) return { by: 'stand-in', say: '', action: { kind: 'click', ref: e.ref } }; }
   return { by: 'stand-in', say: '', action: { kind: 'stuck' }, complaint: 'Stand-in: none of my fixed rules matched anything on this page.' };
 }

@@ -123,6 +123,21 @@ async function replay(steps) {
   pageSteps = steps.slice();
   return done;
 }
+// After a replay: is every value she typed, chose or ticked really in place again?
+async function verify(steps) {
+  const out = [];
+  for (const s of steps) {
+    if (s.do === 'click') continue;
+    const el = page.locator(s.sel).first(); let ok = false, saw = null;
+    try {
+      if (s.do === 'type') { saw = await el.inputValue({ timeout: 3000 }); ok = saw === String(s.text ?? ''); }
+      if (s.do === 'select') { saw = await el.evaluate(e => e.options[e.selectedIndex]?.text); ok = saw === String(s.text) || (await el.inputValue()) === String(s.text); }
+      if (s.do === 'check') { saw = await el.isChecked(); ok = saw === true; }
+    } catch (e) { saw = 'missing'; }
+    out.push({ label: s.label, ok, saw });
+  }
+  return { all: out.every(x => x.ok), checked: out.length, items: out };
+}
 
 async function save({ comment }) {
   if (!page) throw new Error('the browser is not open');
@@ -164,7 +179,7 @@ const routes = {
     setTimeout(() => execFile('sprite-env', ['checkpoint', 'restore', b.to], () => {}), 300);
     return { ok: true, rewinding: b.to, boot: BOOT };
   },
-  'POST /resume': async b => { await launch(b.profile); await goto(b.url); const replayed = await replay(Array.isArray(b.steps) ? b.steps : []); return { ok: true, replayed, look: await look() }; },
+  'POST /resume': async b => { await launch(b.profile); await goto(b.url); const steps = Array.isArray(b.steps) ? b.steps : []; const replayed = await replay(steps); return { ok: true, replayed, verified: await verify(steps), look: await look() }; },
   'POST /forget': forget,
   'POST /close': async () => { await shut(); return { ok: true }; },
 };
