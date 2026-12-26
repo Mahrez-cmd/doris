@@ -24,7 +24,7 @@ const TRIES = [
 ];
 
 function fieldsOf(look) {
-  const boxes = look.elements.filter(e => e.kind === 'text box');
+  const boxes = look.elements.filter(e => e.kind === 'text box' && !e.secret);
   const button = look.elements.filter(e => e.kind === 'button').find(e => /book|submit|send|sign ?up|register|order|continue|save|reserve|request/i.test(e.label || '')) || look.elements.filter(e => e.kind === 'button').at(-1);
   return { boxes, button };
 }
@@ -40,14 +40,14 @@ function valueFor(box, tryId, n) {
 }
 
 function createTester({ hands, log = () => {} }) {
-  async function rewindTo(save, url, profile) {
+  async function rewindTo(save, url, profile, site) {
     const t0 = Date.now(), before = await hands('/status');
     const r = await hands('/rewind', { to: save.id });
     if (!r.ok) throw new Error('rewind refused: ' + r.error);
     let st = null;
     for (let i = 0; i < 120; i++) { await nap(1000); try { st = await hands('/status', undefined, 4000); if (st.boot && st.boot !== before.boot) break; } catch {} }
     if (!st || st.boot === before.boot) throw new Error('her computer did not come back after the rewind');
-    const back = await hands('/resume', { url, steps: [], profile });
+    const back = await hands('/resume', { url, steps: [], profile, site });
     if (!back.ok) throw new Error('could not reopen the page after the rewind: ' + back.error);
     return { ms: Date.now() - t0, bootBefore: before.boot, bootAfter: st.boot, look: back.look };
   }
@@ -93,9 +93,9 @@ function createTester({ hands, log = () => {} }) {
   }
 
   // url: the form page (already proven to be on the tested site). profile: her browser profile for this test.
-  async function run({ url, profile, tries = TRIES, repeat = true, label = 'form' }) {
+  async function run({ url, profile, site, tries = TRIES, repeat = true, label = 'form' }) {
     const t0 = Date.now();
-    const opened = await hands('/open', { url, profile });
+    const opened = await hands('/open', { url, profile, site });
     if (!opened.ok) throw new Error('could not open the page: ' + opened.error);
     const save = await hands('/save', { comment: `test-${label}-${Date.now()}` });
     if (!save.ok) throw new Error(save.error);
@@ -103,7 +103,7 @@ function createTester({ hands, log = () => {} }) {
     const results = [], rewinds = []; let n = 0;
     let look = save.look;
     for (const t of tries) {
-      if (n > 0) { const rw = await rewindTo(save, url, profile); rewinds.push({ before: t.id, ...rw, look: undefined }); look = rw.look; log({ type: 'rewind', before: t.id, ms: rw.ms }); }
+      if (n > 0) { const rw = await rewindTo(save, url, profile, site); rewinds.push({ before: t.id, ...rw, look: undefined }); look = rw.look; log({ type: 'rewind', before: t.id, ms: rw.ms }); }
       n++; const out = await doTry(t, n, look); const j = judge(t, out, look, n);
       results.push({ try: t.id, title: t.title, how: t.how, n, acts: out.acts, ...j }); log({ type: 'try', try: t.id, problems: j.problems.map(p => p.key) });
     }
@@ -111,7 +111,7 @@ function createTester({ hands, log = () => {} }) {
     const firstSeen = new Map(); for (const r of results) for (const p of r.problems) if (!firstSeen.has(p.key)) firstSeen.set(p.key, { ...p, try: r.try, seen: 1, tries: 1 });
     if (repeat) for (const tryId of [...new Set([...firstSeen.values()].map(p => p.try))]) {
       const t = tries.find(x => x.id === tryId);
-      const rw = await rewindTo(save, url, profile); rewinds.push({ before: `${tryId} (again)`, ...rw, look: undefined }); log({ type: 'rewind', before: tryId + ' again', ms: rw.ms });
+      const rw = await rewindTo(save, url, profile, site); rewinds.push({ before: `${tryId} (again)`, ...rw, look: undefined }); log({ type: 'rewind', before: tryId + ' again', ms: rw.ms });
       n++; const out = await doTry(t, n, rw.look); const j = judge(t, out, rw.look, n);
       results.push({ try: t.id, again: true, title: t.title, how: t.how, n, acts: out.acts, ...j });
       for (const p of firstSeen.values()) if (p.try === tryId) { p.tries++; if (j.problems.some(q => q.key === p.key)) p.seen++; }

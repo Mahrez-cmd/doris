@@ -10,15 +10,20 @@ const SKIP = /log ?out|sign ?out|delete|remove|cancel|unsubscribe|pay|checkout\/
 function sameSite(href, origin) { try { const u = new URL(href); return u.origin === origin && /^https?:$/.test(u.protocol); } catch { return false; } }
 const tidy = href => { const u = new URL(href); u.hash = ''; return u.href; };
 
-async function explore({ hands, start, profile, maxPages = 8, phonePages = 3, log = () => {}, record = false }) {
+async function explore({ hands, start, profile, site, maxPages = 8, phonePages = 3, log = () => {}, record = false }) {
   const origin = new URL(start).origin;
   const queue = [tidy(start)], seen = new Set(queue), pages = [], linksFrom = new Map();
   while (queue.length && pages.length < maxPages) {
     const url = queue.shift();
-    const o = await hands('/open', { url, profile, record });
+    const o = await hands('/open', { url, profile, record, site });
     if (!o.ok) { pages.push({ url, path: new URL(url).pathname, error: o.error }); continue; }
     const s = await hands('/survey', {});
-    const p = { url, path: new URL(url).pathname + new URL(url).search, status: o.status, ms: o.ms, title: o.look.title, signals: o.signals || [], facts: s.facts, form: o.look.elements.some(e => e.kind === 'text box') && o.look.elements.some(e => e.kind === 'button'), png: o.png };
+    const p = { url, path: new URL(url).pathname + new URL(url).search, status: o.status, ms: o.ms, title: o.look.title, signals: o.signals || [], facts: s.facts, form: o.look.elements.some(e => e.kind === 'text box') && o.look.elements.some(e => e.kind === 'button') && !o.look.elements.some(e => e.secret), login: o.look.elements.some(e => e.secret), png: o.png };
+    // a bot check (e.g. "Just a moment…", a challenge page): she is turned away and does not try to get past it
+    if ((p.status === 403 || p.status === 503 || p.status === 429) && (/just a moment|verify you are human|checking your browser|attention required/i.test((o.look.title || '') + ' ' + (o.look.text || '').slice(0, 400)) || p.signals.some(x => /challenge-platform|captcha/i.test(x.text)))) {
+      p.botCheck = true; pages.push(p); log({ type: 'bot check', path: p.path, status: p.status });
+      return { origin, pages, phone: [], linksFrom: {}, notVisited: queue.length, botCheck: { path: p.path, status: p.status } };
+    }
     pages.push(p); log({ type: 'page', path: p.path, status: p.status, ms: p.ms });
     if (p.status < 400) for (const l of s.facts.links) {
       if (!sameSite(l.href, origin) || SKIP.test(l.href) || SKIP.test(l.text)) continue;
@@ -30,7 +35,7 @@ async function explore({ hands, start, profile, maxPages = 8, phonePages = 3, lo
   // phone size: the first few pages that opened
   const phone = [];
   for (const p of pages.filter(p => p.status && p.status < 400).slice(0, phonePages)) {
-    await hands('/open', { url: p.url, profile, record });
+    await hands('/open', { url: p.url, profile, record, site });
     const s = await hands('/survey', { phone: true });
     phone.push({ path: p.path, facts: s.facts, png: s.png }); log({ type: 'phone', path: p.path, sideways: s.facts.sideways });
     await nap(800);
@@ -40,6 +45,7 @@ async function explore({ hands, start, profile, maxPages = 8, phonePages = 3, lo
 
 // Turn what was seen into problems, worst first. Every problem names the page and how to see it again.
 function findings(ex) {
+  if (ex.botCheck) return [];   // turned away at the door: nothing about the site itself was seen
   const out = [], add = (severity, key, what, where, repeat, png) => out.push({ severity, key, what, where, repeat, png, seen: 1, tries: 1 });
   for (const p of ex.pages) {
     const from = ex.linksFrom[p.url];

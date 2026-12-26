@@ -19,8 +19,6 @@ const PORT = Number(process.env.HANDS_PORT || 8090);
 const ALLOW = (process.env.DORIS_ALLOW || 'shop--doris-front-desk.sprite.internal').split(',').map(s => s.trim()).filter(Boolean);
 // the front desk's test copy has its own private shop door, for testing new things without touching the live page
 if (!ALLOW.includes('testshop--doris-front-desk.sprite.internal')) ALLOW.push('testshop--doris-front-desk.sprite.internal');
-// the front desk's test copy has its own private shop door, for testing new things without touching the live page
-if (!ALLOW.includes('testshop--doris-front-desk.sprite.internal')) ALLOW.push('testshop--doris-front-desk.sprite.internal');
 const HOME = path.join(__dirname, 'profiles');
 const SAVE_PREFIX = 'doris-visit-';
 const BOOT = fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
@@ -28,6 +26,21 @@ const BOOT = fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
 let ctx = null, page = null, profile = null, pageSteps = [], navs = 0, recording = false;
 
 const allowed = u => { try { const x = new URL(u); return (x.protocol === 'http:' || x.protocol === 'https:') && ALLOW.includes(x.hostname); } catch { return false; } };
+// Site mode, for testing a website the front desk has already checked (proof code or the practice site):
+// pages open only on that one host; files a page needs may come from other public addresses; nothing private,
+// local or internal is ever reached, checked here again after the address lookup (cached per host for a minute).
+const { publicAddress } = require('./tester-safety');
+let site = null; const pub = new Map();
+async function isPublic(host) { const c = pub.get(host); if (c && Date.now() - c.at < 60000) return c.ok; const r = await publicAddress('https://' + host + '/'); pub.set(host, { ok: r.ok, at: Date.now() }); return r.ok; }
+async function allowedReq(u, nav) {
+  if (allowed(u) || u.startsWith('data:') || u.startsWith('blob:')) return true;
+  if (!site) return false;
+  let x; try { x = new URL(u); } catch { return false; }
+  if (!/^https?:$/.test(x.protocol) || x.username || x.password) return false;
+  const host = x.hostname.toLowerCase();
+  if (nav && host !== site) { signals.push({ type: 'left the site', text: `a page tried to go to ${host}`.slice(0, 200) }); return false; }
+  return isPublic(host);
+}
 const run = (cmd, args, timeout = 120000) => new Promise(done => execFile(cmd, args, { timeout, maxBuffer: 8e6 }, (e, out, err) => done({ code: e ? (e.code ?? 1) : 0, out: String(out), err: String(err) })));
 const uptime = () => Number(fs.readFileSync('/proc/uptime', 'utf8').split(' ')[0]);
 
@@ -41,7 +54,7 @@ async function launch(prof, record = false) {
     viewport: record ? { width: 800, height: 900 } : { width: 1000, height: 760 }, deviceScaleFactor: record ? 3 : 1 });
   profile = prof; recording = !!record;
   // The browser may only reach approved addresses, whatever a page asks for.
-  await ctx.route('**/*', r => allowed(r.request().url()) || r.request().url().startsWith('data:') ? r.continue() : r.abort('blockedbyclient'));
+  await ctx.route('**/*', async r => { const q = r.request(); const nav = q.isNavigationRequest() && q.frame() === page?.mainFrame(); return (await allowedReq(q.url(), nav).catch(() => false)) ? r.continue() : r.abort('blockedbyclient'); });
   page = ctx.pages()[0] || await ctx.newPage();
   page.on('framenavigated', f => { if (f === page.mainFrame()) navs++; });
   page.on('dialog', d => d.dismiss().catch(() => {}));
@@ -55,7 +68,7 @@ let signals = [];
 async function shut() { if (ctx) { const c = ctx; ctx = null; page = null; await c.close().catch(() => {}); } }
 
 async function goto(url) {
-  if (!allowed(url)) throw new Error('that address is not on the approved list');
+  if (!allowed(url) && !(site && new URL(url).hostname.toLowerCase() === site && await isPublic(site))) throw new Error('that address is not on the approved list');
   signals = []; const t0 = Date.now();
   const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
   const ms = Date.now() - t0;
@@ -83,7 +96,7 @@ async function survey({ phone } = {}) {
   if (phone) await page.setViewportSize(recording ? { width: 800, height: 900 } : { width: 1000, height: 760 });
   return { ok: true, facts: f, png, address: new URL(page.url()).pathname };
 }
-async function settle() { await page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(600); }
+async function settle() { await page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {}); if (site) await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {}); await page.waitForTimeout(600); }
 
 // What a person would see. Fields get their visible label only (label, placeholder, aria-label), never hidden attributes.
 async function look() {
@@ -101,7 +114,7 @@ async function look() {
       const labels = e.labels ? [...e.labels].map(l => clean(l.innerText)).filter(Boolean) : [];
       let label = kind === 'link' || kind === 'button' ? clean(e.innerText || e.value || e.getAttribute('aria-label')) : clean(labels.join(' ') || e.getAttribute('aria-label') || e.getAttribute('placeholder'));
       const x = { ref, kind, label };
-      if (kind === 'text box') x.value = clean(e.value);
+      if (kind === 'text box') { x.value = clean(e.value); if (type === 'password') x.secret = true; }
       if (kind === 'checkbox' || kind === 'radio') x.checked = e.checked;
       if (kind === 'dropdown') { x.value = clean(e.options[e.selectedIndex]?.text); x.options = [...e.options].map(o => clean(o.text)); }
       els.push(x);
@@ -216,7 +229,10 @@ async function forget({ id }) {
 
 const routes = {
   'GET /status': async () => ({ ok: true, boot: BOOT, uptime: uptime(), open: !!page, address: page ? new URL(page.url()).pathname : null, allow: ALLOW }),
-  'POST /open': async b => { await launch(b.profile, b.record); const g = await goto(b.url); return { ok: true, status: g.status, ms: g.ms, look: await look(), png: recording ? await full() : undefined, signals: signals.splice(0) }; },
+  'POST /open': async b => {
+    // site: the host of a website the front desk has checked; anything else turns site mode off
+    if (b.site) { const h = String(b.site).toLowerCase(); if (!(await isPublic(h))) throw new Error('that site is not a public address'); site = h; } else site = null;
+    await launch(b.profile, b.record); const g = await goto(b.url); return { ok: true, status: g.status, ms: g.ms, look: await look(), png: recording ? await full() : undefined, signals: signals.splice(0) }; },
   'POST /survey': survey,
   'POST /capture': async () => { if (!page) throw new Error('the browser is not open'); return { ok: true, png: await full() }; },
   'POST /look': async () => ({ ok: true, look: await look() }),
@@ -232,7 +248,7 @@ const routes = {
     setTimeout(() => execFile('sprite-env', ['checkpoint', 'restore', b.to], () => {}), 300);
     return { ok: true, rewinding: b.to, boot: BOOT };
   },
-  'POST /resume': async b => { await launch(b.profile, b.record); await goto(b.url); const steps = Array.isArray(b.steps) ? b.steps : []; const replayed = await replay(steps); return { ok: true, replayed, verified: await verify(steps), look: await look() }; },
+  'POST /resume': async b => { if (b.site) { const h = String(b.site).toLowerCase(); if (!(await isPublic(h))) throw new Error('that site is not a public address'); site = h; } else site = null; await launch(b.profile, b.record); await goto(b.url); const steps = Array.isArray(b.steps) ? b.steps : []; const replayed = await replay(steps); return { ok: true, replayed, verified: await verify(steps), look: await look() }; },
   'POST /forget': forget,
   'POST /close': async () => { await shut(); return { ok: true }; },
 };
