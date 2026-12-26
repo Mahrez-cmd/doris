@@ -208,7 +208,7 @@ async function poll() {
     $('mood').textContent = s.phase === 'rewinding' ? 'rewinding' : MOODS[face];
     $('go').disabled = s.busy === 'you'; $('again').disabled = s.busy === 'you' || s.visit?.outcome !== 'stuck'; $('why').disabled = s.busy === 'you' || !s.visit;
     drawKnit(s);
-    if (!after && !s.messages.length && !$('log').children.length) add({ from: 'doris', text: "Hello, love. I'm Doris. Send me to your shop and I'll try to buy a jumper. If something's daft, I'll tell you." });
+    if (!after && !s.messages.length && !$('log').children.length) add({ from: 'doris', text: "Hello, love. I'm Doris. Paste your website's link and I'll go over it like a stranger would. If something's daft, I'll tell you." });
     if (s.visit) $('steps').innerHTML = s.visit.steps.map(x => `<li>${esc(x.what)} → ${esc(x.result)}${x.shot ? ` <a href="/api/shot/${x.shot}" target="_blank">picture</a>` : ''}</li>`).join('');
   } catch (e) {}
   setTimeout(poll, 1500);
