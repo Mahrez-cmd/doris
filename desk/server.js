@@ -6,6 +6,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { createShop, FIXES } = require('../shop/shop');
 const brain = require('./brain');
 const box = require('./box');
+const report = require('./report');
 const { doris } = require('./doris');
 
 const DATA = process.env.DORIS_DATA || path.join(__dirname, '..', 'data');
@@ -92,6 +93,7 @@ async function visit({ vid, url, goal, returning, record }) {
   const id = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12) + '-' + crypto.randomBytes(2).toString('hex');
   const visitRec = { id, vid, started: new Date().toISOString(), url, goal: goal || brain.GOAL, returning: !!returning, record: !!record, steps: [], saves: [], notes: [], rewinds: [], calls: [], outcome: null, complaint: null, stuckStep: null };
   v.visits.push(id); saveVisitor(v); storeVisit(visitRec);
+  visitRec.fixesAtStart = { ...shop.load(vid).fixes };
   const opened = await hands('/open', { url, profile: record ? vid + '-rec' : vid, record: !!record });
   if (record) { visitRec.recOpen = { at: new Date().toISOString(), after: keepPng(visitRec, 'open-after', opened.png) }; delete opened.png; }
   if (!opened.ok) { visitRec.outcome = 'could not open'; storeVisit(visitRec); return say(vid, 'desk', `Doris couldn't open the shop: ${opened.error}`); }
@@ -182,7 +184,14 @@ async function finishVisit(visitRec) {
   visitRec.ended = new Date().toISOString(); storeVisit(visitRec);
   for (const s of visitRec.saves) { const r = await hands('/forget', { id: s.id }).catch(() => null); s.forgotten = !!r?.ok; }
   storeVisit(visitRec);
-  box.saveVisit(visitRec, path.join(DATA, 'shots', visitRec.id)).then(r => { if (r?.ok) { visitRec.box = r; storeVisit(visitRec); say(visitRec.vid, 'desk', `Her screenshots and notes are in Box: ${r.folderName}`); } }).catch(() => {});
+  (async () => {   // the report and Box never hold Doris up, and a failure there changes nothing else
+    let pdf = null;
+    try { pdf = await report.pdf(report.build(visitRec, path.join(DATA, 'shots', visitRec.id))); fs.mkdirSync(path.join(DATA, 'reports'), { recursive: true }); fs.writeFileSync(path.join(DATA, 'reports', `${visitRec.id}.pdf`), pdf); }
+    catch (e) { console.error('report failed:', e.message); }
+    const r = await box.saveVisit(visitRec, path.join(DATA, 'shots', visitRec.id), pdf);
+    visitRec.box = r; storeVisit(visitRec);
+    if (r?.ok) say(visitRec.vid, 'desk', `Her report, screenshots and notes are saved in the shopkeeper's Box.`); else if (r?.reason !== 'Box is not connected') console.error('Box:', r?.reason);
+  })().catch(e => console.error('Box:', e.message));
 }
 
 async function retry({ vid }) {
@@ -191,6 +200,7 @@ async function retry({ vid }) {
   const save = visitRec.saves.filter(s => s.beforeStep <= visitRec.stuckStep + 1 && !s.forgotten).at(-1);
   if (!save) return say(vid, 'desk', 'Doris had not saved before she got stuck, so she cannot rewind. Send her the link again to start over.');
   say(vid, 'desk', `Rewinding Doris's whole computer to just before step ${save.beforeStep} ("${save.label}")…`);
+  visitRec.fixesAtRetry = { ...shop.load(vid).fixes };
   const t0 = Date.now(), asked = new Date().toISOString(); if (busy) busy.phase = 'rewinding';
   const before = await hands('/status');
   const r = await hands('/rewind', { to: save.id });
@@ -215,7 +225,7 @@ async function retry({ vid }) {
   say(vid, 'desk', `Rewound in ${(ms / 1000).toFixed(1)}s. New boot: yes. Same page: ${samePage ? 'yes' : 'NO (' + back.look.address + ')'}. What she had filled in: ${back.verified.checked ? (valuesBack ? `all ${back.verified.checked} back` : `NOT all back (${back.verified.items.filter(x => !x.ok).map(x => x.label || '?').join(', ')})`) : 'nothing to restore'}.${back.look.hash === save.hash ? '' : ' The page itself looks different now, which is what a fix does.'}`);
   if (!really) { visitRec.outcome = 'rewind not clean'; storeVisit(visitRec); return say(vid, 'desk', 'Doris is not exactly where she saved, so she will not carry on from here. Send her the link to start over.'); }
   visitRec.notes.push('The shopkeeper says they fixed something, and you have been put back on this page just as you were before you got stuck. Try again from here.');
-  visitRec.earlier = (visitRec.earlier || []).concat([{ steps: visitRec.steps.slice(save.beforeStep - 1), complaint: visitRec.complaint, outcome: visitRec.outcome, finalShot: visitRec.finalShot }]);
+  visitRec.earlier = (visitRec.earlier || []).concat([{ steps: visitRec.steps.slice(save.beforeStep - 1), complaint: visitRec.complaint, outcome: visitRec.outcome, finalShot: visitRec.finalShot, lastAddress: visitRec.lastLook?.address }]);
   visitRec.outcome = null; visitRec.complaint = null;
   visitRec.steps = visitRec.steps.slice(0, save.beforeStep - 1);
   storeVisit(visitRec);
