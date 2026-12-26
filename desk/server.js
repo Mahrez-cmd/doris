@@ -5,6 +5,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { createShop, FIXES } = require('../shop/shop');
 const { createBooking } = require('../site/booking');
+const testerDesk = require('./tester-desk');
 const brain = require('./brain');
 const box = require('./box');
 const report = require('./report');
@@ -74,7 +75,7 @@ const strip = o => JSON.parse(JSON.stringify(o, (k, v) => (['png', 'jpeg', 'befo
 let busy = null; const queue = [];
 function queuePos(vid) { const i = queue.findIndex(q => q.vid === vid); return i < 0 ? 0 : i + 1; }
 function enqueue(job) {
-  if (countToday() >= LIMITS.visitsPerDay) return say(job.vid, 'desk', `Doris has done all the shopping she's allowed today (${LIMITS.visitsPerDay} visits). She'll be back tomorrow, jumper and all.`);
+  if (job.kind !== 'test' && job.kind !== 'recheck' && countToday() >= LIMITS.visitsPerDay) return say(job.vid, 'desk', `Doris has done all the shopping she's allowed today (${LIMITS.visitsPerDay} visits). She'll be back tomorrow, jumper and all.`);
   if (busy?.vid === job.vid || queue.some(q => q.vid === job.vid)) return say(job.vid, 'desk', 'Doris is already on it. One errand at a time, please!');
   queue.push(job);
   if (busy) say(job.vid, 'desk', `Doris is mid-shop for someone else. You're number ${queuePos(job.vid)} in the queue. Grab a mince pie, she won't be long.`);
@@ -82,8 +83,8 @@ function enqueue(job) {
 }
 async function pump() {
   if (busy || !queue.length) return;
-  const job = queue.shift(); busy = job; countToday(1);
-  try { await (job.kind === 'retry' ? retry(job) : visit(job)); }
+  const job = queue.shift(); busy = job; if (job.kind !== 'test' && job.kind !== 'recheck') countToday(1);   // site tests have their own limit
+  try { await (job.kind === 'test' || job.kind === 'recheck' ? T.run(job) : job.kind === 'retry' ? retry(job) : visit(job)); }
   catch (e) { say(job.vid, 'desk', `Something broke on the way: ${plain(e)}`); console.error(e); }
   finally { busy = null; setImmediate(pump); }
 }
@@ -278,12 +279,16 @@ function shopLinkFor(vid, text, host) {
   if (!own || !pm || pm[1] !== vid) return { bad: true };
   return { url: `${SHOP_INTERNAL}/v/${vid}${pm[2] || '/'}${u.search}` };
 }
+// Doris the tester: site tests from a pasted link (with proof), the jumper-shop test in one press, and rechecks.
+const T = testerDesk.create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf: report.pdf, SHOP_INTERNAL, plain });
 async function chat(vid, text, host) {
   text = String(text || '').trim().slice(0, 500); if (!text) return;
   say(vid, 'you', text);
   const link = shopLinkFor(vid, text, host);
+  if (link?.bad && T && await T.chat(vid, text)) return;   // a link to someone's own site: a site test (with proof)
   if (link?.bad) return say(vid, 'desk', 'Doris only visits the Jolly Jumpers shop shown on this page. That keeps her out of trouble, and keeps strangers from sending her anywhere else.');
-  if (link) { const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); } return enqueue({ kind: 'visit', vid, url: link.url, record }); }
+  if (link) { visitor(vid).lastKind = 'visit'; const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); } return enqueue({ kind: 'visit', vid, url: link.url, record }); }
+  if (T.wantsRecheck(vid) && /\b(fixed|check again|recheck|test again|try again|go again|have another go|try it again)\b/i.test(text)) return T.recheck(vid);
   if (/\b(try again|retry|go again|have another go|try it again)\b/i.test(text)) return enqueue({ kind: 'retry', vid });
   if (busy?.vid === vid) return say(vid, 'desk', "She's concentrating. Ask her when she's finished this go.");
   // Questions use the AI too, so they have their own limits: one at a time each, 10 a day each, 150 a day for everyone.
@@ -330,13 +335,14 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...setCookie });
       return res.end(JSON.stringify({ vid, shopUrl: `/shop/v/${vid}/`, messages: v.messages.filter(m => m.n > after), fixes: shop.load(vid).fixes, fixNames: FIXES,
         busy: busy ? (busy.vid === vid ? 'you' : 'someone') : null, queue: queuePos(vid), brain: (await brain.connected()) ? `Gemini (${brain.MODEL}) via Fly.io connector` : 'STAND-IN (not AI, not Doris)',
-        limits: LIMITS, today: countToday(), phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
+        limits: { ...LIMITS, ...T.LIM }, today: countToday(), tests: T.used(vid), phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
         visit: last && { id: last.id, outcome: last.outcome, steps: last.steps.map(s => ({ n: s.n, what: `${s.action.kind} ${s.label || '(no label)'}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'changed' : 'nothing changed', shot: s.shot ? `${last.id}/${s.shot}` : null })), saves: last.saves.length, rewinds: last.rewinds } }));
     }
     if (url.pathname === '/api/chat' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); json(res, 200, { ok: true }); return chat(vid, b.text, req.headers.host); }
+    if (url.pathname === '/api/test-demo' && req.method === 'POST') { json(res, 200, { ok: true }); return T.demo(vid); }   // the one press: test the jumper shop
     if (url.pathname === '/api/go' && req.method === 'POST') {   // the "Send her to the jumper shop" button: no link to type, and none shown
       json(res, 200, { ok: true }); say(vid, 'you', 'Hi Doris, please try my shop, Jolly Jumpers.');
-      const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); }
+      const v = visitor(vid); v.lastKind = 'visit'; const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); }
       return enqueue({ kind: 'visit', vid, url: `${SHOP_INTERNAL}/v/${vid}/`, record });
     }
     if (url.pathname === '/api/keeper' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); const s = shop.load(vid); if (b.fix in FIXES) { s.fixes[b.fix] = !!b.on; shop.store(vid, s); } return json(res, 200, { fixes: s.fixes }); }

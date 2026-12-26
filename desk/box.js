@@ -63,4 +63,14 @@ async function saveVisit(visit, shotsDir, reportPdf) {
   } catch (e) { return { ok: false, reason: e.message }; }
 }
 
-module.exports = { saveVisit, connected, call };
+// A site test: one folder per test, with its report, its notes and its pictures. files: [{ name, data, type, replace }]
+async function saveFiles(folderName, files) {
+  const base = await connected(); if (!base) return { ok: false, reason: 'Box is not connected' };
+  try {
+    rootId = rootId || await folder(base, ROOT_NAME, '0');
+    const id = await folder(base, folderName, rootId); let reportId = null;
+    for (const f of files) { const fid = await upload(base, id, f.name, f.data, f.type, !!f.replace); if (f.name === 'report.pdf') reportId = fid; }
+    return { ok: true, folderId: id, reportId, folderName: `${ROOT_NAME}/${folderName}`, files: files.length };
+  } catch (e) { return { ok: false, reason: e.message }; }
+}
+module.exports = { saveVisit, saveFiles, connected, call };

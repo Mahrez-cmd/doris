@@ -35,7 +35,8 @@ function createSiteTester({ hands, log = () => {}, model = brain }) {
   function fromCore(c, formPath) {
     return c.problems.map(p => {
       const t = TRIES.find(x => x.id === p.try);
-      return { severity: p.severity, key: p.key, what: p.what, where: formPath, repeat: p.key.startsWith('js:') || p.key.startsWith('req:') ? `Open ${formPath} with the browser's console open` : `On ${formPath}, she ${t?.how || p.try}`, seen: p.seen, tries: p.tries, try: p.try, fromSave: true };
+      const first = c.results.find(r => r.try === p.try && !r.again);
+      return { picture: first?.jpeg ? 'data:image/jpeg;base64,' + first.jpeg : null, severity: p.severity, key: p.key, what: p.what, where: formPath, repeat: p.key.startsWith('js:') || p.key.startsWith('req:') ? `Open ${formPath} with the browser's console open` : `On ${formPath}, she ${t?.how || p.try}`, seen: p.seen, tries: p.tries, try: p.try, fromSave: true };
     });
   }
 

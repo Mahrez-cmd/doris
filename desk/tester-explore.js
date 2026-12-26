@@ -76,7 +76,7 @@ async function reachForm({ hands, pages, profile, site, record, log }) {
 // Turn what was seen into problems, worst first. Every problem names the page and how to see it again.
 function findings(ex) {
   if (ex.botCheck) return [];   // turned away at the door: nothing about the site itself was seen
-  const out = [], add = (severity, key, what, where, repeat, png) => out.push({ severity, key, what, where, repeat, png, seen: 1, tries: 1 });
+  const out = [], add = (severity, key, what, where, repeat, png) => out.push({ severity, key, what, where, repeat, picture: png ? 'data:image/png;base64,' + png : null, seen: 1, tries: 1 });
   for (const p of ex.pages) {
     const from = ex.linksFrom[p.url];
     if (p.error) add(2, `open:${p.path}`, `The page would not open: ${p.error}`, p.path, `Open ${p.path}`);

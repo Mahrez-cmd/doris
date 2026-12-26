@@ -66,7 +66,8 @@ function createTester({ hands, log = () => {} }) {
       if (t.id === 'twice') { await nap(1500); r = { look: (await hands('/look', {})).look }; }
       if (t.id === 'backforward') { await act({ kind: 'back' }); r = await act({ kind: 'forward' }); }
     }
-    return { acts, sig, look: r.look || look, boxes, button };
+    const shot = await hands('/shot', {}).catch(() => null);   // what the screen showed at the end of the try
+    return { acts, sig, look: r.look || look, boxes, button, jpeg: shot?.jpeg || null };
   }
 
   // What the try showed, as facts. Returns a list of problems (each with a key so repeats can be matched).
@@ -106,7 +107,7 @@ function createTester({ hands, log = () => {} }) {
     for (const t of tries) {
       if (n > 0) { const rw = await rewindTo(save, url, profile, site); rewinds.push({ before: t.id, ...rw, look: undefined }); look = rw.look; log({ type: 'rewind', before: t.id, ms: rw.ms }); }
       n++; const out = await doTry(t, n, look); const j = judge(t, out, look, n);
-      results.push({ try: t.id, title: t.title, how: t.how, n, acts: out.acts, ...j }); log({ type: 'try', try: t.id, problems: j.problems.map(p => p.key) });
+      results.push({ try: t.id, title: t.title, how: t.how, n, acts: out.acts, jpeg: out.jpeg, ...j }); log({ type: 'try', try: t.id, title: t.title, problems: j.problems.map(p => p.key) });
     }
     // every problem must show again from the same save to count
     const firstSeen = new Map(); for (const r of results) for (const p of r.problems) if (!firstSeen.has(p.key)) firstSeen.set(p.key, { ...p, try: r.try, seen: 1, tries: 1 });
@@ -114,7 +115,7 @@ function createTester({ hands, log = () => {} }) {
       const t = tries.find(x => x.id === tryId);
       const rw = await rewindTo(save, url, profile, site); rewinds.push({ before: `${tryId} (again)`, ...rw, look: undefined }); log({ type: 'rewind', before: tryId + ' again', ms: rw.ms });
       n++; const out = await doTry(t, n, rw.look); const j = judge(t, out, rw.look, n);
-      results.push({ try: t.id, again: true, title: t.title, how: t.how, n, acts: out.acts, ...j });
+      results.push({ try: t.id, again: true, title: t.title, how: t.how, n, acts: out.acts, ...j }); log({ type: 'try', try: t.id, title: t.title, again: true, problems: j.problems.map(p => p.key) });
       for (const p of firstSeen.values()) if (p.try === tryId) { p.tries++; if (j.problems.some(q => q.key === p.key)) p.seen++; }
     }
     const problems = [...firstSeen.values()].filter(p => p.seen >= 2 || !repeat).sort((a, b) => a.severity - b.severity);

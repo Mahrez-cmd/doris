@@ -67,6 +67,13 @@ main{max-width:1120px;margin:16px auto;padding:0 12px;display:grid;grid-template
 .m-standin{background:repeating-linear-gradient(45deg,#eee 0 10px,#ddd 10px 20px);border-style:dashed}
 .m-you{margin-left:auto;background:var(--teal);color:#fff;border-bottom-right-radius:4px}
 .m-you .from{color:var(--gold)}
+/* the tester's knot: one save, each try a strand out from it, each rewind a strand unravelling back */
+.m-knot{max-width:100%;background:transparent;border:0;box-shadow:none;padding:2px 0 2px 64px;position:relative;min-height:40px;font-size:.92em;color:var(--ink)}
+.m-knot svg{position:absolute;left:0;top:0;width:58px;height:44px;overflow:visible}
+.m-knot .yarn{fill:none;stroke-width:5;stroke-linecap:round}
+.m-knot .unravel{stroke-dasharray:6 7;animation:unravel 1.4s ease-in-out both}
+@keyframes unravel{from{stroke-dashoffset:120;opacity:.2}to{stroke-dashoffset:0;opacity:1}}
+@media (prefers-reduced-motion: reduce){.m-knot .unravel{animation:none}}
 .m-memory{max-width:100%;background:#eaf7d9;border-color:var(--sprout);border-style:dashed}.m-memory .from{color:#3f6d10}
 .m-desk{max-width:100%;border:none;text-align:center;font-style:italic;color:#4a2a55;background:rgba(255,255,255,.5)}
 .msg img.shot{display:block;max-width:100%;margin-top:8px;border-radius:10px;border:3px solid var(--ink);cursor:zoom-in}
@@ -122,12 +129,13 @@ dialog img{max-width:92vw;max-height:82vh;display:block}
     <div id="log" aria-live="polite"></div>
     <div class="quick">
       <button class="btn pink" id="go" type="button">Send her to the jumper shop</button>
+      <button class="btn sprout" id="testdemo" type="button">Test the jumper shop for me</button>
       <button class="btn" id="why" type="button">Ask: what went wrong?</button>
       <button class="btn red" id="again" type="button">I fixed it: try again</button>
     </div>
     <form class="say" id="say">
       <label for="text" class="sr">Message</label>
-      <input id="text" autocomplete="off" placeholder="Or type to Doris">
+      <input id="text" autocomplete="off" placeholder="Or type to Doris, or paste your website's link to have her test it">
       <button class="btn" type="submit">Send</button>
     </form>
   </section>
@@ -143,8 +151,15 @@ const ICON = { shop: '🏪', jumper: '🧶', basket: '🧺', form: '📝', van: 
 const MOODS = { unimpressed: 'waiting', thinking: 'shopping…', stuck: 'stuck', happy: 'delighted' };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 for (const f of Object.keys(MOODS)) for (const l of [0, 1, 2]) new Image().src = `/doris/${f}-${l}-full.svg`;
+const KNOT = {
+  save: '<path class="yarn" d="M4 22 H22" stroke="var(--purple)"/><circle cx="29" cy="22" r="9" fill="var(--pink)" stroke="var(--ink)" stroke-width="3"/><path class="yarn" d="M23 17 q6 10 12 0 M23 27 q6 -10 12 0" stroke="var(--ink)" stroke-width="2"/>',
+  try: b => `<circle cx="10" cy="6" r="5" fill="var(--pink)" stroke="var(--ink)" stroke-width="2"/><path class="yarn" d="M10 10 C10 30 30 18 44 30" stroke="${b ? 'var(--red)' : 'var(--sprout)'}"/><text x="47" y="36" font-size="15">${b ? '✗' : '✓'}</text>`,
+  rewind: '<path class="yarn unravel" d="M46 34 C30 40 12 30 10 10" stroke="var(--teal)"/><circle cx="10" cy="6" r="5" fill="var(--pink)" stroke="var(--ink)" stroke-width="2"/>',
+  found: '<path class="yarn" d="M4 30 q10 -18 20 0 t20 0" stroke="var(--gold)"/>' };
 function add(m) {
   const d = document.createElement('div'); d.className = 'msg m-' + m.from;
+  if (m.from === 'knot') { const k = m.knot || {}; const art = k.e === 'try' ? KNOT.try(k.bad) : KNOT[k.e] || KNOT.found;
+    d.innerHTML = `<svg viewBox="0 0 58 44" aria-hidden="true">${art}</svg>${esc(m.text)}`; $('log').appendChild(d); return; }
   const body = (m.from === 'desk' ? '' : `<span class="from">${m.from === 'doris' ? 'Doris' : m.from === 'you' ? 'You' : m.from === 'memory' ? '🧶 Her memory' : 'Stand-in (not AI, not Doris)'}</span>`)
     + esc(m.text).replace(/\n/g, '<br>')
     + (m.shot ? `<img class="shot" src="/api/shot/${m.shot}" alt="What she saw when this happened">` : '')
@@ -196,6 +211,7 @@ const say = t => fetch('/api/chat', { method: 'POST', headers: { 'content-type':
 $('switches').onclick = async e => { const b = e.target.closest('button[data-fix]'); if (!b) return; await fetch('/api/keeper', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fix: b.dataset.fix, on: b.dataset.on === '1' }) }); };
 $('sound').onclick = () => { soundOn = !soundOn; $('sound').setAttribute('aria-pressed', soundOn); $('sound').textContent = soundOn ? '🔊 Sound on' : '🔈 Sound off'; if (!soundOn) { playQ.length = 0; audio.pause(); next(); } };
 $('go').onclick = () => fetch('/api/go', { method: 'POST' });
+$('testdemo').onclick = () => fetch('/api/test-demo', { method: 'POST' });
 $('why').onclick = () => say('What went wrong? What did you see on the page?');
 $('again').onclick = () => say('I have fixed it. Try again please!');
 $('say').onsubmit = async e => { e.preventDefault(); const t = $('text').value.trim(); if (!t) return; $('text').value = ''; await say(t); };
