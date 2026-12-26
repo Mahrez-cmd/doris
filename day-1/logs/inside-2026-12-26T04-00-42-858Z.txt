@@ -1,0 +1,148 @@
+== inside  mcp-doris-computer in maazi_mahrez  2026-12-26T04:00:42.859Z
+-- inside-shell
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- bash doris/doris.sh before inside-shell
+== before inside-shell  2026-12-26T04:00:45.018Z  machine-up 21.17s  boot 7cc6423b
+STEP  {"do":"open","to":"http://127.0.0.1:4173/"}
+STEP  {"do":"type","in":"[name=name]","text":"Doris"}
+STEP  {"do":"press","on":"#login","then":"#add"}
+STEP  {"do":"press","on":"#add"}
+STEP  {"do":"type","in":"#note","text":"Please wrap it"}
+PASS  logged in  (saw: Doris)
+PASS  one jumper in basket  (saw: Green jumper)
+NOTE  half-typed gift note: Please wrap it
+NOTE  tab-only memory: yes
+NOTE  short-lived cookie present: true
+TIMES  {"open browser":177,"visit":297,"close browser":71} total 545 ms
+RESULT before inside-shell PASS
+  (exit 0, 3.3s)
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- sprite-env checkpoints create --comment inside-shell-1798257646189
+{"checkpoint_id":"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v4","drives":[{"checkpoint_id":null,"created_at":null,"drive_id":null,"generation_id":null,"id":"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v4","local_id":"v4","name":null,"owner_meta":null,"runtime":null,"source_volume_id":null,"volume_id":"s2-ykUY80Zw5d8lCnAOqg9hbo-rootfs-tz7bs6u01"}],"id":"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v4","type":"checkpoint"}
+  (exit 0, 3.3s)
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- bash doris/doris.sh change inside-shell
+== change inside-shell  2026-12-26T04:00:53.614Z  machine-up 29.76s  boot 7cc6423b
+PASS  basket emptied  (saw: empty)
+PASS  logged out  (saw: not logged in)
+TIMES  {"open browser":156,"visit":205,"close browser":80} total 441 ms
+RESULT change inside-shell PASS
+  (exit 0, 3.0s)
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- sprite-env checkpoints restore v4
+Error: connection to session tun-jVu3nYVdprTARGAz lost (websocket: close 1012: internal_error
+session-id: tun-jVu3nYVdprTARGAz), and the session ended before it could be reattached, so its exit status is not known
+Check the command's output or its own logs for whether it succeeded.
+  (exit 1, 5.0s)
+  the Sprite answers again after 8.5s
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- bash doris/doris.sh after inside-shell
+== after inside-shell  2026-12-26T04:01:09.459Z  machine-up 11.88s  boot 6ea4d3c2
+PASS  the file written after the save is gone, so the disk really went back  (saw: gone)
+PASS  recorded visit is the one from this run  (saw: inside-shell)
+PASS  still logged in  (saw: Doris)
+PASS  basket is back  (saw: Green jumper)
+NOTE  half-typed gift note: lost
+NOTE  tab-only memory: lost
+NOTE  short-lived cookie: lost
+NOTE  short-lived cookie after loading the saved copy: back
+STEP  {"do":"type","in":"#note","text":"Please wrap it"}
+STEP  {"do":"press","on":"#go","then":"#clear"}
+PASS  lost steps replayed and she got to the basket page  (saw: http://127.0.0.1:4173/basket?note=Please+wrap+it / Please wrap it / Green jumper)
+STEP  {"do":"open","to":"http://127.0.0.1:4173/"}
+STEP  {"do":"type","in":"[name=name]","text":"Doris"}
+STEP  {"do":"press","on":"#login","then":"#add"}
+STEP  {"do":"press","on":"#add"}
+STEP  {"do":"type","in":"#note","text":"Please wrap it"}
+STEP  {"do":"press","on":"#go","then":"#clear"}
+PASS  whole recording also replays from nothing in a clean browser  (saw: Doris / Green jumper / Please wrap it)
+TIMES  {"open browser":2489,"reopen page":56,"replay":221,"full replay":999,"close browser":105} total 3870 ms
+RESULT after inside-shell PASS
+  (exit 0, 8.7s)
+-- registering the small rewind service
+$ fly sprites services register -o maazi_mahrez -s mcp-doris-computer rewinder -- bash /home/sprite/doris/doris.sh rewinder
+✓ Registered service rewinder on sprite mcp-doris-computer
+  (exit 0, 3.5s)
+$ fly sprites services status -o maazi_mahrez -s mcp-doris-computer rewinder
+Name:                rewinder
+Command:             bash /home/sprite/doris/doris.sh rewinder
+Desired state:       running
+Restart:             always
+Running:             yes
+Ready:               true
+Restart backoff ms:  1000
+Restart count:       1
+Restart due:         false
+Status:              running
+  (exit 0, 2.4s)
+-- inside-service
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- bash doris/doris.sh before inside-service
+== before inside-service  2026-12-26T04:01:22.240Z  machine-up 24.66s  boot 6ea4d3c2
+STEP  {"do":"open","to":"http://127.0.0.1:4173/"}
+STEP  {"do":"type","in":"[name=name]","text":"Doris"}
+STEP  {"do":"press","on":"#login","then":"#add"}
+STEP  {"do":"press","on":"#add"}
+STEP  {"do":"type","in":"#note","text":"Please wrap it"}
+PASS  logged in  (saw: Doris)
+PASS  one jumper in basket  (saw: Green jumper)
+NOTE  half-typed gift note: Please wrap it
+NOTE  tab-only memory: yes
+NOTE  short-lived cookie present: true
+TIMES  {"open browser":253,"visit":316,"close browser":72} total 641 ms
+RESULT before inside-service PASS
+  (exit 0, 3.3s)
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- curl -sSf -m 120 -X POST http://127.0.0.1:4174/save?as=inside-service-1798257683478
+{
+ "create": {
+  "args": "checkpoints create --comment inside-service-1798257683478",
+  "code": 0,
+  "ms": 382,
+  "out": "{\"checkpoint_id\":\"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v5\",\"drives\":[{\"checkpoint_id\":null,\"created_at\":null,\"drive_id\":null,\"generation_id\":null,\"id\":\"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v5\",\"local_id\":\"v5\",\"name\":null,\"owner_meta\":null,\"runtime\":null,\"source_volume_id\":null,\"volume_id\":\"s2-ykUY80Zw5d8lCnAOqg9hbo-rootfs-tz7bs6u01\"}],\"id\":\"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v5\",\"type\":\"checkpoint\"}\n",
+  "err": ""
+ },
+ "list": {
+  "args": "checkpoints list",
+  "code": 0,
+  "ms": 83,
+  "out": "{\"checkpoints\":[{\"created_at\":1798257685642,\"generation_id\":\"fae2be5a-c739-40a7-ad3f-21714d0f40ab\",\"id\":\"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v5\",\"local_id\":\"v5\",\"name\":\"inside-service-1798257683478\",\"volume_id\":\"s2-ykUY80Zw5d8lCnAOqg9hbo-rootfs-tz7bs6u01\"},{\"created_at\":1798257648390,\"generation_id\":\"13e1a521-15ac-48a8-98f8-8453b968ade0\",\"id\":\"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v4\",\"local_id\":\"v4\",\"name\":\"inside-shell-1798257646189\",\"volume_id\":\"s2-ykUY80Zw5d8lCnAOqg9hbo-rootfs-tz7bs6u01\"},{\"created_at\":1798257615470,\"generation_id\":\"2dffce64-535f-4561-8d23-072bb074a7cd\",\"id\":\"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v3\",\"local_id\":\"v3\",\"name\":\"doris run3 1798257613433\",\"volume_id\":\"s2-ykUY80Zw5d8lCnAOqg9hbo-rootfs-tz7bs6u01\"},{\"created_at\":1798257588585,\"generation_id\":\"ce749d32-0154-45b0-8215-df436879da91\",\"id\":\"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v2\",\"local_id\":\"v2\",\"name\":\"doris run2 1798257586457\",\"volume_id\":\"s2-ykUY80Zw5d8lCnAOqg9hbo-rootfs-tz7bs6u01\"},{\"created_at\":1798257552667,\"generation_id\":\"0047405f-56bf-494d-8b9d-4e90b54e67e5\",\"id\":\"cp:czIteWtVWTgwWnc1ZDhsQ25BT3FnOWhiby1yb290ZnMtdHo3YnM2dTAx:v1\",\"local_id\":\"v1\",\"name\":\"doris run1 1798257550742\",\"volume_id\":\"s2-ykUY80Zw5d8lCnAOqg9hbo-rootfs-tz7bs6u01\"}]}\n",
+  "err": ""
+ }
+}
+  (exit 0, 2.9s)
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- bash doris/doris.sh change inside-service
+== change inside-service  2026-12-26T04:01:30.562Z  machine-up 32.98s  boot 6ea4d3c2
+PASS  basket emptied  (saw: empty)
+PASS  logged out  (saw: not logged in)
+TIMES  {"open browser":200,"visit":195,"close browser":40} total 435 ms
+RESULT change inside-service PASS
+  (exit 0, 3.1s)
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- curl -sS -m 120 -X POST http://127.0.0.1:4174/rewind?to=v5
+Error: connection to session tun-sqUemAzQR6Eo8KMj lost (websocket: close 1012: internal_error
+session-id: tun-sqUemAzQR6Eo8KMj), and the session ended before it could be reattached, so its exit status is not known
+Check the command's output or its own logs for whether it succeeded.
+  (exit 1, 5.3s)
+  the Sprite answers again after 7.6s
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- bash doris/doris.sh after inside-service
+== after inside-service  2026-12-26T04:01:44.073Z  machine-up 10.09s  boot a70af09d
+PASS  the file written after the save is gone, so the disk really went back  (saw: gone)
+PASS  recorded visit is the one from this run  (saw: inside-service)
+PASS  still logged in  (saw: Doris)
+PASS  basket is back  (saw: Green jumper)
+NOTE  half-typed gift note: lost
+NOTE  tab-only memory: lost
+NOTE  short-lived cookie: lost
+NOTE  short-lived cookie after loading the saved copy: back
+STEP  {"do":"type","in":"#note","text":"Please wrap it"}
+STEP  {"do":"press","on":"#go","then":"#clear"}
+PASS  lost steps replayed and she got to the basket page  (saw: http://127.0.0.1:4173/basket?note=Please+wrap+it / Please wrap it / Green jumper)
+STEP  {"do":"open","to":"http://127.0.0.1:4173/"}
+STEP  {"do":"type","in":"[name=name]","text":"Doris"}
+STEP  {"do":"press","on":"#login","then":"#add"}
+STEP  {"do":"press","on":"#add"}
+STEP  {"do":"type","in":"#note","text":"Please wrap it"}
+STEP  {"do":"press","on":"#go","then":"#clear"}
+PASS  whole recording also replays from nothing in a clean browser  (saw: Doris / Green jumper / Please wrap it)
+TIMES  {"open browser":1768,"reopen page":83,"replay":184,"full replay":799,"close browser":317} total 3151 ms
+RESULT after inside-service PASS
+  (exit 0, 6.5s)
+$ fly sprites services logs -o maazi_mahrez -s mcp-doris-computer rewinder
+2026-12-26T04:01:17Z [rewinder] rewinder ready
+2026-12-26T04:01:36Z [rewinder] rewinder ready
+  (exit 0, 547.3s)
+VERDICT inside  from a shell: works, usable again after 10.8s
+VERDICT inside  from a service: works, usable again after 9.8s

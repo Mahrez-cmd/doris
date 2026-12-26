@@ -24,5 +24,10 @@
   "saveMs": 2710,
   "rewindMs": 6978,
   "at": "2026-12-26T04:00:35.145Z"
+ },
+ "inside": {
+  "shell": "works, usable again after 10.1s",
+  "service": "works, usable again after 9.8s",
+  "at": "2026-12-26T04:12:20.388Z"
  }
 }

@@ -51,8 +51,8 @@ else if (what === 'inside') { start('inside'); const found = {};
   found.shell = await round('inside-shell', as => exec(['sprite-env', 'checkpoints', 'create', '--comment', as]), to => exec(['sprite-env', 'checkpoints', 'restore', to]));
   say('-- registering the small rewind service'); fly(['sprites', 'services', 'register', ...at, 'rewinder', '--', 'bash', '/home/sprite/doris/doris.sh', 'rewinder']); fly(['sprites', 'services', 'status', '-o', ORG, '-s', SPRITE, 'rewinder']);
   found.service = await round('inside-service', as => exec(['curl', '-sSf', '-m', '120', '-X', 'POST', `http://127.0.0.1:4174/save?as=${as}`]), to => exec(['curl', '-sS', '-m', '120', '-X', 'POST', `http://127.0.0.1:4174/rewind?to=${to}`]));
-  fly(['sprites', 'services', 'logs', '-o', ORG, '-s', SPRITE, 'rewinder']);
+  fly(['sprites', 'services', 'logs', '-o', ORG, '-s', SPRITE, 'rewinder', '--no-tail'], { limit: 60000 });
   say(`VERDICT inside  from a shell: ${found.shell}`); say(`VERDICT inside  from a service: ${found.service}`); keep('inside', found); }
 else if (what === 'summary') { console.log(fs.existsSync('logs/summary.json') ? fs.readFileSync('logs/summary.json', 'utf8') : 'nothing has run yet'); }
-else if (what === 'finish') { start('finish'); fly(['sprites', 'services', 'unregister', '-o', ORG, '-s', SPRITE, 'rewinder']); fly(['sprites', 'usage', '-o', ORG, SPRITE, '--json']); fly(['sprites', 'usage', '-o', ORG, SPRITE]); fly(['sprites', 'suspend', '-o', ORG, SPRITE]); fly(['sprites', 'info', '-o', ORG, SPRITE]); }
+else if (what === 'finish') { start('finish'); fly(['sprites', 'services', 'unregister', '-o', ORG, '-s', SPRITE, 'rewinder', '--yes']); fly(['sprites', 'usage', '-o', ORG, SPRITE, '--json']); fly(['sprites', 'usage', '-o', ORG, SPRITE]); fly(['sprites', 'suspend', '-o', ORG, SPRITE]); fly(['sprites', 'info', '-o', ORG, SPRITE]); }
 else { console.log('Usage: node run.mjs check | setup | run 1 | run 2 | run 3 | inside | summary | finish'); process.exit(2); }

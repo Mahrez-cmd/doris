@@ -1,0 +1,50 @@
+== finish  mcp-doris-computer in maazi_mahrez  2026-12-26T04:12:27.408Z
+$ fly sprites services unregister -o maazi_mahrez -s mcp-doris-computer rewinder
+Error: unregistering a service needs confirmation
+Pass --yes to confirm when not running interactively.
+  (exit 1, 2.2s)
+$ fly sprites usage -o maazi_mahrez mcp-doris-computer --json
+{"start":"2026-12-25T04:12:31.186Z","usage":[{"start":"2026-12-25T04:12:31.186Z","end":"2026-12-26T04:12:31.385Z","sprite_ref":"default/mcp-doris-computer","last_recorded_at":"2026-12-26T04:11:59.804Z","cpu_time_sec":89.94998800000006,"reserved_memory_byte_sec":302164758528.0,"hot_storage_byte_sec":58788045138.0,"storage_byte_sec":215892819360.0,"suspend_storage_byte_sec":null,"storage_request_attempts":2360.0,"storage_read_requests":701.0,"storage_write_requests":1582.0,"storage_delete_requests":29.0,"network_ingress_bytes":358413984.0,"network_egress_bytes":712498.0,"storage_ingress_bytes":809638245.0,"storage_egress_bytes":328145752.0}],"end":"2026-12-26T04:12:31.385Z","partial":true,"interval":null}
+  (exit 0, 2.4s)
+$ fly sprites usage -o maazi_mahrez mcp-doris-computer
+Usage of sprite mcp-doris-computer
+2026-12-25 04:12 to 2026-12-26 04:12 UTC
+Partial: part of this period is still being recorded or has gaps in its records.
+  CPU          89.9 cpu-s
+  Memory       0.078 GiB-h
+  Hot storage  0.015 GiB-h
+  Storage      0.056 GiB-h
+  Reads        701
+  Writes       1,582
+  Deletes      29
+  Ingress      772 MiB
+  Egress       313 MiB
+  (exit 0, 2.5s)
+$ fly sprites suspend -o maazi_mahrez mcp-doris-computer
+Suspending sprite mcp-doris-computer...
+  suspending
+✓ Sprite mcp-doris-computer is suspended
+  (exit 0, 6.0s)
+$ fly sprites info -o maazi_mahrez mcp-doris-computer
+Name:            mcp-doris-computer
+Organization:    maazi_mahrez
+ID:              4aaeeca5-38e1-4c73-a066-373082b70521
+Status:          suspended
+Created:         2026-12-26T03:15:03Z
+Last running:    2026-12-26T04:12:37Z
+URL:             https://mcp-doris-computer-calqa.sprites.app
+Auth:            sprite
+Spend limit:     none. Set one: fly sprites spend-limit set mcp-doris-computer <usd>
+
+Services reachable from other sprites:
+  http           8080/http  http://http--mcp-doris-computer--default.sprite.internal  (authenticated)
+
+May call (outbound service grants):
+  (none)
+
+May be called by (inbound service grants):
+  (none)
+
+Connectors:
+  (none in the organization)
+  (exit 0, 4.6s)
