@@ -1,0 +1,523 @@
+[
+ {
+  "n": 1,
+  "at": "2026-12-26T22:28:29.826Z",
+  "from": "you",
+  "text": "Hi Doris, I've just built my booking site. Please test it: https://doris-front-desk-calqa.sprites.app/s/4a4e48de4f/",
+  "speak": false
+ },
+ {
+  "n": 2,
+  "at": "2026-12-26T22:28:29.925Z",
+  "from": "desk",
+  "text": "To let Doris test doris-front-desk-calqa.sprites.app/s/4a4e48de4f, show her it's yours. Put this in the <head> of the page at that link:\n<meta name=\"doris-verify\" content=\"doris-7f0049252df55c67fc64\">\nor make a text file at https://doris-front-desk-calqa.sprites.app/s/4a4e48de4f/doris-verify.txt containing just:\ndoris-7f0049252df55c67fc64\nThen send the link again. (the proof code was not found on the site.) The code only works for you and for doris-front-desk-calqa.sprites.app/s/4a4e48de4f.\nBefore she starts: Doris fills in forms with made-up details, so she may leave a few made-up entries on your site (a booking, a message, an order that is never paid). A test copy of your site is best. She never pays, never deletes anything, and stops at a login.",
+  "speak": false
+ },
+ {
+  "n": 3,
+  "at": "2026-12-26T22:28:33.736Z",
+  "from": "you",
+  "text": "Done, the code is on my site: https://doris-front-desk-calqa.sprites.app/s/4a4e48de4f/",
+  "speak": false
+ },
+ {
+  "n": 4,
+  "at": "2026-12-26T22:28:33.763Z",
+  "from": "desk",
+  "text": "doris-front-desk-calqa.sprites.app/s/4a4e48de4f is yours (doris-verify.txt). Before she starts: Doris fills in forms with made-up details, so she may leave a few made-up entries on your site (a booking, a message, an order that is never paid). A test copy of your site is best. She never pays, never deletes anything, and stops at a login.",
+  "speak": false
+ },
+ {
+  "n": 5,
+  "at": "2026-12-26T22:28:33.787Z",
+  "from": "doris",
+  "text": "Testing doris-front-desk-calqa.sprites.app/s/4a4e48de4f: I'll look round, find a form, tie a knot there and try it every way I can think of.",
+  "speak": true
+ },
+ {
+  "n": 6,
+  "at": "2026-12-26T22:28:55.276Z",
+  "from": "knot",
+  "text": "She tied a knot: her whole computer saved on /s/4a4e48de4f/book (593 ms).",
+  "knot": {
+   "e": "save",
+   "id": "v150"
+  },
+  "speak": false
+ },
+ {
+  "n": 7,
+  "at": "2026-12-26T22:28:58.272Z",
+  "from": "knot",
+  "text": "Try: The normal way. Fine.",
+  "knot": {
+   "e": "try",
+   "try": "normal",
+   "again": false,
+   "bad": false
+  },
+  "speak": false
+ },
+ {
+  "n": 8,
+  "at": "2026-12-26T22:29:09.460Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.2 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "empty",
+   "ms": 11187
+  },
+  "speak": false
+ },
+ {
+  "n": 9,
+  "at": "2026-12-26T22:29:10.813Z",
+  "from": "knot",
+  "text": "Try: Left empty. Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "empty",
+   "again": false,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 10,
+  "at": "2026-12-26T22:29:22.626Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.8 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "email",
+   "ms": 11813
+  },
+  "speak": false
+ },
+ {
+  "n": 11,
+  "at": "2026-12-26T22:29:25.627Z",
+  "from": "knot",
+  "text": "Try: A wrong email. Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "email",
+   "again": false,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 12,
+  "at": "2026-12-26T22:29:36.865Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.2 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "long",
+   "ms": 11238
+  },
+  "speak": false
+ },
+ {
+  "n": 13,
+  "at": "2026-12-26T22:29:39.502Z",
+  "from": "knot",
+  "text": "Try: Very long text. Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "long",
+   "again": false,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 14,
+  "at": "2026-12-26T22:29:51.189Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.7 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "accents",
+   "ms": 11687
+  },
+  "speak": false
+ },
+ {
+  "n": 15,
+  "at": "2026-12-26T22:29:54.574Z",
+  "from": "knot",
+  "text": "Try: Accented letters. Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "accents",
+   "again": false,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 16,
+  "at": "2026-12-26T22:30:06.228Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.7 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "twice",
+   "ms": 11654
+  },
+  "speak": false
+ },
+ {
+  "n": 17,
+  "at": "2026-12-26T22:30:09.831Z",
+  "from": "knot",
+  "text": "Try: Pressed twice. Fine.",
+  "knot": {
+   "e": "try",
+   "try": "twice",
+   "again": false,
+   "bad": false
+  },
+  "speak": false
+ },
+ {
+  "n": 18,
+  "at": "2026-12-26T22:30:21.035Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.2 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "empty again",
+   "ms": 11204
+  },
+  "speak": false
+ },
+ {
+  "n": 19,
+  "at": "2026-12-26T22:30:22.390Z",
+  "from": "knot",
+  "text": "Try: Left empty (again, to be sure). Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "empty",
+   "again": true,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 20,
+  "at": "2026-12-26T22:30:33.588Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.2 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "email again",
+   "ms": 11198
+  },
+  "speak": false
+ },
+ {
+  "n": 21,
+  "at": "2026-12-26T22:30:36.581Z",
+  "from": "knot",
+  "text": "Try: A wrong email (again, to be sure). Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "email",
+   "again": true,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 22,
+  "at": "2026-12-26T22:30:47.878Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.3 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "long again",
+   "ms": 11297
+  },
+  "speak": false
+ },
+ {
+  "n": 23,
+  "at": "2026-12-26T22:30:50.496Z",
+  "from": "knot",
+  "text": "Try: Very long text (again, to be sure). Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "long",
+   "again": true,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 24,
+  "at": "2026-12-26T22:31:01.660Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.2 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "accents again",
+   "ms": 11164
+  },
+  "speak": false
+ },
+ {
+  "n": 25,
+  "at": "2026-12-26T22:31:04.662Z",
+  "from": "knot",
+  "text": "Try: Accented letters (again, to be sure). Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "accents",
+   "again": true,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 26,
+  "at": "2026-12-26T22:31:09.138Z",
+  "from": "doris",
+  "text": "I looked at 3 pages, tried the form on /s/4a4e48de4f/book 10 ways, rewinding my computer 9 times to the same save, and looked at it at phone size.\nI found 9 problems, worst first:\n1. The server failed (error 500). Where: /s/4a4e48de4f/book. To see it: On /s/4a4e48de4f/book, she typed a 144-letter name (\"Zoë Ångström-Łukasiewicz…\"). Seen 2 of 2 times from the same save.\n2. Pressing the button with nothing filled in showed no message saying what is missing. Where: /s/4a4e48de4f/book. To see it: On /s/4a4e48de4f/book, she pressed the button without filling anything in. Seen 2 of 2 times from the same save.\n3. \"not-an-email\" was accepted as an email address. Where: /s/4a4e48de4f/book. To see it: On /s/4a4e48de4f/book, she filled the form normally but typed \"not-an-email\" as the email. Seen 2 of 2 times from the same save.\n4. A dead link: \"Prices\" leads to a page that says 404. Where: /s/4a4e48de4f/. To see it: On /s/4a4e48de4f/, click \"Prices\".\n5. At phone size (390 px) the page scrolls sideways: it is 736 px wide. Where: /s/4a4e48de4f/. To see it: Open /s/4a4e48de4f/ on a phone, or narrow the window to 390 px.\n6. A script error on the page: bookingWidget is not defined. Where: /s/4a4e48de4f/book. To see it: Open /s/4a4e48de4f/book with the browser's console open. Seen 2 of 2 times from the same save.\n7. Accented letters were lost: she typed \"Zoë Ångström-Łukasiewicz\" but the confirmation did not show it. Where: /s/4a4e48de4f/book. To see it: On /s/4a4e48de4f/book, she typed the short name \"Zoë Ångström-Łukasiewicz\". Seen 2 of 2 times from the same save.\n8. At phone size, 4 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\". Where: /s/4a4e48de4f/. To see it: Open /s/4a4e48de4f/ at 390 px wide.\n9. At phone size, 3 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\". Where: /s/4a4e48de4f/book. To see it: Open /s/4a4e48de4f/book at 390 px wide.\nThese worked fine: the normal way, pressed twice.\nA rewind pu",
+  "speak": false
+ },
+ {
+  "n": 27,
+  "at": "2026-12-26T22:31:09.139Z",
+  "from": "doris",
+  "text": "9 problems. The worst: The server failed (error 500).",
+  "speak": true
+ },
+ {
+  "n": 28,
+  "at": "2026-12-26T22:31:38.448Z",
+  "from": "desk",
+  "text": "Her report (PDF, with pictures) is saved in the shopkeeper's Box: Doris visits/site test 202612262228-485e.",
+  "speak": false
+ },
+ {
+  "n": 29,
+  "at": "2026-12-26T22:31:43.498Z",
+  "from": "you",
+  "text": "I've fixed it, check again please!",
+  "speak": false
+ },
+ {
+  "n": 30,
+  "at": "2026-12-26T22:31:43.500Z",
+  "from": "doris",
+  "text": "Right, checking doris-front-desk-calqa.sprites.app/s/4a4e48de4f again: the problems from last time, the form the normal way, and anything new.",
+  "speak": false
+ },
+ {
+  "n": 31,
+  "at": "2026-12-26T22:31:44.159Z",
+  "from": "memory",
+  "text": "Doris's memory is kept outside her computer: she still has her notes on all 9 problems from your last test, after 9 rewinds of her computer.",
+  "speak": false
+ },
+ {
+  "n": 32,
+  "at": "2026-12-26T22:32:08.415Z",
+  "from": "knot",
+  "text": "She tied a knot: her whole computer saved on /s/4a4e48de4f/book (541 ms).",
+  "knot": {
+   "e": "save",
+   "id": "v151"
+  },
+  "speak": false
+ },
+ {
+  "n": 33,
+  "at": "2026-12-26T22:32:11.423Z",
+  "from": "knot",
+  "text": "Try: The normal way. Fine.",
+  "knot": {
+   "e": "try",
+   "try": "normal",
+   "again": false,
+   "bad": false
+  },
+  "speak": false
+ },
+ {
+  "n": 34,
+  "at": "2026-12-26T22:32:22.707Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.3 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "empty",
+   "ms": 11283
+  },
+  "speak": false
+ },
+ {
+  "n": 35,
+  "at": "2026-12-26T22:32:24.071Z",
+  "from": "knot",
+  "text": "Try: Left empty. Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "empty",
+   "again": false,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 36,
+  "at": "2026-12-26T22:32:35.329Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.3 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "email",
+   "ms": 11257
+  },
+  "speak": false
+ },
+ {
+  "n": 37,
+  "at": "2026-12-26T22:32:37.937Z",
+  "from": "knot",
+  "text": "Try: A wrong email. Fine.",
+  "knot": {
+   "e": "try",
+   "try": "email",
+   "again": false,
+   "bad": false
+  },
+  "speak": false
+ },
+ {
+  "n": 38,
+  "at": "2026-12-26T22:32:49.796Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.9 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "long",
+   "ms": 11859
+  },
+  "speak": false
+ },
+ {
+  "n": 39,
+  "at": "2026-12-26T22:32:52.810Z",
+  "from": "knot",
+  "text": "Try: Very long text. Fine.",
+  "knot": {
+   "e": "try",
+   "try": "long",
+   "again": false,
+   "bad": false
+  },
+  "speak": false
+ },
+ {
+  "n": 40,
+  "at": "2026-12-26T22:33:04.122Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.3 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "accents",
+   "ms": 11311
+  },
+  "speak": false
+ },
+ {
+  "n": 41,
+  "at": "2026-12-26T22:33:07.148Z",
+  "from": "knot",
+  "text": "Try: Accented letters. Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "accents",
+   "again": false,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 42,
+  "at": "2026-12-26T22:33:19.202Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (12.1 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "empty again",
+   "ms": 12053
+  },
+  "speak": false
+ },
+ {
+  "n": 43,
+  "at": "2026-12-26T22:33:20.579Z",
+  "from": "knot",
+  "text": "Try: Left empty (again, to be sure). Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "empty",
+   "again": true,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 44,
+  "at": "2026-12-26T22:33:31.946Z",
+  "from": "knot",
+  "text": "Unravelled back to the knot (11.4 s, a fresh start).",
+  "knot": {
+   "e": "rewind",
+   "before": "accents again",
+   "ms": 11367
+  },
+  "speak": false
+ },
+ {
+  "n": 45,
+  "at": "2026-12-26T22:33:34.997Z",
+  "from": "knot",
+  "text": "Try: Accented letters (again, to be sure). Something went wrong.",
+  "knot": {
+   "e": "try",
+   "try": "accents",
+   "again": true,
+   "bad": true
+  },
+  "speak": false
+ },
+ {
+  "n": 46,
+  "at": "2026-12-26T22:33:42.301Z",
+  "from": "doris",
+  "text": "I checked again: 4 fixed, 5 still there, 0 new.\n- FIXED: The server failed (error 500) (/s/4a4e48de4f/book)\n- FIXED: Pressing the button with nothing filled in showed no message saying what is missing (/s/4a4e48de4f/book)\n- FIXED: \"not-an-email\" was accepted as an email address (/s/4a4e48de4f/book)\n- FIXED: A dead link: \"Prices\" leads to a page that says 404 (/s/4a4e48de4f/)\n- STILL THERE: At phone size (390 px) the page scrolls sideways: it is 736 px wide (/s/4a4e48de4f/)\n- STILL THERE: A script error on the page: bookingWidget is not defined (/s/4a4e48de4f/book)\n- STILL THERE: Accented letters were lost: she typed \"Zoë Ångström-Łukasiewicz\" but the confirmation did not show it (/s/4a4e48de4f/book)\n- STILL THERE: At phone size, 4 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\" (/s/4a4e48de4f/)\n- STILL THERE: At phone size, 3 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\" (/s/4a4e48de4f/book)",
+  "speak": false
+ },
+ {
+  "n": 47,
+  "at": "2026-12-26T22:33:42.301Z",
+  "from": "doris",
+  "text": "4 fixed, 5 still there, 0 new.",
+  "speak": true
+ },
+ {
+  "n": 48,
+  "at": "2026-12-26T22:33:48.799Z",
+  "from": "desk",
+  "text": "Her report (PDF, with pictures) is saved in the shopkeeper's Box: Doris visits/site test 202612262231-5139.",
+  "speak": false
+ }
+]

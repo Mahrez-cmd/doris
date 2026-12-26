@@ -1,0 +1,1002 @@
+{
+ "note": "Places are CSS pixels from the top left of the full-page picture; pictures are at device scale 1.",
+ "pages": [
+  {
+   "file": "page-01.jpg",
+   "path": "/s/4a4e48de4f/",
+   "status": 200,
+   "size": {
+    "w": 1000,
+    "h": 760,
+    "vw": 1000,
+    "vh": 760
+   },
+   "places": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book a haircut",
+     "x": 190,
+     "y": 196,
+     "w": 100,
+     "h": 19
+    }
+   ]
+  },
+  {
+   "file": "page-02.jpg",
+   "path": "/s/4a4e48de4f/book",
+   "status": 200,
+   "size": {
+    "w": 1000,
+    "h": 760,
+    "vw": 1000,
+    "vh": 760
+   },
+   "places": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 180,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 267,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 354,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 434,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 489,
+     "w": 81,
+     "h": 46
+    }
+   ]
+  },
+  {
+   "file": "page-03.jpg",
+   "path": "/s/4a4e48de4f/prices",
+   "status": 200,
+   "size": {
+    "w": 1000,
+    "h": 760,
+    "vw": 1000,
+    "vh": 760
+   },
+   "places": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    }
+   ]
+  }
+ ],
+ "phone": [
+  {
+   "file": "phone-01.jpg",
+   "path": "/s/4a4e48de4f/",
+   "width": 736,
+   "screen": 390,
+   "slidesSideways": true
+  },
+  {
+   "file": "phone-02.jpg",
+   "path": "/s/4a4e48de4f/book",
+   "width": 390,
+   "screen": 390,
+   "slidesSideways": false
+  },
+  {
+   "file": "phone-03.jpg",
+   "path": "/s/4a4e48de4f/prices",
+   "width": 390,
+   "screen": 390,
+   "slidesSideways": false
+  }
+ ],
+ "tries": [
+  {
+   "n": 1,
+   "try": "normal",
+   "again": false,
+   "before": "try-01-normal-before.jpg",
+   "after": "try-01-normal-after.jpg",
+   "placesBefore": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 180,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 267,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 354,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 434,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 489,
+     "w": 81,
+     "h": 46
+    }
+   ],
+   "placesAfter": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 190,
+     "y": 299,
+     "w": 42,
+     "h": 19
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "try": "empty",
+   "again": false,
+   "before": "try-02-empty-before.jpg",
+   "after": "try-02-empty-after.jpg",
+   "placesBefore": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 180,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 267,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 354,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 434,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 489,
+     "w": 81,
+     "h": 46
+    }
+   ],
+   "placesAfter": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 222,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 309,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 396,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 477,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 532,
+     "w": 81,
+     "h": 46
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "try": "email",
+   "again": false,
+   "before": "try-03-email-before.jpg",
+   "after": "try-03-email-after.jpg",
+   "placesBefore": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 180,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 267,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 354,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 434,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 489,
+     "w": 81,
+     "h": 46
+    }
+   ],
+   "placesAfter": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Back to the form",
+     "x": 190,
+     "y": 196,
+     "w": 115,
+     "h": 19
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "try": "long",
+   "again": false,
+   "before": "try-04-long-before.jpg",
+   "after": "try-04-long-after.jpg",
+   "placesBefore": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 180,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 267,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 354,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 434,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 489,
+     "w": 81,
+     "h": 46
+    }
+   ],
+   "placesAfter": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 190,
+     "y": 350,
+     "w": 42,
+     "h": 19
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "try": "accents",
+   "again": false,
+   "before": "try-05-accents-before.jpg",
+   "after": "try-05-accents-after.jpg",
+   "placesBefore": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 180,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 267,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 354,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 434,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 489,
+     "w": 81,
+     "h": 46
+    }
+   ],
+   "placesAfter": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 190,
+     "y": 299,
+     "w": 42,
+     "h": 19
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "try": "empty",
+   "again": true,
+   "before": "try-06-empty-again-before.jpg",
+   "after": "try-06-empty-again-after.jpg",
+   "placesBefore": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 180,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 267,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 354,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 434,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 489,
+     "w": 81,
+     "h": 46
+    }
+   ],
+   "placesAfter": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 222,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 309,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 396,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 477,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 532,
+     "w": 81,
+     "h": 46
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "try": "accents",
+   "again": true,
+   "before": "try-07-accents-again-before.jpg",
+   "after": "try-07-accents-again-after.jpg",
+   "placesBefore": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "box",
+     "label": "Your name",
+     "x": 190,
+     "y": 180,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Email",
+     "x": 190,
+     "y": 267,
+     "w": 620,
+     "h": 46
+    },
+    {
+     "kind": "box",
+     "label": "Day",
+     "x": 190,
+     "y": 354,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "box",
+     "label": "Time",
+     "x": 190,
+     "y": 434,
+     "w": 620,
+     "h": 39
+    },
+    {
+     "kind": "button",
+     "label": "Book",
+     "x": 190,
+     "y": 489,
+     "w": 81,
+     "h": 46
+    }
+   ],
+   "placesAfter": [
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 124,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Book",
+     "x": 182,
+     "y": 17,
+     "w": 37,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Prices",
+     "x": 235,
+     "y": 17,
+     "w": 42,
+     "h": 19
+    },
+    {
+     "kind": "link",
+     "label": "Home",
+     "x": 190,
+     "y": 299,
+     "w": 42,
+     "h": 19
+    }
+   ]
+  }
+ ]
+}

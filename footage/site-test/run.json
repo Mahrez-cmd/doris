@@ -1,0 +1,388 @@
+{
+ "site": "https://doris-front-desk-calqa.sprites.app/s/4a4e48de4f/",
+ "code": "doris-7f0049252df55c67fc64",
+ "fixes": [
+  "long",
+  "empty",
+  "email",
+  "prices"
+ ],
+ "started": "2026-12-26T22:28:27.724Z",
+ "ended": "2026-12-26T22:34:07.324Z",
+ "took_s": 340,
+ "steps": [
+  {
+   "at": "2026-12-26T22:28:28.947Z",
+   "s": 1.2,
+   "what": "home page and source before"
+  },
+  {
+   "at": "2026-12-26T22:28:29.355Z",
+   "s": 1.6,
+   "what": "page open"
+  },
+  {
+   "at": "2026-12-26T22:28:29.826Z",
+   "s": 2.1,
+   "what": "typed: Hi Doris, I've just built my booking site. Please test it: https://doris-front-desk-calqa.sprites.app/s/4a4e48de4f/"
+  },
+  {
+   "at": "2026-12-26T22:28:33.443Z",
+   "s": 5.7,
+   "what": "she gave a code"
+  },
+  {
+   "at": "2026-12-26T22:28:33.686Z",
+   "s": 6,
+   "what": "code saved on the site"
+  },
+  {
+   "at": "2026-12-26T22:28:33.737Z",
+   "s": 6,
+   "what": "typed: Done, the code is on my site: https://doris-front-desk-calqa.sprites.app/s/4a4e48de4f/"
+  },
+  {
+   "at": "2026-12-26T22:31:41.846Z",
+   "s": 194.1,
+   "what": "first test finished"
+  },
+  {
+   "at": "2026-12-26T22:31:43.064Z",
+   "s": 195.3,
+   "what": "fixed: long, empty, email, prices"
+  },
+  {
+   "at": "2026-12-26T22:31:43.498Z",
+   "s": 195.8,
+   "what": "typed: I've fixed it, check again please!"
+  },
+  {
+   "at": "2026-12-26T22:33:51.962Z",
+   "s": 324.2,
+   "what": "recheck finished"
+  }
+ ],
+ "shots": [
+  {
+   "file": "chat-01.jpg",
+   "part": "start",
+   "at": "2026-12-26T22:28:29.355Z"
+  },
+  {
+   "file": "chat-02.jpg",
+   "part": "link typed in",
+   "at": "2026-12-26T22:28:29.788Z"
+  },
+  {
+   "file": "chat-03.jpg",
+   "part": "link sent",
+   "at": "2026-12-26T22:28:31.057Z"
+  },
+  {
+   "file": "chat-04.jpg",
+   "part": "code",
+   "at": "2026-12-26T22:28:31.460Z"
+  },
+  {
+   "file": "chat-05.jpg",
+   "part": "code-end",
+   "at": "2026-12-26T22:28:33.053Z"
+  },
+  {
+   "file": "chat-06.jpg",
+   "part": "her code",
+   "at": "2026-12-26T22:28:33.439Z"
+  },
+  {
+   "file": "chat-07.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:28:34.116Z"
+  },
+  {
+   "file": "chat-08.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:28:35.698Z"
+  },
+  {
+   "file": "chat-09.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:28:56.597Z"
+  },
+  {
+   "file": "chat-10.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:28:59.408Z"
+  },
+  {
+   "file": "chat-11.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:29:11.846Z"
+  },
+  {
+   "file": "chat-12.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:29:13.433Z"
+  },
+  {
+   "file": "chat-13.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:29:24.667Z"
+  },
+  {
+   "file": "chat-14.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:29:27.468Z"
+  },
+  {
+   "file": "chat-15.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:29:38.700Z"
+  },
+  {
+   "file": "chat-16.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:29:41.499Z"
+  },
+  {
+   "file": "chat-17.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:29:53.966Z"
+  },
+  {
+   "file": "chat-18.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:29:56.762Z"
+  },
+  {
+   "file": "chat-19.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:30:09.198Z"
+  },
+  {
+   "file": "chat-20.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:30:11.992Z"
+  },
+  {
+   "file": "chat-21.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:30:22.046Z"
+  },
+  {
+   "file": "chat-22.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:30:23.626Z"
+  },
+  {
+   "file": "chat-23.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:30:36.066Z"
+  },
+  {
+   "file": "chat-24.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:30:38.876Z"
+  },
+  {
+   "file": "chat-25.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:30:48.891Z"
+  },
+  {
+   "file": "chat-26.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:30:52.899Z"
+  },
+  {
+   "file": "chat-27.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:31:02.926Z"
+  },
+  {
+   "file": "chat-28.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:31:05.708Z"
+  },
+  {
+   "file": "chat-29.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:31:10.911Z"
+  },
+  {
+   "file": "chat-30.jpg",
+   "part": "test",
+   "at": "2026-12-26T22:31:40.229Z"
+  },
+  {
+   "file": "chat-31.jpg",
+   "part": "test-end",
+   "at": "2026-12-26T22:31:41.846Z"
+  },
+  {
+   "file": "chat-32.jpg",
+   "part": "her whole list (1 of 2)",
+   "at": "2026-12-26T22:31:42.236Z"
+  },
+  {
+   "file": "chat-33.jpg",
+   "part": "her whole list (2 of 2)",
+   "at": "2026-12-26T22:31:42.644Z"
+  },
+  {
+   "file": "chat-34.jpg",
+   "part": "fixed, check again typed",
+   "at": "2026-12-26T22:31:43.464Z"
+  },
+  {
+   "file": "chat-35.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:31:45.094Z"
+  },
+  {
+   "file": "chat-36.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:32:10.817Z"
+  },
+  {
+   "file": "chat-37.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:32:13.610Z"
+  },
+  {
+   "file": "chat-38.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:32:24.847Z"
+  },
+  {
+   "file": "chat-39.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:32:26.446Z"
+  },
+  {
+   "file": "chat-40.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:32:36.477Z"
+  },
+  {
+   "file": "chat-41.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:32:39.285Z"
+  },
+  {
+   "file": "chat-42.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:32:51.724Z"
+  },
+  {
+   "file": "chat-43.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:32:54.524Z"
+  },
+  {
+   "file": "chat-44.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:33:04.561Z"
+  },
+  {
+   "file": "chat-45.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:33:09.794Z"
+  },
+  {
+   "file": "chat-46.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:33:22.248Z"
+  },
+  {
+   "file": "chat-47.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:33:33.526Z"
+  },
+  {
+   "file": "chat-48.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:33:36.326Z"
+  },
+  {
+   "file": "chat-49.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:33:43.957Z"
+  },
+  {
+   "file": "chat-50.jpg",
+   "part": "recheck",
+   "at": "2026-12-26T22:33:50.376Z"
+  },
+  {
+   "file": "chat-51.jpg",
+   "part": "recheck-end",
+   "at": "2026-12-26T22:33:51.962Z"
+  },
+  {
+   "file": "chat-52.jpg",
+   "part": "her whole answer",
+   "at": "2026-12-26T22:33:52.377Z"
+  }
+ ],
+ "voice": [
+  {
+   "file": "voice-01.mp3",
+   "n": 5,
+   "at": "2026-12-26T22:28:33.787Z",
+   "text": "Testing doris-front-desk-calqa.sprites.app/s/4a4e48de4f: I'll look round, find a form, tie a knot there and try it every way I can think of."
+  },
+  {
+   "file": "voice-02.mp3",
+   "n": 27,
+   "at": "2026-12-26T22:31:09.139Z",
+   "text": "9 problems. The worst: The server failed (error 500)."
+  },
+  {
+   "file": "voice-03.mp3",
+   "n": 47,
+   "at": "2026-12-26T22:33:42.301Z",
+   "text": "4 fixed, 5 still there, 0 new."
+  }
+ ],
+ "tests": [
+  {
+   "id": "202612262228-485e",
+   "kind": "test",
+   "at": "2026-12-26T22:31:09.137Z",
+   "test_s": 155.4,
+   "rewinds_s": [
+    11.2,
+    11.8,
+    11.2,
+    11.7,
+    11.7,
+    11.2,
+    11.2,
+    11.3,
+    11.2
+   ],
+   "problems": 9,
+   "memory": {
+    "saved": 9,
+    "of": 9
+   }
+  },
+  {
+   "id": "202612262231-5139",
+   "kind": "recheck",
+   "at": "2026-12-26T22:33:42.301Z",
+   "test_s": 118.1,
+   "rewinds_s": [
+    11.3,
+    11.3,
+    11.9,
+    11.3,
+    12.1,
+    11.4
+   ],
+   "problems": 5,
+   "memory": null
+  }
+ ],
+ "times": "all times are UTC (ISO 8601)"
+}
