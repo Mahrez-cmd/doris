@@ -1,0 +1,28 @@
+{
+ "setup": {
+  "pass": true,
+  "ms": 43286,
+  "at": "2026-12-26T03:58:54.149Z"
+ },
+ "run1": {
+  "pass": true,
+  "checkpoint": "v1",
+  "saveMs": 2565,
+  "rewindMs": 6671,
+  "at": "2026-12-26T03:59:37.102Z"
+ },
+ "run2": {
+  "pass": true,
+  "checkpoint": "v2",
+  "saveMs": 2739,
+  "rewindMs": 6761,
+  "at": "2026-12-26T04:00:09.254Z"
+ },
+ "run3": {
+  "pass": true,
+  "checkpoint": "v3",
+  "saveMs": 2710,
+  "rewindMs": 6978,
+  "at": "2026-12-26T04:00:35.145Z"
+ }
+}

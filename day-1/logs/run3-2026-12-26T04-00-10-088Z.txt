@@ -1,0 +1,63 @@
+== run3  mcp-doris-computer in maazi_mahrez  2026-12-26T04:00:10.090Z
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- bash doris/doris.sh before run3
+== before run3  2026-12-26T04:00:12.226Z  machine-up 15.35s  boot 1c5105d3
+STEP  {"do":"open","to":"http://127.0.0.1:4173/"}
+STEP  {"do":"type","in":"[name=name]","text":"Doris"}
+STEP  {"do":"press","on":"#login","then":"#add"}
+STEP  {"do":"press","on":"#add"}
+STEP  {"do":"type","in":"#note","text":"Please wrap it"}
+PASS  logged in  (saw: Doris)
+PASS  one jumper in basket  (saw: Green jumper)
+NOTE  half-typed gift note: Please wrap it
+NOTE  tab-only memory: yes
+NOTE  short-lived cookie present: true
+TIMES  {"open browser":171,"visit":258,"close browser":108} total 537 ms
+RESULT before run3 PASS
+  (exit 0, 3.3s)
+$ fly sprites checkpoint create -o maazi_mahrez -s mcp-doris-computer --comment doris run3 1798257613433 --json
+{
+    "sprite": "mcp-doris-computer",
+    "checkpoint": "v3"
+}
+Creating checkpoint...
+  (exit 0, 2.7s)
+  saved as v3
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- bash doris/doris.sh change run3
+== change run3  2026-12-26T04:00:20.505Z  machine-up 23.63s  boot 1c5105d3
+PASS  basket emptied  (saw: empty)
+PASS  logged out  (saw: not logged in)
+TIMES  {"open browser":144,"visit":202,"close browser":54} total 400 ms
+RESULT change run3 PASS
+  (exit 0, 2.9s)
+$ fly sprites checkpoint restore v3 -o maazi_mahrez -s mcp-doris-computer --yes --json
+{
+    "sprite": "mcp-doris-computer",
+    "checkpoint": "v3"
+}
+Restoring checkpoint v3...
+  (exit 0, 4.7s)
+  the Sprite answers again after 7.0s
+$ fly sprites exec -o maazi_mahrez -s mcp-doris-computer --no-stdin --no-port-forward --timeout 5m -- bash doris/doris.sh after run3
+== after run3  2026-12-26T04:00:31.929Z  machine-up 8.08s  boot 7cc6423b
+PASS  the file written after the save is gone, so the disk really went back  (saw: gone)
+PASS  recorded visit is the one from this run  (saw: run3)
+PASS  still logged in  (saw: Doris)
+PASS  basket is back  (saw: Green jumper)
+NOTE  half-typed gift note: lost
+NOTE  tab-only memory: lost
+NOTE  short-lived cookie: lost
+NOTE  short-lived cookie after loading the saved copy: back
+STEP  {"do":"type","in":"#note","text":"Please wrap it"}
+STEP  {"do":"press","on":"#go","then":"#clear"}
+PASS  lost steps replayed and she got to the basket page  (saw: http://127.0.0.1:4173/basket?note=Please+wrap+it / Please wrap it / Green jumper)
+STEP  {"do":"open","to":"http://127.0.0.1:4173/"}
+STEP  {"do":"type","in":"[name=name]","text":"Doris"}
+STEP  {"do":"press","on":"#login","then":"#add"}
+STEP  {"do":"press","on":"#add"}
+STEP  {"do":"type","in":"#note","text":"Please wrap it"}
+STEP  {"do":"press","on":"#go","then":"#clear"}
+PASS  whole recording also replays from nothing in a clean browser  (saw: Doris / Green jumper / Please wrap it)
+TIMES  {"open browser":1644,"reopen page":48,"replay":188,"full replay":526,"close browser":59} total 2465 ms
+RESULT after run3 PASS
+  (exit 0, 6.6s)
+VERDICT run3 PASS  save 2.7s, rewind until usable 7.0s

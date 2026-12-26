@@ -1,0 +1,30 @@
+== check  mcp-doris-computer in maazi_mahrez  2026-12-26T03:57:38.791Z
+$ fly version
+flyctl v0.5.42 linux/amd64 Commit: 0981b87b488941b0267b29c861ad3d97661267fb BuildDate: 2026-12-24T17:24:46Z
+  (exit 0, 0.7s)
+$ fly sprites list -o maazi_mahrez
+mcp-doris-computer
+  (exit 0, 4.1s)
+$ fly sprites info -o maazi_mahrez mcp-doris-computer
+Name:            mcp-doris-computer
+Organization:    maazi_mahrez
+ID:              4aaeeca5-38e1-4c73-a066-373082b70521
+Status:          suspended
+Created:         2026-12-26T03:15:03Z
+Last running:    2026-12-26T03:15:36Z
+URL:             https://mcp-doris-computer-calqa.sprites.app
+Auth:            sprite
+Spend limit:     none. Set one: fly sprites spend-limit set mcp-doris-computer <usd>
+
+Services reachable from other sprites:
+  http           8080/http  http://http--mcp-doris-computer--default.sprite.internal  (authenticated)
+
+May call (outbound service grants):
+  (none)
+
+May be called by (inbound service grants):
+  (none)
+
+Connectors:
+  (none in the organization)
+  (exit 0, 3.5s)
