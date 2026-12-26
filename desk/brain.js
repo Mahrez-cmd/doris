@@ -121,4 +121,4 @@ function standin({ look, steps }) {
   return { by: 'stand-in', say: '', action: { kind: 'stuck' }, complaint: 'Stand-in: none of my fixed rules matched anything on this page.' };
 }
 
-module.exports = { decide, answer, connected, MODEL, GOAL, RETURN_GOAL, IDENTITY, lastFind: () => lastFindOut };
+module.exports = { gemini, decide, answer, connected, MODEL, GOAL, RETURN_GOAL, IDENTITY, lastFind: () => lastFindOut };

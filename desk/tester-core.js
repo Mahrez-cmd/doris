@@ -74,7 +74,7 @@ function createTester({ hands, log = () => {} }) {
     const text = out.look?.text || '', problems = [];
     const add = (key, what, severity) => problems.push({ key, what, severity });
     const server = out.sig.filter(s => s.type === 'error answer' && s.status >= 500);
-    for (const s of server) add(`5xx:${s.text}`, `The server failed (${s.text.split(' ')[0]}) after this`, 1);
+    for (const s of server) add(`5xx:${s.text}`, `The server failed (error ${s.text.split(' ')[0]})`, 1);
     const confirmed = CONFIRM.test(text), message = MESSAGE.test(text);
     if (t.id === 'normal' && !confirmed && !server.length) add('normal-unconfirmed', 'Sending the form the normal way showed no confirmation', 1);
     if (t.id === 'empty') {

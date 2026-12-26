@@ -10,7 +10,7 @@
 // Each visitor gets their own copy (data/sites/<key>.json). Fixes: switches on /keeper, like the shop.
 'use strict';
 const fs = require('fs'), path = require('path');
-const FIXES = { empty: 'Say which boxes are missing', email: 'Check the email address', long: 'Cope with long names', accents: 'Keep accented letters', twice: 'Ignore a second press', prices: 'Mend the Prices link', phone: 'Fit the opening hours on a phone' };
+const FIXES = { empty: 'Say which boxes are missing', email: 'Check the email address', long: 'Cope with long names', accents: 'Keep accented letters', twice: 'Ignore a second press', prices: 'Mend the Prices link', phone: 'Fit the opening hours on a phone', script: 'Mend the booking page script' };
 function createBooking({ dataDir }) {
   const dir = path.join(dataDir, 'sites'); fs.mkdirSync(dir, { recursive: true });
   const file = k => path.join(dir, k.replace(/[^\w-]/g, '') + '.json');
@@ -35,7 +35,7 @@ button{font:inherit;margin-top:16px;padding:10px 22px;background:#8a3b2e;color:#
 <form method="post" action="book" id="f"><label for="name">Your name</label><input id="name" name="name"><label for="email">Email</label><input id="email" name="email">
 <label for="day">Day</label><select id="day" name="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
 <label for="time">Time</label><select id="time" name="time"><option>10:00</option><option>11:30</option><option>14:00</option><option>16:30</option></select>
-<button type="submit">Book</button></form>`, f.prices ? '' : '<script>window.addEventListener("load",()=>{ bookingWidget.init(); });</script>'));
+<button type="submit">Book</button></form>`, f.script ? '' : '<script>window.addEventListener("load",()=>{ bookingWidget.init(); });</script>'));
     }
     if (p === '/book' && req.method === 'POST') {
       const b = await body(req); let name = String(b.name || '').trim(); const email = String(b.email || '').trim();
