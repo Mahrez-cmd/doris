@@ -32,6 +32,12 @@ async function explore({ hands, start, profile, site, maxPages = 8, phonePages =
     }
     await nap(800);   // a human pace
   }
+  // No form found? Take the safe road to one, as a shopper would: one "Add to basket", then "Checkout"/"Continue"
+  // links or buttons. Never anything that pays, buys, places an order, deletes or cancels.
+  if (!pages.some(p => p.form && p.status < 400)) {
+    const road = await reachForm({ hands, pages, profile, site, record, log });
+    if (road) pages.push(road);
+  }
   // phone size: the first few pages that opened
   const phone = [];
   for (const p of pages.filter(p => p.status && p.status < 400).slice(0, phonePages)) {
@@ -41,6 +47,30 @@ async function explore({ hands, start, profile, site, maxPages = 8, phonePages =
     await nap(800);
   }
   return { origin, pages, phone, linksFrom: Object.fromEntries(linksFrom), notVisited: queue.length };
+}
+
+const ADD = /^\s*(add to (basket|cart|bag)|add)\s*$/i, NEXT = /checkout|check out|continue|proceed|next|delivery|your details/i, NEVER = /pay|buy now|place (my |the )?order|confirm order|purchase|delete|remove|cancel|unsubscribe|log ?out|sign ?out/i;
+async function reachForm({ hands, pages, profile, site, record, log }) {
+  for (const p of pages.filter(p => p.status < 400)) {
+    const o = await hands('/open', { url: p.url, profile, record, site }); let look = o.look;
+    const add = look.elements.find(e => e.kind === 'button' && ADD.test(e.label || '') && !NEVER.test(e.label || ''));
+    if (!add) continue;
+    for (const d of look.elements.filter(e => e.kind === 'dropdown' && e.options?.length > 1)) { const r = await hands('/act', { kind: 'select', ref: d.ref, text: d.options.find(x => !/choose|select|pick/i.test(x)) || d.options[1] }); look = r.look || look; }
+    const ad = look.elements.find(e => e.kind === 'button' && ADD.test(e.label || ''));
+    let r = await hands('/act', { kind: 'click', ref: ad.ref }); look = r.look; const road = [`On ${p.path}, pressed "${ad.label}"`];
+    for (let i = 0; i < 4; i++) {
+      if (look.elements.some(e => e.kind === 'text box' && !e.secret) && look.elements.some(e => e.kind === 'button')) {
+        log({ type: 'form found', path: look.address, road });
+        return { url: new URL(look.address, p.url).href, path: look.address, status: 200, ms: 0, title: look.title, signals: [], facts: (await hands('/survey', {})).facts, form: true, road };
+      }
+      const next = look.elements.find(e => (e.kind === 'link' || e.kind === 'button') && NEXT.test(e.label || '') && !NEVER.test(e.label || ''));
+      if (!next) break;
+      r = await hands('/act', { kind: 'click', ref: next.ref }); look = r.look; road.push(`pressed "${next.label}"`);
+      await nap(600);
+    }
+    return null;
+  }
+  return null;
 }
 
 // Turn what was seen into problems, worst first. Every problem names the page and how to see it again.

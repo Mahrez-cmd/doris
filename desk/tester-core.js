@@ -76,7 +76,8 @@ function createTester({ hands, log = () => {} }) {
     const server = out.sig.filter(s => s.type === 'error answer' && s.status >= 500);
     for (const s of server) add(`5xx:${s.text}`, `The server failed (error ${s.text.split(' ')[0]})`, 1);
     const confirmed = CONFIRM.test(text), message = MESSAGE.test(text);
-    if (t.id === 'normal' && !confirmed && !server.length) add('normal-unconfirmed', 'Sending the form the normal way showed no confirmation', 1);
+    const movedOn = out.look?.address && startLook?.address && out.look.address !== startLook.address && !out.sig.some(s => s.type === 'error answer');
+    if (t.id === 'normal' && !confirmed && !movedOn && !server.length) add('normal-unconfirmed', 'Sending the form the normal way showed no confirmation', 1);
     if (t.id === 'empty') {
       if (confirmed) add('empty-accepted', 'An empty form was accepted', 2);
       else if (!message) add('empty-silent', 'Pressing the button with nothing filled in showed no message saying what is missing', 2);
