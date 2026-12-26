@@ -59,18 +59,31 @@ const rw = v.rewinds.at(-1);
 const rewind = rw ? { asked: rw.asked, back: rw.back, seconds: Math.round(rw.ms / 100) / 10, bootBefore: rw.bootBefore, bootAfter: rw.bootAfter, basket: rw.basket, onShopPage: rw.onShop, detailsBack: rw.valuesBack,
   measured: 'from when the front desk asked for the rewind until she was back on her page with her details filled in again, as checked by the program', raw: 'rewind.txt' } : null;
 if (fs.existsSync(path.join(src, 'rewind.txt'))) fs.writeFileSync(path.join(out, 'rewind.txt'), scrub(fs.readFileSync(path.join(src, 'rewind.txt'), 'utf8')));
+// her voice: the audio of each line she said, with the exact line (from the chat, which the server spoke)
+const voice = (chatRec.voice || []).map(x => ({ file: copy(x.file, x.file), text: x.text, at: x.at, ...(x.error ? { error: x.error } : {}) }));
+// her memory: what the server recorded, and the pictures of the moments in the chat
+const mems = v.memories || [];
+const memShot = part => chat.find(c => c.part === part)?.shot || null;
+const memory = mems.length ? {
+  recognised: mems[0].matched ? { count: mems[0].count, page: mems[0].page, said: chat.find(c => c.part === 'memory')?.text || null, shot: memShot('memory'), lastAt: mems[0].lastAt, bestScore: mems[0].best, threshold: mems[0].threshold } : null,
+  keptAfterRewind: mems[0].afterRewind ? { found: mems[0].afterRewind.found, savedAt: mems[0].afterRewind.at, checkedAt: mems[0].afterRewind.checkedAt, said: chat.find(c => c.part === 'memory-kept')?.text || null, shot: memShot('memory-kept') } : null,
+  where: 'Pinecone (index doris-memory), outside her computer, so a rewind does not erase it',
+} : null;
+const reportOut = { pdf: copy(chatRec.report, 'report.pdf'), picture: copy('report.png', 'report.png'), savedInBox: !!chatRec.boxed,
+  note: 'report.pdf is the same file that was saved in Box. report.png is a picture of that report made from the same log, not a screenshot of Box: Box does not let its own preview be fetched through the connector.' };
 const knit = [{ icon: 'shop' }, ...v.saves.map(s => ({ icon: icon(s.address) }))];
 const to = rw ? v.saves.findIndex(s => s.id === rw.to) : -1;
 const run = {
   scale: 3, chatScale: 4,
   recorded: v.started, brain: `Gemini ${replies.length ? v.calls.find(c => c.model)?.model : ''} via a Fly.io Sprites connector`,
   firstGo: chatRec.firstGo, outcome: v.outcome,
-  steps, chat, keeper, rewind, knit,
+  steps, chat, keeper, rewind, knit, voice, memory, report: reportOut,
   stuckSquare: to >= 0 ? to + 1 : null,
-  box: !!(v.box && v.box.ok),
-  links: { live: LIVE, code: null },
-  notes: ['links.live is private to the Fly.io organization until Mahrez makes it public', 'links.code is empty: the code is not on GitHub yet'],
+  box: !!(v.box && v.box.ok) || !!chatRec.boxed,
+  links: { live: LIVE, code: 'https://github.com/Mahrez-cmd/doris' },
+  notes: [],
   check: { modelReplies: replies.length, repliesUsed: ri, saysDifferFromRecord: mismatch },
 };
 fs.writeFileSync(path.join(out, 'run.json'), scrub(JSON.stringify(run, null, 1)).replace('"live": "SPRITE-URL"', `"live": "${LIVE}"`) + '\n');
+console.log(`voice ${voice.filter(x => x.file).length}/${voice.length}, memory recognised ${!!memory?.recognised} (${memory?.recognised?.count}), kept after rewind ${memory?.keptAfterRewind?.found}, report ${!!reportOut.pdf}/${!!reportOut.picture} in Box ${reportOut.savedInBox}`);
 console.log(`steps ${steps.length} (with words ${steps.filter(s => s.says).length}), chat ${chat.length}, rewind ${rewind?.seconds}s, knit ${knit.length}, stuckSquare ${run.stuckSquare}, box ${run.box}, replies ${replies.length}/${ri}, mismatches ${mismatch}`);

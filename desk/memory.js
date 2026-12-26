@@ -9,8 +9,8 @@ const { execFile } = require('child_process');
 const INDEX = process.env.DORIS_MEMORY_INDEX || 'doris-memory';
 const NS = 'complaints';
 const MODEL = 'llama-text-embed-v2';
-const THRESHOLD = Number(process.env.DORIS_MEMORY_MATCH || 0.5);
-const API = { 'X-Pinecone-API-Version': '2025-04', 'content-type': 'application/json' };
+const THRESHOLD = Number(process.env.DORIS_MEMORY_MATCH || 0.51);
+const API = { 'X-Pinecone-API-Version': process.env.DORIS_PINECONE_API || '2026-10', 'content-type': 'application/json' };
 let gateway = null, checked = 0, host = null;
 function find() {
   return new Promise(done => execFile('sprite-env', ['connectors', 'find', 'pinecone'], { timeout: 20000 }, (e, out) => {
@@ -25,9 +25,21 @@ async function call(url, method, body, headers = {}) {
   return { status: r.status, ok: r.ok, j, text };
 }
 const control = (base, p, method = 'GET', body) => call(base.replace(/\/$/, '') + p, method, body);
-// An index has its own address. The connector reaches it as described in dataUrl (see README).
-const dataUrl = (base, p) => base.replace(/\/$/, '') + '/' + host + p;
-const data = (base, p, method, body, headers) => call(dataUrl(base, p), method, body, headers);
+// An index has its own address; the connector reaches it at /indexes/<name>/<path>.
+const dataUrl = (base, p) => base.replace(/\/$/, '') + `/indexes/${INDEX}` + p;
+// The connector sometimes can't find the index's address for a moment ("could not resolve the upstream target"):
+// look the index up again and retry a few times before giving up.
+async function data(base, p, method, body, headers) {
+  let r;
+  for (let i = 0; i < 4; i++) {
+    r = await call(dataUrl(base, p), method, body, headers);
+    if (!(r.status === 502 || r.status === 503)) return r;
+    console.error(`memory: Pinecone ${r.status} on try ${i + 1}, retrying`);
+    await new Promise(ok => setTimeout(ok, 1500 * (i + 1)));
+    await control(base, `/indexes/${INDEX}`).catch(() => null);
+  }
+  return r;
+}
 
 async function ready() {
   const base = await connected(); if (!base) return null;
@@ -55,7 +67,7 @@ async function recall(text, page, notVisit) {
   if (!r.ok) return { ok: false, reason: `Pinecone ${r.status} ${r.text.slice(0, 160)}` };
   const hits = (r.j?.result?.hits || []).filter(h => !String(h._id).startsWith(notVisit + '#'));
   const close = hits.filter(h => h._score >= THRESHOLD);
-  return { ok: true, count: close.length, lastAt: close.map(h => h.fields?.at).filter(Boolean).sort().at(-1) || null, best: hits[0]?._score ?? null, scores: hits.slice(0, 5).map(h => Math.round(h._score * 1000) / 1000) };
+  return { ok: true, count: close.length, lastAt: close.map(h => h.fields?.at).filter(Boolean).sort().at(-1) || null, best: hits[0]?._score ?? null, scores: hits.slice(0, 20).map(h => Math.round(h._score * 1000) / 1000) };
 }
 async function has(id) {
   const base = await ready(); if (!base) return { ok: false, reason: 'memory is off' };

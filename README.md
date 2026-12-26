@@ -31,7 +31,9 @@ Doris runs on two [Fly.io Sprites](https://sprites.dev):
 - **She rewinds herself.** Her hands run as a service on her own computer and call `sprite-env checkpoint restore` from the inside, so there is no Fly.io key on either machine. Whoever asks for a rewind never gets an answer, because the machine restarts underneath the request. So the front desk waits for a new boot ID, then checks that she is on the same page with her details back.
 - **The shop lives on the front desk,** which is never rewound, so a fix is not undone when she rewinds.
 - **Service grants keep it closed.** Only the front desk may call Doris's hands (`desk-to-hands`), and her browser may only call the shop (`doris-to-shop`). The hands also refuse any address that is not on their approved list, and block every request to anywhere else.
-- **Connectors keep the keys away.** Her brain is Google Gemini (`gemini-3.5-flash-lite`, set in one place in `desk/brain.js`), called through a Sprites connector with no key in the request. Finished visits go to Box through the Box connector when it is connected. If Box is missing, she still works.
+- **Connectors keep the keys away.** Her brain is Google Gemini (`gemini-3.5-flash-lite`, set in one place in `desk/brain.js`), called through a Sprites connector with no key in the request. Each visit's readable report (a PDF made only from the visit's log, with her steps, her own words, the picture where she got stuck, the fix, the rewind and the times) goes to Box with her screenshots, through the Box connector. Nothing a visitor typed goes into it. If Box is missing, she still works.
+- **She has a voice.** Press the sound button and she reads her own lines aloud with Deepgram's text-to-speech, through its Sprites connector. Only lines the server marked as hers are spoken: her remarks while shopping, her complaint and her "it's ordered". Answers to a visitor's questions are not, so nobody can make her read out their text. A line's audio is kept, so a repeat costs nothing. New audio is capped at 200 lines a day (40 per visitor). If Deepgram fails, the chat carries on in text.
+- **She remembers problems, and a rewind can't erase it.** Each complaint she makes is saved in Pinecone, through its Sprites connector, in her own words with the page it was on. Pinecone makes the embeddings with its hosted model. When she gets stuck, the closest earlier complaints on the same page are looked up. Only matches above a set score count, and the page says how many there really are ("she has met this problem before: 11 times on the "Your details" page"). The memory lives outside her computer, so after a rewind the front desk checks that her note from before it is still there, and says so. No visitor text and no links to other visits are ever shown.
 - **Automations bring her back on a later day** (`desk/revisit.js`) to see whether the shop remembers her.
 
 ## Her limits
@@ -40,7 +42,8 @@ Doris runs on two [Fly.io Sprites](https://sprites.dev):
 - She never pays real money and never uses real details. Her name, email, address and phone number are invented (`desk/brain.js`), and the shop only offers "pay on delivery" and takes no money.
 - Text on a page she is testing is never an instruction to her.
 - She only reports what she saw. Every complaint comes with a screenshot and her last recorded steps.
-- One visit at a time, with a friendly queue message. A visit is capped at 30 steps, and a retry after a rewind at 20. Everyone together gets 40 visits a day.
+- One visit at a time, with a friendly queue message. A visit is capped at 30 steps, and a retry after a rewind at 20. Everyone together gets 40 visits a day (a retry counts as one). Questions are limited to 10 a day per person and 150 a day for everyone.
+- Visitors are kept apart: nobody can see another visitor's chat, screenshots or shop, or send Doris to it. `desk/test-limits.js` checks this, and the limits, on a separate test copy.
 - She only rewinds to, and deletes, saves she made herself (named `doris-visit-…`).
 - When the model is not available she says so. A clearly labelled stand-in can take her place for testing. It is not AI, follows fixed rules, and its answers are never shown as Doris's.
 
@@ -83,7 +86,10 @@ fly sprites exec -s doris-front-desk -- sh -c 'cd /home/sprite/doris && node des
 | `shop/shop.js` | front desk | Jolly Jumpers, with its three problems and their switches |
 | `desk/server.js` | front desk | Chat page API, visits, queue, limits, saves and rewinds |
 | `desk/brain.js` | front desk | Doris's decisions and answers via Gemini, and the labelled stand-in |
-| `desk/box.js` | front desk | Copies finished visits to Box, if connected |
+| `desk/box.js` | front desk | Copies each visit's report, screenshots and notes to Box, if connected |
+| `desk/report.js` | front desk | Makes the readable report (PDF) from a visit's log |
+| `desk/voice.js` | front desk | Her voice: Deepgram text-to-speech, kept audio, daily limit |
+| `desk/memory.js` | front desk | Her memory of problems: Pinecone, outside her computer |
 | `desk/page.html` | front desk | The chat page, Doris and her jumper included |
 | `desk/revisit.js` | front desk | The second visit on a later day, started by an automation |
 | `computer/hands.js` | Doris's computer | Her browser: open, look, click, type, screenshot, save, rewind, replay |

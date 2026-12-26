@@ -1,7 +1,7 @@
 {
  "scale": 3,
  "chatScale": 4,
- "recorded": "2026-12-26T11:39:59.442Z",
+ "recorded": "2026-12-26T14:21:41.873Z",
  "brain": "Gemini gemini-3.5-flash-lite via a Fly.io Sprites connector",
  "firstGo": "stuck",
  "outcome": "done",
@@ -12,7 +12,7 @@
    "icon": "shop",
    "do": "open",
    "what": "Opened the shop",
-   "at": "2026-12-26T11:40:06.633Z",
+   "at": "2026-12-26T14:21:47.778Z",
    "box": null,
    "save": null,
    "before": null,
@@ -24,7 +24,7 @@
    "icon": "shop",
    "do": "click",
    "what": "Clicked “The Reindeer Disaster £34.00 View jumper”",
-   "at": "2026-12-26T11:40:08.378Z",
+   "at": "2026-12-26T14:21:49.548Z",
    "box": [
     20,
     202,
@@ -43,7 +43,7 @@
    "icon": "jumper",
    "do": "select",
    "what": "Chose “M” for “Size”",
-   "at": "2026-12-26T11:40:12.678Z",
+   "at": "2026-12-26T14:21:52.949Z",
    "box": [
     54,
     570,
@@ -54,7 +54,7 @@
    "before": "s03-before.png",
    "after": "s03-after.png",
    "result": "page changed",
-   "says": "Medium should do nicely for my terrible festive look."
+   "says": "Medium should do nicely for me."
   },
   {
    "n": 4,
@@ -62,18 +62,18 @@
    "icon": "jumper",
    "do": "click",
    "what": "Pressed “Add to basket”",
-   "at": "2026-12-26T11:40:16.700Z",
+   "at": "2026-12-26T14:21:58.627Z",
    "box": [
     20,
     624,
     137,
     46
    ],
-   "save": "v75",
+   "save": "v98",
    "before": "s04-before.png",
    "after": "s04-after.png",
    "result": "new page",
-   "says": "Now to pop this absolute monstrosity into my basket."
+   "says": "Blimey, that's a lot of antlers! Let's get this in the basket."
   },
   {
    "n": 5,
@@ -81,7 +81,7 @@
    "icon": "basket",
    "do": "click",
    "what": "Clicked “Checkout”",
-   "at": "2026-12-26T11:40:18.574Z",
+   "at": "2026-12-26T14:22:01.370Z",
    "box": [
     20,
     391,
@@ -92,7 +92,7 @@
    "before": "s05-before.png",
    "after": "s05-after.png",
    "result": "new page",
-   "says": "Blimey, right to the checkout we go then."
+   "says": "Right then, let's get on with paying."
   },
   {
    "n": 6,
@@ -100,7 +100,7 @@
    "icon": "form",
    "do": "type",
    "what": "Typed “Doris Tinselworth” into “Full name”",
-   "at": "2026-12-26T11:40:20.246Z",
+   "at": "2026-12-26T14:22:03.788Z",
    "box": [
     20,
     225,
@@ -111,7 +111,7 @@
    "before": "s06-before.png",
    "after": "s06-after.png",
    "result": "page changed",
-   "says": "Time to fill in my particulars so this beast can be mine."
+   "says": "Right, time to type in all my details."
   },
   {
    "n": 7,
@@ -119,7 +119,7 @@
    "icon": "form",
    "do": "type",
    "what": "Typed “doris.tinselworth@example.com” into “Email”",
-   "at": "2026-12-26T11:40:21.913Z",
+   "at": "2026-12-26T14:22:05.662Z",
    "box": [
     20,
     309,
@@ -130,7 +130,7 @@
    "before": "s07-before.png",
    "after": "s07-after.png",
    "result": "page changed",
-   "says": "Right, hammering in my email address before it times out on me."
+   "says": "Now for my email address."
   },
   {
    "n": 8,
@@ -138,7 +138,7 @@
    "icon": "form",
    "do": "type",
    "what": "Typed “12 Holly Lane” into “Address”",
-   "at": "2026-12-26T11:40:23.714Z",
+   "at": "2026-12-26T14:22:08.013Z",
    "box": [
     20,
     393,
@@ -149,7 +149,7 @@
    "before": "s08-before.png",
    "after": "s08-after.png",
    "result": "page changed",
-   "says": "Now for the address details, let's get this sorted."
+   "says": "Time to pop in where I live."
   },
   {
    "n": 9,
@@ -157,7 +157,7 @@
    "icon": "form",
    "do": "type",
    "what": "Typed “Snowbury” into “Town”",
-   "at": "2026-12-26T11:40:25.446Z",
+   "at": "2026-12-26T14:22:11.645Z",
    "box": [
     20,
     477,
@@ -168,7 +168,7 @@
    "before": "s09-before.png",
    "after": "s09-after.png",
    "result": "page changed",
-   "says": "Plonking down the town name next."
+   "says": "Next up, my lovely town."
   },
   {
    "n": 10,
@@ -176,7 +176,7 @@
    "icon": "form",
    "do": "type",
    "what": "Typed “SN0 1WY” into “Postcode”",
-   "at": "2026-12-26T11:40:27.149Z",
+   "at": "2026-12-26T14:22:14.144Z",
    "box": [
     20,
     561,
@@ -187,7 +187,7 @@
    "before": "s10-before.png",
    "after": "s10-after.png",
    "result": "page changed",
-   "says": "Postcode time, almost at the finish line."
+   "says": "Nearly done with the address bits, just need the postcode."
   },
   {
    "n": 11,
@@ -195,18 +195,18 @@
    "icon": "form",
    "do": "click",
    "what": "Pressed “Continue”",
-   "at": "2026-12-26T11:40:33.617Z",
+   "at": "2026-12-26T14:22:20.261Z",
    "box": [
     20,
     678,
     103,
     46
    ],
-   "save": "v76",
+   "save": "v99",
    "before": "s11-before.png",
    "after": "s11-after.png",
    "result": "nothing changed",
-   "says": "Right, all filled in, let's keep things moving."
+   "says": "Right, all my details are in. Let's press on."
   },
   {
    "n": 12,
@@ -214,7 +214,7 @@
    "icon": "form",
    "do": "click",
    "what": "Pressed “Continue”",
-   "at": "2026-12-26T11:40:35.381Z",
+   "at": "2026-12-26T14:22:23.427Z",
    "box": [
     20,
     678,
@@ -225,7 +225,7 @@
    "before": "s12-before.png",
    "after": "s12-after.png",
    "result": "nothing changed",
-   "says": "Blimey, clicking continue did absolutely sod all."
+   "says": "Blimey, that continue button didn't budge. Let's give it another poke."
   },
   {
    "n": 13,
@@ -233,13 +233,13 @@
    "icon": "form",
    "do": "stuck",
    "what": "Said she was stuck",
-   "at": "2026-12-26T11:40:38.093Z",
+   "at": "2026-12-26T14:22:26.035Z",
    "box": null,
    "save": null,
    "before": null,
    "after": "s13-after.png",
-   "says": "Right, that button is definitely having a laugh.",
-   "complaint": "I filled in all my details on /checkout/details and clicked the Continue button multiple times, but nothing happened and the page refused to move forward."
+   "says": "That continue button is thoroughly stuck. Right, let's call it.",
+   "complaint": "The continue button on /checkout/details was clicked multiple times but completely failed to do anything, leaving me stranded with my details entered."
   },
   {
    "n": 14,
@@ -247,18 +247,18 @@
    "icon": "form",
    "do": "type",
    "what": "Typed “07700 900123” into “Phone number (the courier texts you on the day)”",
-   "at": "2026-12-26T11:41:03.728Z",
+   "at": "2026-12-26T14:23:08.484Z",
    "box": [
     20,
     645,
     229,
     42
    ],
-   "save": "v76",
+   "save": "v99",
    "before": "s14-before.png",
    "after": "s14-after.png",
    "result": "page changed",
-   "says": "Blimey, forgot my phone number, let's pop that in."
+   "says": "Let's pop my telephone number in for the courier."
   },
   {
    "n": 15,
@@ -266,18 +266,18 @@
    "icon": "form",
    "do": "click",
    "what": "Pressed “Continue”",
-   "at": "2026-12-26T11:41:10.676Z",
+   "at": "2026-12-26T14:23:15.561Z",
    "box": [
     20,
     703,
     103,
     46
    ],
-   "save": "v77",
+   "save": "v100",
    "before": "s15-before.png",
    "after": "s15-after.png",
    "result": "new page",
-   "says": "Right, let's give this continue button another bash."
+   "says": "Right, let's try pressing this continue button again and hope it behaves."
   },
   {
    "n": 16,
@@ -285,18 +285,18 @@
    "icon": "van",
    "do": "click",
    "what": "Pressed “Continue to review”",
-   "at": "2026-12-26T11:41:14.878Z",
+   "at": "2026-12-26T14:23:18.980Z",
    "box": [
     20,
     284,
     174,
     46
    ],
-   "save": "v78",
+   "save": "v101",
    "before": "s16-before.png",
    "after": "s16-after.png",
    "result": "new page",
-   "says": "Right, delivery options. Standard will do nicely."
+   "says": "Right, standard delivery will do nicely."
   },
   {
    "n": 17,
@@ -304,18 +304,18 @@
    "icon": "gift",
    "do": "click",
    "what": "Pressed “Place order”",
-   "at": "2026-12-26T11:41:22.820Z",
+   "at": "2026-12-26T14:23:22.054Z",
    "box": [
     20,
     425,
     120,
     46
    ],
-   "save": "v79",
+   "save": "v102",
    "before": "s17-before.png",
    "after": "s17-after.png",
    "result": "page changed",
-   "says": "Right, let's get this order placed and pop the kettle on."
+   "says": "Right, let's finally place this order and get my glorious jumper!"
   },
   {
    "n": 18,
@@ -323,13 +323,13 @@
    "icon": "gift",
    "do": "done",
    "what": "Saw her order confirmed",
-   "at": "2026-12-26T11:41:25.944Z",
+   "at": "2026-12-26T14:23:23.185Z",
    "box": null,
    "save": null,
    "before": null,
    "after": "s18-after.png",
-   "says": "Blimey, it actually worked! Order is all sorted.",
-   "proof": "Your order number is JJ-4333. Total £38.95, paid on delivery."
+   "says": "Blimey, it's actually worked! Order number received.",
+   "proof": "Your order number is JJ-4647. Total £38.95, paid on delivery."
   }
  ],
  "chat": [
@@ -348,39 +348,51 @@
   {
    "part": "stuck",
    "who": "doris",
-   "text": "I filled in all my details on /checkout/details and clicked the Continue button multiple times, but nothing happened and the page refused to move forward.",
+   "text": "The continue button on /checkout/details was clicked multiple times but completely failed to do anything, leaving me stranded with my details entered.",
    "shot": "chat-03.png"
   },
   {
    "part": "stuck",
    "who": "doris",
-   "text": "I filled in all my details on /checkout/details and clicked the Continue button multiple times, but nothing happened and the page refused to move forward.",
+   "text": "The continue button on /checkout/details was clicked multiple times but completely failed to do anything, leaving me stranded with my details entered.",
    "shot": "chat-04.png",
    "note": "her screenshot in view"
+  },
+  {
+   "part": "memory",
+   "who": "memory",
+   "text": "Doris's memory: she has met this problem before: 11 times on the \"Your details\" page, most recently 14 minutes ago.",
+   "shot": "chat-05.png"
   },
   {
    "part": "ask",
    "who": "me",
    "text": "What went wrong? What did you see on the page?",
-   "shot": "chat-05.png"
+   "shot": "chat-06.png"
   },
   {
    "part": "ask",
    "who": "doris",
-   "text": "Well, I filled in all my details on the page, but that Continue button completely ignored me when I clicked it! Oh, and I also noticed a mysterious extra text box with no label sitting at the bottom of the form.",
-   "shot": "chat-06.png"
+   "text": "Well, that continue button completely ignored me and failed to do anything at all! I'm just left stranded on the details page with all my info filled in. Oh, and a rather mysterious nameless text box popped up below the postcode box for some reason.",
+   "shot": "chat-07.png"
   },
   {
    "part": "again",
    "who": "me",
    "text": "I have fixed it. Try again please!",
-   "shot": "chat-07.png"
+   "shot": "chat-08.png"
+  },
+  {
+   "part": "memory-kept",
+   "who": "memory",
+   "text": "Doris's memory is kept outside her computer, so the rewind didn't erase it: her note about this problem, saved at 14:22:26 UTC before the rewind, is still there.",
+   "shot": "chat-09.png"
   },
   {
    "part": "happy",
    "who": "doris",
-   "text": "Blimey, it actually worked! Order is all sorted.",
-   "shot": "chat-08.png"
+   "text": "Blimey, it's actually worked! Order number received.",
+   "shot": "chat-10.png"
   }
  ],
  "keeper": {
@@ -395,11 +407,11 @@
   "scale": 3
  },
  "rewind": {
-  "asked": "2026-12-26T11:40:48.573Z",
-  "back": "2026-12-26T11:41:02.087Z",
-  "seconds": 13.5,
-  "bootBefore": "da95fd3a-8794-4b1b-b04b-9666a467568e",
-  "bootAfter": "3bd656ba-def3-48aa-8ca2-e3c993379160",
+  "asked": "2026-12-26T14:22:53.080Z",
+  "back": "2026-12-26T14:23:06.837Z",
+  "seconds": 13.8,
+  "bootBefore": "67bdbea9-8888-41fa-9756-7df818f4d948",
+  "bootAfter": "521b46a0-9ffe-4d34-add3-96f3a02b0e3a",
   "basket": true,
   "onShopPage": true,
   "detailsBack": true,
@@ -426,16 +438,85 @@
    "icon": "gift"
   }
  ],
+ "voice": [
+  {
+   "file": "voice-01.mp3",
+   "text": "Right, let's find a proper blinding Christmas jumper.",
+   "at": "2026-12-26T14:21:48.455Z"
+  },
+  {
+   "file": "voice-02.mp3",
+   "text": "Medium should do nicely for me.",
+   "at": "2026-12-26T14:21:52.005Z"
+  },
+  {
+   "file": "voice-03.mp3",
+   "text": "Right then, let's get on with paying.",
+   "at": "2026-12-26T14:22:00.367Z"
+  },
+  {
+   "file": "voice-04.mp3",
+   "text": "Right, time to type in all my details.",
+   "at": "2026-12-26T14:22:02.860Z"
+  },
+  {
+   "file": "voice-05.mp3",
+   "text": "Blimey, that continue button didn't budge. Let's give it another poke.",
+   "at": "2026-12-26T14:22:22.445Z"
+  },
+  {
+   "file": "voice-06.mp3",
+   "text": "The continue button on /checkout/details was clicked multiple times but completely failed to do anything, leaving me stranded with my details entered.",
+   "at": "2026-12-26T14:22:26.036Z"
+  },
+  {
+   "file": "voice-07.mp3",
+   "text": "Right, standard delivery will do nicely.",
+   "at": "2026-12-26T14:23:16.272Z"
+  },
+  {
+   "file": "voice-08.mp3",
+   "text": "Right, let's finally place this order and get my glorious jumper!",
+   "at": "2026-12-26T14:23:19.816Z"
+  },
+  {
+   "file": "voice-09.mp3",
+   "text": "Blimey, it's actually worked! Order number received.",
+   "at": "2026-12-26T14:23:23.186Z"
+  }
+ ],
+ "memory": {
+  "recognised": {
+   "count": 11,
+   "page": "/checkout/details",
+   "said": "Doris's memory: she has met this problem before: 11 times on the \"Your details\" page, most recently 14 minutes ago.",
+   "shot": "chat-05.png",
+   "lastAt": "2026-12-26T14:09:11.873Z",
+   "bestScore": 0.662632405757904,
+   "threshold": 0.51
+  },
+  "keptAfterRewind": {
+   "found": true,
+   "savedAt": "2026-12-26T14:22:26.036Z",
+   "checkedAt": "2026-12-26T14:23:06.910Z",
+   "said": "Doris's memory is kept outside her computer, so the rewind didn't erase it: her note about this problem, saved at 14:22:26 UTC before the rewind, is still there.",
+   "shot": "chat-09.png"
+  },
+  "where": "Pinecone (index doris-memory), outside her computer, so a rewind does not erase it"
+ },
+ "report": {
+  "pdf": "report.pdf",
+  "picture": "report.png",
+  "savedInBox": true,
+  "note": "report.pdf is the same file that was saved in Box. report.png is a picture of that report made from the same log, not a screenshot of Box: Box does not let its own preview be fetched through the connector."
+ },
  "stuckSquare": 2,
  "box": true,
  "links": {
   "live": "https://doris-front-desk-calqa.sprites.app",
-  "code": null
+  "code": "https://github.com/Mahrez-cmd/doris"
  },
- "notes": [
-  "links.live is private to the Fly.io organization until Mahrez makes it public",
-  "links.code is empty: the code is not on GitHub yet"
- ],
+ "notes": [],
  "check": {
   "modelReplies": 17,
   "repliesUsed": 17,
