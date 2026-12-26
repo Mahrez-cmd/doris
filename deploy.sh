@@ -8,6 +8,7 @@ what=${1:-all}
 if [[ $what == all || $what == desk ]]; then
   timeout 150 "$FLY" sprites file push "${O[@]}" -s doris-front-desk -r -p desk /home/sprite/doris/desk >/dev/null
   timeout 150 "$FLY" sprites file push "${O[@]}" -s doris-front-desk -r -p shop /home/sprite/doris/shop >/dev/null
+  timeout 150 "$FLY" sprites file push "${O[@]}" -s doris-front-desk -r -p site /home/sprite/doris/site >/dev/null
   timeout 150 "$FLY" sprites services restart "${O[@]}" -s doris-front-desk http
 fi
 if [[ $what == all || $what == computer ]]; then

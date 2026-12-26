@@ -17,6 +17,10 @@ const { chromium } = require('playwright');
 
 const PORT = Number(process.env.HANDS_PORT || 8090);
 const ALLOW = (process.env.DORIS_ALLOW || 'shop--doris-front-desk.sprite.internal').split(',').map(s => s.trim()).filter(Boolean);
+// the front desk's test copy has its own private shop door, for testing new things without touching the live page
+if (!ALLOW.includes('testshop--doris-front-desk.sprite.internal')) ALLOW.push('testshop--doris-front-desk.sprite.internal');
+// the front desk's test copy has its own private shop door, for testing new things without touching the live page
+if (!ALLOW.includes('testshop--doris-front-desk.sprite.internal')) ALLOW.push('testshop--doris-front-desk.sprite.internal');
 const HOME = path.join(__dirname, 'profiles');
 const SAVE_PREFIX = 'doris-visit-';
 const BOOT = fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
@@ -41,7 +45,13 @@ async function launch(prof, record = false) {
   page = ctx.pages()[0] || await ctx.newPage();
   page.on('framenavigated', f => { if (f === page.mainFrame()) navs++; });
   page.on('dialog', d => d.dismiss().catch(() => {}));
+  // facts for a site test: script errors, failed requests and error answers, collected until the next act
+  page.on('console', m => { if (m.type() === 'error') signals.push({ type: 'console error', text: m.text().slice(0, 200) }); });
+  page.on('pageerror', e => signals.push({ type: 'script error', text: String(e.message).slice(0, 200) }));
+  page.on('requestfailed', r => { const why = r.failure()?.errorText || ''; if (!/BLOCKED_BY_CLIENT|ERR_ABORTED/.test(why)) signals.push({ type: 'request failed', text: `${new URL(r.url()).pathname} ${why}`.slice(0, 200) }); });
+  page.on('response', r => { if (r.status() >= 400) signals.push({ type: 'error answer', text: `${r.status()} ${new URL(r.url()).pathname}`.slice(0, 200), status: r.status() }); });
 }
+let signals = [];
 async function shut() { if (ctx) { const c = ctx; ctx = null; page = null; await c.close().catch(() => {}); } }
 
 async function goto(url) {
@@ -105,7 +115,14 @@ async function perform(step) {
 
 async function act({ kind, ref, text }) {
   if (!page) throw new Error('the browser is not open');
-  if (!['click', 'type', 'select', 'check'].includes(kind)) throw new Error('unknown action ' + kind);
+  if (!['click', 'type', 'select', 'check', 'doubleclick', 'back', 'forward', 'reload'].includes(kind)) throw new Error('unknown action ' + kind);
+  signals = [];
+  if (['back', 'forward', 'reload'].includes(kind)) {   // browser buttons: no element needed
+    const b = await look(); const n0 = navs; const t0 = Date.now(); let error = null;
+    try { if (kind === 'back') await page.goBack({ timeout: 15000 }); else if (kind === 'forward') await page.goForward({ timeout: 15000 }); else await page.reload({ timeout: 15000 }); } catch (e) { error = e.message.split('\n')[0]; }
+    await settle(); const after = await look(); pageSteps = [];
+    return { ok: !error, error, step: { do: kind }, navigated: navs !== n0, changed: after.hash !== b.hash, look: after, ms: Date.now() - t0, signals: signals.splice(0) };
+  }
   const before = await look();
   const target = before.elements.find(e => e.ref === ref); if (!target) return { ok: false, error: `there is nothing called ${ref} on this page`, look: before };
   const sel = await selectorFor(ref);
@@ -116,14 +133,14 @@ async function act({ kind, ref, text }) {
     const [sx, sy] = await page.evaluate(() => [scrollX, scrollY]);
     rec = { before: await full(), box: b ? [Math.round(b.x + sx), Math.round(b.y + sy), Math.round(b.width), Math.round(b.height)] : null };
   }
-  const n0 = navs; let error = null;
-  try { await perform(step); } catch (e) { error = e.message.split('\n')[0]; }
+  const n0 = navs; let error = null; const t0 = Date.now();
+  try { if (kind === 'doubleclick') await page.locator(sel).first().dblclick({ timeout: 6000, noWaitAfter: true }); else await perform(step); } catch (e) { error = e.message.split('\n')[0]; }
   await settle();
   const after = await look();
   const navigated = navs !== n0;
-  if (!error) { if (navigated) pageSteps = []; else pageSteps.push(step); }
+  if (!error && kind !== 'doubleclick') { if (navigated) pageSteps = []; else pageSteps.push(step); }
   if (rec) rec.after = await full();
-  return { ok: !error, error, step, navigated, changed: after.hash !== before.hash, look: after, rec };
+  return { ok: !error, error, step, navigated, changed: after.hash !== before.hash, look: after, rec, ms: Date.now() - t0, signals: signals.splice(0) };
 }
 
 const full = async () => (await page.screenshot({ type: 'png', fullPage: true })).toString('base64');

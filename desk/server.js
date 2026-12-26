@@ -4,6 +4,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { createShop, FIXES } = require('../shop/shop');
+const { createBooking } = require('../site/booking');
 const brain = require('./brain');
 const box = require('./box');
 const report = require('./report');
@@ -17,6 +18,7 @@ const SHOP_INTERNAL = process.env.DORIS_SHOP || 'http://shop--doris-front-desk.s
 const LIMITS = { stepsPerVisit: Number(process.env.DORIS_STEPS || 30), stepsPerRetry: 20, visitsPerDay: Number(process.env.DORIS_DAILY || 40), voicePerDay: Number(process.env.DORIS_VOICE_DAILY || 200), voicePerVisitor: 40, questionsPerVisitor: 10, questionsPerDay: Number(process.env.DORIS_QUESTIONS || 150) };
 for (const d of ['visitors', 'visits', 'shots', 'footage']) fs.mkdirSync(path.join(DATA, d), { recursive: true });
 const shop = createShop({ dataDir: DATA });
+const booking = createBooking({ dataDir: DATA });
 const voice = voiceMod.create(DATA);
 const REVISIT_TOKEN_FILE = path.join(DATA, 'revisit-token');
 if (!fs.existsSync(REVISIT_TOKEN_FILE)) fs.writeFileSync(REVISIT_TOKEN_FILE, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
@@ -318,6 +320,8 @@ http.createServer(async (req, res) => {
     if (fresh) vid = crypto.randomBytes(8).toString('hex');
     const setCookie = fresh ? { 'set-cookie': `desk_vid=${vid}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly` } : {};
     if (url.pathname === '/' && req.method === 'GET') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...setCookie }); return res.end(PAGE); }
+    const bsm = url.pathname.match(/^\/site\/v\/([\w-]+)(\/.*)?$/);   // the visitor's own copy of the sample booking site, with owner switches
+    if (bsm) { if (bsm[1] !== vid) { res.writeHead(303, { location: `/site/v/${vid}/`, ...setCookie }); return res.end(); } return booking.handle(req, res, { base: `/site/v/${vid}`, key: vid, keeper: true }); }
     const sm = url.pathname.match(/^\/shop\/v\/([\w-]+)(\/.*)?$/);
     if (sm) { if (sm[1] !== vid) { res.writeHead(303, { location: `/shop/v/${vid}/`, ...setCookie }); return res.end(); } return shop.handle(req, res, { base: `/shop/v/${vid}`, key: vid, keeper: true }); }
     if (url.pathname === '/api/state') {
@@ -371,6 +375,8 @@ http.createServer(async (req, res) => {
 
 // Doris's browser sees the shop here. No shopkeeper panel on this side.
 http.createServer((req, res) => {
+  const bm = new URL(req.url, 'http://x').pathname.match(/^\/s\/([\w-]+)/);   // the sample booking site, for site tests
+  if (bm) return booking.handle(req, res, { base: `/s/${bm[1]}`, key: bm[1], keeper: false });
   const m = new URL(req.url, 'http://x').pathname.match(/^\/v\/([\w-]+)/);
   if (!m) { res.writeHead(404); return res.end('Jolly Jumpers: no shop here'); }
   shop.handle(req, res, { base: `/v/${m[1]}`, key: m[1], keeper: false });
