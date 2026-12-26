@@ -1,0 +1,33 @@
+{
+ "started": "2026-12-26T10:16:09.622Z",
+ "fixes": [
+  "phone",
+  "delivery",
+  "confirm"
+ ],
+ "phases": {
+  "first": {
+   "outcome": "other",
+   "text": "Doris used all 30 steps she's allowed for one go and stopped there.",
+   "ms": 25618
+  }
+ },
+ "brain": "STAND-IN (not AI, not Doris)",
+ "vid": "visitor-07",
+ "verdict": "she did not get stuck the first time (Doris used all 30 steps she's allowed for one go and stopped there.)",
+ "ms": 25618,
+ "messages": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:16:09.677Z",
+   "from": "you",
+   "text": "Hi Doris, please try my shop: http://127.0.0.1:8080/shop/v/visitor-07/"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:16:34.818Z",
+   "from": "desk",
+   "text": "Doris used all 30 steps she's allowed for one go and stopped there."
+  }
+ ]
+}

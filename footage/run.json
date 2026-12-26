@@ -1,0 +1,350 @@
+{
+ "what": "One real run of the five-step Doris demo, recorded for the film",
+ "recorded": "2026-12-26T11:18:11.085Z",
+ "brain": "Gemini (gemini-3.5-flash-lite) via Fly.io connector",
+ "steps": [
+  {
+   "n": 1,
+   "go": 1,
+   "action": "click",
+   "on": "The Reindeer Disaster £34.00 View jumper",
+   "page": "/",
+   "result": "new page",
+   "shot": "shots/1-001.jpg",
+   "at": "2026-12-26T11:18:21.221Z",
+   "says": "Blimey, look at these loud monstrosities. Let's grab the reindeer one."
+  },
+  {
+   "n": 2,
+   "go": 1,
+   "action": "select",
+   "on": "Size",
+   "chose": "M",
+   "page": "/p/reindeer-disaster",
+   "result": "page changed",
+   "shot": "shots/1-002.jpg",
+   "at": "2026-12-26T11:18:25.544Z",
+   "says": "Right then, let's pick a medium so it fits right over my other festive knits."
+  },
+  {
+   "n": 3,
+   "go": 1,
+   "action": "click",
+   "on": "Add to basket",
+   "page": "/p/reindeer-disaster",
+   "result": "new page",
+   "shot": "shots/1-003.jpg",
+   "at": "2026-12-26T11:18:29.180Z",
+   "says": "Right, medium selected. Let's get this bad boy in the basket."
+  },
+  {
+   "n": 4,
+   "go": 1,
+   "action": "click",
+   "on": "Checkout",
+   "page": "/basket?added=1",
+   "result": "new page",
+   "shot": "shots/1-004.jpg",
+   "at": "2026-12-26T11:19:20.200Z",
+   "says": "Brilliant, it's actually in the basket. Let's head to the checkout."
+  },
+  {
+   "n": 5,
+   "go": 1,
+   "action": "type",
+   "on": "Full name",
+   "typed": "Doris Tinselworth",
+   "page": "/checkout/details",
+   "result": "page changed",
+   "shot": "shots/1-005.jpg",
+   "at": "2026-12-26T11:19:23.130Z",
+   "says": "Time to pop in my details, fingers crossed this is quick."
+  },
+  {
+   "n": 6,
+   "go": 1,
+   "action": "type",
+   "on": "Email",
+   "typed": "doris.tinselworth@example.com",
+   "page": "/checkout/details",
+   "result": "page changed",
+   "shot": "shots/1-006.jpg",
+   "at": "2026-12-26T11:19:24.742Z",
+   "says": "Blimey, so many boxes to fill in. Good job I brought my reading glasses."
+  },
+  {
+   "n": 7,
+   "go": 1,
+   "action": "type",
+   "on": "Address",
+   "typed": "12 Holly Lane",
+   "page": "/checkout/details",
+   "result": "page changed",
+   "shot": "shots/1-007.jpg",
+   "at": "2026-12-26T11:19:27.824Z",
+   "says": "Right, now for my street and town."
+  },
+  {
+   "n": 8,
+   "go": 1,
+   "action": "type",
+   "on": "Town",
+   "typed": "Snowbury",
+   "page": "/checkout/details",
+   "result": "page changed",
+   "shot": "shots/1-008.jpg",
+   "at": "2026-12-26T11:19:34.147Z",
+   "says": "Next up is Snowbury, lovely little place."
+  },
+  {
+   "n": 9,
+   "go": 1,
+   "action": "type",
+   "on": "Postcode",
+   "typed": "SN0 1WY",
+   "page": "/checkout/details",
+   "result": "page changed",
+   "shot": "shots/1-009.jpg",
+   "at": "2026-12-26T11:19:37.558Z",
+   "says": "Postcode time, hope I remember the right one."
+  },
+  {
+   "n": 10,
+   "go": 1,
+   "action": "click",
+   "on": "Continue",
+   "page": "/checkout/details",
+   "result": "nothing changed",
+   "shot": "shots/1-010.jpg",
+   "at": "2026-12-26T11:19:44.053Z",
+   "says": "Time to press on and get this sorted."
+  },
+  {
+   "n": 11,
+   "go": 1,
+   "action": "click",
+   "on": "Continue",
+   "page": "/checkout/details",
+   "result": "nothing changed",
+   "shot": "shots/1-011.jpg",
+   "at": "2026-12-26T11:19:48.237Z",
+   "says": "Right, let's give that continue button another poke.",
+   "noticed": "Nothing happened when I clicked continue the first time."
+  },
+  {
+   "n": 12,
+   "go": 1,
+   "action": "click",
+   "on": "Continue",
+   "page": "/checkout/details",
+   "result": "nothing changed",
+   "shot": "shots/1-012.jpg",
+   "at": "2026-12-26T11:19:52.434Z",
+   "says": "Blimey, that continue button is playing hard to get!",
+   "noticed": "The continue button isn't doing anything at all."
+  },
+  {
+   "n": 13,
+   "go": 1,
+   "action": "stuck",
+   "shot": "shots/1-013.jpg",
+   "says": "Right, this button is having a laugh. I'm properly stuck now.",
+   "complaint": "I filled in all my details on the checkout page and clicked the Continue button multiple times, but the page refused to move forward or do anything at all.",
+   "noticed": "There is a mysterious extra text box with no label floating about."
+  },
+  {
+   "n": 14,
+   "go": 2,
+   "action": "type",
+   "on": "Phone number (the courier texts you on the day)",
+   "typed": "07700 900123",
+   "page": "/checkout/details",
+   "result": "page changed",
+   "shot": "shots/2-014.jpg",
+   "at": "2026-12-26T11:20:11.597Z",
+   "says": "Phone number next, hope they don't ring me too early."
+  },
+  {
+   "n": 15,
+   "go": 2,
+   "action": "click",
+   "on": "Continue",
+   "page": "/checkout/details",
+   "result": "new page",
+   "shot": "shots/2-015.jpg",
+   "at": "2026-12-26T11:20:21.879Z",
+   "says": "Right, let's give this continue button another bash."
+  },
+  {
+   "n": 16,
+   "go": 2,
+   "action": "click",
+   "on": "Continue to review",
+   "page": "/checkout/delivery",
+   "result": "new page",
+   "shot": "shots/2-016.jpg",
+   "at": "2026-12-26T11:20:27.241Z",
+   "says": "Right, delivery options. Standard will do nicely."
+  },
+  {
+   "n": 17,
+   "go": 2,
+   "action": "click",
+   "on": "Place order",
+   "page": "/checkout/review",
+   "result": "page changed",
+   "shot": "shots/2-017.jpg",
+   "at": "2026-12-26T11:20:30.273Z",
+   "says": "Right, nearly at the finish line. Let's place this order."
+  },
+  {
+   "n": 18,
+   "go": 2,
+   "action": "done",
+   "shot": "shots/2-018.jpg",
+   "says": "Well blow me down, it's actually worked!",
+   "proof": "Ho ho hooray, it is ordered!"
+  }
+ ],
+ "question": {
+  "asked": "What exactly happened when you pressed the button? What did you see on the page?",
+  "answer": "Well, absolutely nothing happened at all, love! I clicked that \"Continue\" button multiple times, and the page just sat there staring back at me. Oh, and there's a rather mysterious extra text box with no label floating about for good measure."
+ },
+ "rewind": {
+  "seconds": 13,
+  "measured": "from when the front desk asked for the rewind until she was back on her page with her details filled in again and checked",
+  "to": "v66",
+  "new_boot": true,
+  "same_page": true,
+  "details_back": true,
+  "replayed": [
+   "Full name",
+   "Email",
+   "Address",
+   "Town",
+   "Postcode"
+  ]
+ },
+ "saves": [
+  {
+   "before_step": 3,
+   "on": "Add to basket",
+   "seconds": 0.6
+  },
+  {
+   "before_step": 10,
+   "on": "Continue",
+   "seconds": 0.7
+  },
+  {
+   "before_step": 11,
+   "on": "Continue",
+   "seconds": 0.7
+  },
+  {
+   "before_step": 12,
+   "on": "Continue to review",
+   "seconds": 0.6
+  },
+  {
+   "before_step": 13,
+   "on": "Place order",
+   "seconds": 0.5
+  }
+ ],
+ "outcome": "done",
+ "proof": "Ho ho hooray, it is ordered!",
+ "chat": [
+  {
+   "at": "2026-12-26T11:18:11.139Z",
+   "from": "you",
+   "text": "Hi Doris, please try my shop: /shop/v/VISITOR/"
+  },
+  {
+   "at": "2026-12-26T11:18:20.503Z",
+   "from": "doris",
+   "text": "Blimey, look at these loud monstrosities. Let's grab the reindeer one."
+  },
+  {
+   "at": "2026-12-26T11:18:24.901Z",
+   "from": "doris",
+   "text": "Right then, let's pick a medium so it fits right over my other festive knits."
+  },
+  {
+   "at": "2026-12-26T11:19:16.940Z",
+   "from": "doris",
+   "text": "Brilliant, it's actually in the basket. Let's head to the checkout."
+  },
+  {
+   "at": "2026-12-26T11:19:22.474Z",
+   "from": "doris",
+   "text": "Time to pop in my details, fingers crossed this is quick."
+  },
+  {
+   "at": "2026-12-26T11:19:47.568Z",
+   "from": "doris",
+   "text": "Right, let's give that continue button another poke."
+  },
+  {
+   "at": "2026-12-26T11:19:51.804Z",
+   "from": "doris",
+   "text": "Blimey, that continue button is playing hard to get!"
+  },
+  {
+   "at": "2026-12-26T11:19:53.524Z",
+   "from": "doris",
+   "text": "I filled in all my details on the checkout page and clicked the Continue button multiple times, but the page refused to move forward or do anything at all.",
+   "shot": "013.jpg"
+  },
+  {
+   "at": "2026-12-26T11:19:53.524Z",
+   "from": "desk",
+   "text": "Ask Doris anything about it. When you have fixed the shop, tell her \"try again\"."
+  },
+  {
+   "at": "2026-12-26T11:19:54.783Z",
+   "from": "you",
+   "text": "What exactly happened when you pressed the button? What did you see on the page?"
+  },
+  {
+   "at": "2026-12-26T11:19:55.994Z",
+   "from": "doris",
+   "text": "Well, absolutely nothing happened at all, love! I clicked that \"Continue\" button multiple times, and the page just sat there staring back at me. Oh, and there's a rather mysterious extra text box with no label floating about for good measure."
+  },
+  {
+   "at": "2026-12-26T11:19:56.292Z",
+   "from": "you",
+   "text": "I have fixed it. Try again please!"
+  },
+  {
+   "at": "2026-12-26T11:19:56.293Z",
+   "from": "desk",
+   "text": "Rewinding Doris's whole computer to just before step 10 (\"Continue\")…"
+  },
+  {
+   "at": "2026-12-26T11:20:09.246Z",
+   "from": "desk",
+   "text": "Rewound in 13.0s. New boot: yes. Same page: yes. What she had filled in: all 5 back. The page itself looks different now, which is what a fix does."
+  },
+  {
+   "at": "2026-12-26T11:20:24.691Z",
+   "from": "doris",
+   "text": "Right, delivery options. Standard will do nicely."
+  },
+  {
+   "at": "2026-12-26T11:20:28.117Z",
+   "from": "doris",
+   "text": "Right, nearly at the finish line. Let's place this order."
+  },
+  {
+   "at": "2026-12-26T11:20:31.198Z",
+   "from": "doris",
+   "text": "Well blow me down, it's actually worked!",
+   "shot": "018.jpg"
+  }
+ ],
+ "check": {
+  "replies": 18,
+  "says_differ_from_record": 0
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "started": "2026-12-26T10:47:20.177Z",
+ "fixes": [
+  "phone",
+  "delivery",
+  "confirm"
+ ],
+ "phases": {
+  "first": {
+   "outcome": "other",
+   "text": "Doris's brain didn't answer: Gemini answered 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+   "ms": 4563
+  }
+ },
+ "brain": "Gemini (gemini-3.5-flash-lite) via Fly.io connector",
+ "vid": "visitor-12",
+ "verdict": "she did not get stuck the first time (Doris's brain didn't answer: Gemini answered 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n)",
+ "ms": 4563,
+ "messages": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:47:20.228Z",
+   "from": "you",
+   "text": "Hi Doris, please try my shop: http://127.0.0.1:8080/shop/v/visitor-12/"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:47:21.769Z",
+   "from": "doris",
+   "text": "Right, let's find myself a proper blinding Christmas jumper."
+  },
+  {
+   "n": 3,
+   "at": "2026-12-26T10:47:23.263Z",
+   "from": "doris",
+   "text": "Right, let's get a medium sorted before they sell out."
+  },
+  {
+   "n": 4,
+   "at": "2026-12-26T10:47:24.470Z",
+   "from": "desk",
+   "text": "Doris's brain didn't answer: Gemini answered 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  }
+ ]
+}

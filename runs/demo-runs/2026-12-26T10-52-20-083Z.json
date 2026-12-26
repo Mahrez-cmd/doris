@@ -1,0 +1,392 @@
+{
+ "started": "2026-12-26T10:52:20.083Z",
+ "fixes": [
+  "phone",
+  "delivery",
+  "confirm"
+ ],
+ "phases": {
+  "first": {
+   "outcome": "stuck",
+   "text": "I tried clicking the Continue button on the checkout details page multiple times after filling out all my information, but it completely ignored me every single time.",
+   "shot": "202612261052-3f4e/013.jpg",
+   "evidence": [
+    {
+     "n": 9,
+     "shot": "202612261052-3f4e/009.jpg",
+     "what": "type Postcode = SN0 1WY",
+     "result": "page changed"
+    },
+    {
+     "n": 10,
+     "shot": "202612261052-3f4e/010.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261052-3f4e/011.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 12,
+     "shot": "202612261052-3f4e/012.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    }
+   ],
+   "ms": 31598
+  },
+  "answer": {
+   "question": "What exactly happened when you pressed the button? What did you see on the page?",
+   "from": "doris",
+   "text": "Well, absolutely nothing happened at all, except my blood pressure going up! That stubborn Continue button just ignored me completely every single time I clicked it. The page didn't change one bit."
+  },
+  "rewind": {
+   "text": "Rewound in 13.0s. New boot: yes. Same page: yes. What she had filled in: all 5 back. The page itself looks different now, which is what a fix does."
+  },
+  "second": {
+   "outcome": "done",
+   "text": "Blimey, it's actually worked! My order number is right there.",
+   "shot": "202612261052-3f4e/014.jpg",
+   "ms": 34552
+  }
+ },
+ "brain": "Gemini (gemini-3.5-flash-lite) via Fly.io connector",
+ "vid": "visitor-05",
+ "visit": {
+  "id": "202612261052-3f4e",
+  "outcome": "done",
+  "steps": [
+   {
+    "n": 1,
+    "what": "click The Reindeer Disaster £34.00 View jumper",
+    "result": "new page",
+    "shot": "202612261052-3f4e/001.jpg"
+   },
+   {
+    "n": 2,
+    "what": "select Size",
+    "result": "changed",
+    "shot": "202612261052-3f4e/002.jpg"
+   },
+   {
+    "n": 3,
+    "what": "click Add to basket",
+    "result": "new page",
+    "shot": "202612261052-3f4e/003.jpg"
+   },
+   {
+    "n": 4,
+    "what": "click Checkout",
+    "result": "new page",
+    "shot": "202612261052-3f4e/004.jpg"
+   },
+   {
+    "n": 5,
+    "what": "type Full name",
+    "result": "changed",
+    "shot": "202612261052-3f4e/005.jpg"
+   },
+   {
+    "n": 6,
+    "what": "type Email",
+    "result": "changed",
+    "shot": "202612261052-3f4e/006.jpg"
+   },
+   {
+    "n": 7,
+    "what": "type Address",
+    "result": "changed",
+    "shot": "202612261052-3f4e/007.jpg"
+   },
+   {
+    "n": 8,
+    "what": "type Town",
+    "result": "changed",
+    "shot": "202612261052-3f4e/008.jpg"
+   },
+   {
+    "n": 9,
+    "what": "type Postcode",
+    "result": "changed",
+    "shot": "202612261052-3f4e/009.jpg"
+   },
+   {
+    "n": 10,
+    "what": "type Phone number (the courier texts you on the day)",
+    "result": "changed",
+    "shot": "202612261052-3f4e/010.jpg"
+   },
+   {
+    "n": 11,
+    "what": "click Continue",
+    "result": "new page",
+    "shot": "202612261052-3f4e/011.jpg"
+   },
+   {
+    "n": 12,
+    "what": "click Continue to review",
+    "result": "new page",
+    "shot": "202612261052-3f4e/012.jpg"
+   },
+   {
+    "n": 13,
+    "what": "click Place order",
+    "result": "changed",
+    "shot": "202612261052-3f4e/013.jpg"
+   }
+  ],
+  "saves": 5,
+  "rewinds": [
+   {
+    "to": "v37",
+    "ok": true,
+    "ms": 12953,
+    "bootBefore": "99860e53-c0d6-4153-b0e8-4bbee4e341ce",
+    "bootAfter": "8f2c206e-f27f-4e0e-bdf2-af6872d57669",
+    "replayed": [
+     "Full name",
+     "Email",
+     "Address",
+     "Town",
+     "Postcode"
+    ],
+    "at": "2026-12-26T10:53:06.143Z",
+    "samePage": true,
+    "valuesBack": true,
+    "verified": {
+     "all": true,
+     "checked": 5,
+     "items": [
+      {
+       "label": "Full name",
+       "ok": true,
+       "saw": "Doris Tinselworth"
+      },
+      {
+       "label": "Email",
+       "ok": true,
+       "saw": "doris.tinselworth@example.com"
+      },
+      {
+       "label": "Address",
+       "ok": true,
+       "saw": "12 Holly Lane"
+      },
+      {
+       "label": "Town",
+       "ok": true,
+       "saw": "Snowbury"
+      },
+      {
+       "label": "Postcode",
+       "ok": true,
+       "saw": "SN0 1WY"
+      }
+     ]
+    },
+    "pageUnchanged": false
+   }
+  ]
+ },
+ "verdict": "PASS: stuck, explained, answered, rewound and got through",
+ "ms": 67661,
+ "messages": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:52:20.134Z",
+   "from": "you",
+   "text": "Hi Doris, please try my shop: http://127.0.0.1:8080/shop/v/visitor-05/"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:52:20.134Z",
+   "from": "desk",
+   "text": "Doris is mid-shop for someone else. You're number 1 in the queue. Grab a mince pie, she won't be long."
+  },
+  {
+   "n": 3,
+   "at": "2026-12-26T10:52:22.187Z",
+   "from": "doris",
+   "text": "Cor, look at these hideous things. Time to find a proper medium one."
+  },
+  {
+   "n": 4,
+   "at": "2026-12-26T10:52:23.609Z",
+   "from": "doris",
+   "text": "Right then, let's get a medium sorted."
+  },
+  {
+   "n": 5,
+   "at": "2026-12-26T10:52:28.359Z",
+   "from": "doris",
+   "text": "Right, let's get this paid for and done with."
+  },
+  {
+   "n": 6,
+   "at": "2026-12-26T10:52:29.770Z",
+   "from": "doris",
+   "text": "Blimey, time to type out all my boring details."
+  },
+  {
+   "n": 7,
+   "at": "2026-12-26T10:52:34.511Z",
+   "from": "doris",
+   "text": "Time to fill in the rest of these pesky fields then."
+  },
+  {
+   "n": 8,
+   "at": "2026-12-26T10:52:35.873Z",
+   "from": "doris",
+   "text": "Right, address time."
+  },
+  {
+   "n": 9,
+   "at": "2026-12-26T10:52:37.203Z",
+   "from": "doris",
+   "text": "Now for my lovely little town."
+  },
+  {
+   "n": 10,
+   "at": "2026-12-26T10:52:45.497Z",
+   "from": "doris",
+   "text": "Right, let us try that continue button once more."
+  },
+  {
+   "n": 11,
+   "at": "2026-12-26T10:52:46.950Z",
+   "from": "doris",
+   "text": "Stubborn little button, let us try that again."
+  },
+  {
+   "n": 12,
+   "at": "2026-12-26T10:52:50.779Z",
+   "from": "doris",
+   "text": "I tried clicking the Continue button on the checkout details page multiple times after filling out all my information, but it completely ignored me every single time.",
+   "shot": "202612261052-3f4e/013.jpg",
+   "outcome": "stuck",
+   "evidence": [
+    {
+     "n": 9,
+     "shot": "202612261052-3f4e/009.jpg",
+     "what": "type Postcode = SN0 1WY",
+     "result": "page changed"
+    },
+    {
+     "n": 10,
+     "shot": "202612261052-3f4e/010.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261052-3f4e/011.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 12,
+     "shot": "202612261052-3f4e/012.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "at": "2026-12-26T10:52:50.779Z",
+   "from": "desk",
+   "text": "Ask Doris anything about it. When you have fixed the shop, tell her \"try again\"."
+  },
+  {
+   "n": 14,
+   "at": "2026-12-26T10:52:51.682Z",
+   "from": "you",
+   "text": "What exactly happened when you pressed the button? What did you see on the page?"
+  },
+  {
+   "n": 15,
+   "at": "2026-12-26T10:52:52.656Z",
+   "from": "doris",
+   "text": "Well, absolutely nothing happened at all, except my blood pressure going up! That stubborn Continue button just ignored me completely every single time I clicked it. The page didn't change one bit."
+  },
+  {
+   "n": 16,
+   "at": "2026-12-26T10:52:53.190Z",
+   "from": "you",
+   "text": "I have fixed it. Try again please!"
+  },
+  {
+   "n": 17,
+   "at": "2026-12-26T10:52:53.190Z",
+   "from": "desk",
+   "text": "Rewinding Doris's whole computer to just before step 10 (\"Continue\")…"
+  },
+  {
+   "n": 18,
+   "at": "2026-12-26T10:53:06.143Z",
+   "from": "desk",
+   "text": "Rewound in 13.0s. New boot: yes. Same page: yes. What she had filled in: all 5 back. The page itself looks different now, which is what a fix does."
+  },
+  {
+   "n": 19,
+   "at": "2026-12-26T10:53:06.815Z",
+   "from": "doris",
+   "text": "Phone number next, hope they don't ring me."
+  },
+  {
+   "n": 20,
+   "at": "2026-12-26T10:53:08.162Z",
+   "from": "doris",
+   "text": "Right then, let's press on and see if this continue button finally behaves itself."
+  },
+  {
+   "n": 21,
+   "at": "2026-12-26T10:53:17.264Z",
+   "from": "doris",
+   "text": "Right, delivery options. Let's stick to standard before I bankrupt myself."
+  },
+  {
+   "n": 22,
+   "at": "2026-12-26T10:53:22.042Z",
+   "from": "doris",
+   "text": "Nearly there now, just need to place this order."
+  },
+  {
+   "n": 23,
+   "at": "2026-12-26T10:53:26.880Z",
+   "from": "doris",
+   "text": "Blimey, it's actually worked! My order number is right there.",
+   "shot": "202612261052-3f4e/014.jpg",
+   "outcome": "done",
+   "evidence": [
+    {
+     "n": 10,
+     "shot": "202612261052-3f4e/010.jpg",
+     "what": "type Phone number (the courier texts you on the day) = 07700 900123",
+     "result": "page changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261052-3f4e/011.jpg",
+     "what": "click Continue",
+     "result": "new page"
+    },
+    {
+     "n": 12,
+     "shot": "202612261052-3f4e/012.jpg",
+     "what": "click Continue to review",
+     "result": "new page"
+    },
+    {
+     "n": 13,
+     "shot": "202612261052-3f4e/013.jpg",
+     "what": "click Place order",
+     "result": "page changed"
+    }
+   ]
+  }
+ ]
+}

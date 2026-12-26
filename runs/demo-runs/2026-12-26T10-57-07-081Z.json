@@ -1,0 +1,368 @@
+{
+ "started": "2026-12-26T10:57:07.081Z",
+ "fixes": [
+  "phone",
+  "delivery",
+  "confirm"
+ ],
+ "phases": {
+  "first": {
+   "outcome": "stuck",
+   "text": "I tried clicking the Continue button four times on the details page, and it simply refuses to do anything.",
+   "shot": "202612261057-c540/013.jpg",
+   "evidence": [
+    {
+     "n": 9,
+     "shot": "202612261057-c540/009.jpg",
+     "what": "type Postcode = SN0 1WY",
+     "result": "page changed"
+    },
+    {
+     "n": 10,
+     "shot": "202612261057-c540/010.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261057-c540/011.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 12,
+     "shot": "202612261057-c540/012.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    }
+   ],
+   "ms": 45109
+  },
+  "answer": {
+   "question": "What exactly happened when you pressed the button? What did you see on the page?",
+   "from": "doris",
+   "text": "Well, absolutely nothing happened at all, that's what! I clicked that stubborn \"Continue\" button four times, and the page just sat there mocking me while keeping all my details."
+  },
+  "rewind": {
+   "text": "Rewound in 13.1s. New boot: yes. Same page: yes. What she had filled in: all 5 back. The page itself looks different now, which is what a fix does."
+  },
+  "second": {
+   "outcome": "done",
+   "text": "Blimey, it actually worked! That's my Christmas sorted.",
+   "shot": "202612261057-c540/018.jpg",
+   "ms": 28537
+  }
+ },
+ "brain": "Gemini (gemini-3.5-flash-lite) via Fly.io connector",
+ "vid": "visitor-03",
+ "visit": {
+  "id": "202612261057-c540",
+  "outcome": "done",
+  "steps": [
+   {
+    "n": 1,
+    "what": "click The Reindeer Disaster £34.00 View jumper",
+    "result": "new page",
+    "shot": "202612261057-c540/001.jpg"
+   },
+   {
+    "n": 2,
+    "what": "select Size",
+    "result": "changed",
+    "shot": "202612261057-c540/002.jpg"
+   },
+   {
+    "n": 3,
+    "what": "click Add to basket",
+    "result": "new page",
+    "shot": "202612261057-c540/003.jpg"
+   },
+   {
+    "n": 4,
+    "what": "click Checkout",
+    "result": "new page",
+    "shot": "202612261057-c540/004.jpg"
+   },
+   {
+    "n": 5,
+    "what": "type Full name",
+    "result": "changed",
+    "shot": "202612261057-c540/005.jpg"
+   },
+   {
+    "n": 6,
+    "what": "type Email",
+    "result": "changed",
+    "shot": "202612261057-c540/006.jpg"
+   },
+   {
+    "n": 7,
+    "what": "type Address",
+    "result": "changed",
+    "shot": "202612261057-c540/007.jpg"
+   },
+   {
+    "n": 8,
+    "what": "type Town",
+    "result": "changed",
+    "shot": "202612261057-c540/008.jpg"
+   },
+   {
+    "n": 9,
+    "what": "type Postcode",
+    "result": "changed",
+    "shot": "202612261057-c540/009.jpg"
+   },
+   {
+    "n": 10,
+    "what": "type Phone number (the courier texts you on the day)",
+    "result": "changed",
+    "shot": "202612261057-c540/014.jpg"
+   },
+   {
+    "n": 11,
+    "what": "click Continue",
+    "result": "new page",
+    "shot": "202612261057-c540/015.jpg"
+   },
+   {
+    "n": 12,
+    "what": "click Continue to review",
+    "result": "new page",
+    "shot": "202612261057-c540/016.jpg"
+   },
+   {
+    "n": 13,
+    "what": "click Place order",
+    "result": "changed",
+    "shot": "202612261057-c540/017.jpg"
+   }
+  ],
+  "saves": 5,
+  "rewinds": [
+   {
+    "to": "v52",
+    "ok": true,
+    "ms": 13060,
+    "bootBefore": "73fb6fd6-734f-4eeb-aebd-c93e6719901d",
+    "bootAfter": "4c13dcad-d6d5-4f36-bf81-cf49b6ea0bb7",
+    "replayed": [
+     "Full name",
+     "Email",
+     "Address",
+     "Town",
+     "Postcode"
+    ],
+    "at": "2026-12-26T10:58:06.760Z",
+    "samePage": true,
+    "valuesBack": true,
+    "verified": {
+     "all": true,
+     "checked": 5,
+     "items": [
+      {
+       "label": "Full name",
+       "ok": true,
+       "saw": "Doris Tinselworth"
+      },
+      {
+       "label": "Email",
+       "ok": true,
+       "saw": "doris.tinselworth@example.com"
+      },
+      {
+       "label": "Address",
+       "ok": true,
+       "saw": "12 Holly Lane"
+      },
+      {
+       "label": "Town",
+       "ok": true,
+       "saw": "Snowbury"
+      },
+      {
+       "label": "Postcode",
+       "ok": true,
+       "saw": "SN0 1WY"
+      }
+     ]
+    },
+    "pageUnchanged": false
+   }
+  ]
+ },
+ "verdict": "PASS: stuck, explained, answered, rewound and got through",
+ "ms": 75157,
+ "messages": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:57:07.132Z",
+   "from": "you",
+   "text": "Hi Doris, please try my shop: http://127.0.0.1:8080/shop/v/visitor-03/"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:57:07.132Z",
+   "from": "desk",
+   "text": "Doris is mid-shop for someone else. You're number 1 in the queue. Grab a mince pie, she won't be long."
+  },
+  {
+   "n": 3,
+   "at": "2026-12-26T10:57:09.693Z",
+   "from": "doris",
+   "text": "Right, let's find a jumper that rivals my own masterpiece."
+  },
+  {
+   "n": 4,
+   "at": "2026-12-26T10:57:11.051Z",
+   "from": "doris",
+   "text": "Blimey, that's a face only a mother could love."
+  },
+  {
+   "n": 5,
+   "at": "2026-12-26T10:57:12.549Z",
+   "from": "doris",
+   "text": "Right then, let's pop this moose-deer thing into the basket."
+  },
+  {
+   "n": 6,
+   "at": "2026-12-26T10:57:16.094Z",
+   "from": "doris",
+   "text": "Right, let's get on with paying for this magnificent beast."
+  },
+  {
+   "n": 7,
+   "at": "2026-12-26T10:57:17.462Z",
+   "from": "doris",
+   "text": "Time to feed the system my details, fingers crossed."
+  },
+  {
+   "n": 8,
+   "at": "2026-12-26T10:57:47.230Z",
+   "from": "doris",
+   "text": "Blimey, that continue button is playing hard to get. Let's give it another bash."
+  },
+  {
+   "n": 9,
+   "at": "2026-12-26T10:57:49.320Z",
+   "from": "doris",
+   "text": "Right, third time lucky with this button."
+  },
+  {
+   "n": 10,
+   "at": "2026-12-26T10:57:50.867Z",
+   "from": "doris",
+   "text": "I tried clicking the Continue button four times on the details page, and it simply refuses to do anything.",
+   "shot": "202612261057-c540/013.jpg",
+   "outcome": "stuck",
+   "evidence": [
+    {
+     "n": 9,
+     "shot": "202612261057-c540/009.jpg",
+     "what": "type Postcode = SN0 1WY",
+     "result": "page changed"
+    },
+    {
+     "n": 10,
+     "shot": "202612261057-c540/010.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261057-c540/011.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 12,
+     "shot": "202612261057-c540/012.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "at": "2026-12-26T10:57:50.867Z",
+   "from": "desk",
+   "text": "Ask Doris anything about it. When you have fixed the shop, tell her \"try again\"."
+  },
+  {
+   "n": 12,
+   "at": "2026-12-26T10:57:52.192Z",
+   "from": "you",
+   "text": "What exactly happened when you pressed the button? What did you see on the page?"
+  },
+  {
+   "n": 13,
+   "at": "2026-12-26T10:57:53.113Z",
+   "from": "doris",
+   "text": "Well, absolutely nothing happened at all, that's what! I clicked that stubborn \"Continue\" button four times, and the page just sat there mocking me while keeping all my details."
+  },
+  {
+   "n": 14,
+   "at": "2026-12-26T10:57:53.700Z",
+   "from": "you",
+   "text": "I have fixed it. Try again please!"
+  },
+  {
+   "n": 15,
+   "at": "2026-12-26T10:57:53.700Z",
+   "from": "desk",
+   "text": "Rewinding Doris's whole computer to just before step 10 (\"Continue\")…"
+  },
+  {
+   "n": 16,
+   "at": "2026-12-26T10:58:06.760Z",
+   "from": "desk",
+   "text": "Rewound in 13.1s. New boot: yes. Same page: yes. What she had filled in: all 5 back. The page itself looks different now, which is what a fix does."
+  },
+  {
+   "n": 17,
+   "at": "2026-12-26T10:58:15.358Z",
+   "from": "doris",
+   "text": "Right, standard delivery will do nicely."
+  },
+  {
+   "n": 18,
+   "at": "2026-12-26T10:58:18.135Z",
+   "from": "doris",
+   "text": "Fingers crossed this works first time."
+  },
+  {
+   "n": 19,
+   "at": "2026-12-26T10:58:21.130Z",
+   "from": "doris",
+   "text": "Blimey, it actually worked! That's my Christmas sorted.",
+   "shot": "202612261057-c540/018.jpg",
+   "outcome": "done",
+   "evidence": [
+    {
+     "n": 10,
+     "shot": "202612261057-c540/014.jpg",
+     "what": "type Phone number (the courier texts you on the day) = 07700 900123",
+     "result": "page changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261057-c540/015.jpg",
+     "what": "click Continue",
+     "result": "new page"
+    },
+    {
+     "n": 12,
+     "shot": "202612261057-c540/016.jpg",
+     "what": "click Continue to review",
+     "result": "new page"
+    },
+    {
+     "n": 13,
+     "shot": "202612261057-c540/017.jpg",
+     "what": "click Place order",
+     "result": "page changed"
+    }
+   ]
+  }
+ ]
+}

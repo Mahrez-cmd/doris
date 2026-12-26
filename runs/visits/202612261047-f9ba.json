@@ -1,0 +1,16 @@
+{
+ "id": "202612261047-f9ba",
+ "vid": "visitor-09",
+ "started": "2026-12-26T10:47:14.085Z",
+ "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-09/",
+ "goal": "Buy one Christmas jumper (any one you like, in size M) and see your order confirmed.",
+ "returning": false,
+ "steps": [],
+ "saves": [],
+ "notes": [],
+ "rewinds": [],
+ "calls": [],
+ "outcome": "brain error",
+ "complaint": null,
+ "stuckStep": null
+}

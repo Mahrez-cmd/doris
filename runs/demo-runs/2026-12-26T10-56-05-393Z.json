@@ -1,0 +1,366 @@
+{
+ "started": "2026-12-26T10:56:05.393Z",
+ "fixes": [
+  "phone",
+  "delivery",
+  "confirm"
+ ],
+ "phases": {
+  "first": {
+   "outcome": "stuck",
+   "text": "I tried to place the order and waited multiple times on the review page, but the screen remained stuck on 'Placing your order...' and never provided a confirmation.",
+   "shot": "202612261056-2854/017.jpg",
+   "evidence": [
+    {
+     "n": 13,
+     "shot": "202612261056-2854/013.jpg",
+     "what": "click Continue to review",
+     "result": "new page"
+    },
+    {
+     "n": 14,
+     "shot": "202612261056-2854/014.jpg",
+     "what": "click Place order",
+     "result": "page changed"
+    },
+    {
+     "n": 15,
+     "shot": "202612261056-2854/015.jpg",
+     "what": "wait (no label)",
+     "result": "nothing changed"
+    },
+    {
+     "n": 16,
+     "shot": "202612261056-2854/016.jpg",
+     "what": "wait (no label)",
+     "result": "nothing changed"
+    }
+   ],
+   "ms": 48116
+  },
+  "answer": {
+   "question": "What exactly happened when you pressed the button? What did you see on the page?",
+   "from": "doris",
+   "text": "Well, when I clicked it, the screen just sat there saying \"Placing your order...\" and absolutely nothing else happened. I waited a good few seconds, but it got stuck indefinitely without giving me any confirmation. Bloody typical, isn't it?"
+  },
+  "rewind": {
+   "text": "Rewound in 9.7s. New boot: yes. Same page: yes. What she had filled in: nothing to restore."
+  },
+  "second": {
+   "outcome": "done",
+   "text": "Blimey, it actually worked! Order number's there.",
+   "shot": "202612261056-2854/019.jpg",
+   "ms": 12022
+  }
+ },
+ "brain": "Gemini (gemini-3.5-flash-lite) via Fly.io connector",
+ "vid": "visitor-10",
+ "visit": {
+  "id": "202612261056-2854",
+  "outcome": "done",
+  "steps": [
+   {
+    "n": 1,
+    "what": "click The Reindeer Disaster £34.00 View jumper",
+    "result": "new page",
+    "shot": "202612261056-2854/001.jpg"
+   },
+   {
+    "n": 2,
+    "what": "select Size",
+    "result": "changed",
+    "shot": "202612261056-2854/002.jpg"
+   },
+   {
+    "n": 3,
+    "what": "click Add to basket",
+    "result": "new page",
+    "shot": "202612261056-2854/003.jpg"
+   },
+   {
+    "n": 4,
+    "what": "click Checkout",
+    "result": "new page",
+    "shot": "202612261056-2854/004.jpg"
+   },
+   {
+    "n": 5,
+    "what": "type Full name",
+    "result": "changed",
+    "shot": "202612261056-2854/005.jpg"
+   },
+   {
+    "n": 6,
+    "what": "type Email",
+    "result": "changed",
+    "shot": "202612261056-2854/006.jpg"
+   },
+   {
+    "n": 7,
+    "what": "type Address",
+    "result": "changed",
+    "shot": "202612261056-2854/007.jpg"
+   },
+   {
+    "n": 8,
+    "what": "type Town",
+    "result": "changed",
+    "shot": "202612261056-2854/008.jpg"
+   },
+   {
+    "n": 9,
+    "what": "type Postcode",
+    "result": "changed",
+    "shot": "202612261056-2854/009.jpg"
+   },
+   {
+    "n": 10,
+    "what": "click Continue",
+    "result": "nothing changed",
+    "shot": "202612261056-2854/010.jpg"
+   },
+   {
+    "n": 11,
+    "what": "type (no label)",
+    "result": "changed",
+    "shot": "202612261056-2854/011.jpg"
+   },
+   {
+    "n": 12,
+    "what": "click Continue",
+    "result": "new page",
+    "shot": "202612261056-2854/012.jpg"
+   },
+   {
+    "n": 13,
+    "what": "click Continue to review",
+    "result": "new page",
+    "shot": "202612261056-2854/013.jpg"
+   },
+   {
+    "n": 14,
+    "what": "click Place order",
+    "result": "changed",
+    "shot": "202612261056-2854/018.jpg"
+   }
+  ],
+  "saves": 5,
+  "rewinds": [
+   {
+    "to": "v50",
+    "ok": true,
+    "ms": 9742,
+    "bootBefore": "bcd5570a-c919-41de-8e82-52a04361ad0b",
+    "bootAfter": "73fb6fd6-734f-4eeb-aebd-c93e6719901d",
+    "replayed": [],
+    "at": "2026-12-26T10:57:04.762Z",
+    "samePage": true,
+    "valuesBack": true,
+    "verified": {
+     "all": true,
+     "checked": 0,
+     "items": []
+    },
+    "pageUnchanged": true
+   }
+  ]
+ },
+ "verdict": "PASS: stuck, explained, answered, rewound and got through",
+ "ms": 61649,
+ "messages": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:56:05.441Z",
+   "from": "you",
+   "text": "Hi Doris, please try my shop: http://127.0.0.1:8080/shop/v/visitor-10/"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:56:05.442Z",
+   "from": "desk",
+   "text": "Doris is mid-shop for someone else. You're number 1 in the queue. Grab a mince pie, she won't be long."
+  },
+  {
+   "n": 3,
+   "at": "2026-12-26T10:56:08.232Z",
+   "from": "doris",
+   "text": "Right, let's find a proper flashy jumper."
+  },
+  {
+   "n": 4,
+   "at": "2026-12-26T10:56:09.759Z",
+   "from": "doris",
+   "text": "Now to pick my proper size, medium should do nicely."
+  },
+  {
+   "n": 5,
+   "at": "2026-12-26T10:56:14.422Z",
+   "from": "doris",
+   "text": "Right, let's get on with paying."
+  },
+  {
+   "n": 6,
+   "at": "2026-12-26T10:56:15.781Z",
+   "from": "doris",
+   "text": "Time to pop in my details, fingers crossed they don't lose my reindeer."
+  },
+  {
+   "n": 7,
+   "at": "2026-12-26T10:56:17.162Z",
+   "from": "doris",
+   "text": "Blimey, better fill in the rest of these boxes."
+  },
+  {
+   "n": 8,
+   "at": "2026-12-26T10:56:19.879Z",
+   "from": "doris",
+   "text": "Right, now for the town, let's get a move on."
+  },
+  {
+   "n": 9,
+   "at": "2026-12-26T10:56:24.801Z",
+   "from": "doris",
+   "text": "Right, phone number smashed in, let's keep moving."
+  },
+  {
+   "n": 10,
+   "at": "2026-12-26T10:56:30.781Z",
+   "from": "doris",
+   "text": "Blimey, missed that sneaky extra box at the bottom, typical."
+  },
+  {
+   "n": 11,
+   "at": "2026-12-26T10:56:39.271Z",
+   "from": "doris",
+   "text": "Right then, standard delivery will do nicely."
+  },
+  {
+   "n": 12,
+   "at": "2026-12-26T10:56:42.868Z",
+   "from": "doris",
+   "text": "Nearly finished now, just need to place this order."
+  },
+  {
+   "n": 13,
+   "at": "2026-12-26T10:56:48.634Z",
+   "from": "doris",
+   "text": "Blimey, it's still saying it's placing my order. Patience is a virtue, I suppose."
+  },
+  {
+   "n": 14,
+   "at": "2026-12-26T10:56:52.462Z",
+   "from": "doris",
+   "text": "Still waiting for that confirmation to pop up."
+  },
+  {
+   "n": 15,
+   "at": "2026-12-26T10:56:53.392Z",
+   "from": "doris",
+   "text": "I tried to place the order and waited multiple times on the review page, but the screen remained stuck on 'Placing your order...' and never provided a confirmation.",
+   "shot": "202612261056-2854/017.jpg",
+   "outcome": "stuck",
+   "evidence": [
+    {
+     "n": 13,
+     "shot": "202612261056-2854/013.jpg",
+     "what": "click Continue to review",
+     "result": "new page"
+    },
+    {
+     "n": 14,
+     "shot": "202612261056-2854/014.jpg",
+     "what": "click Place order",
+     "result": "page changed"
+    },
+    {
+     "n": 15,
+     "shot": "202612261056-2854/015.jpg",
+     "what": "wait (no label)",
+     "result": "nothing changed"
+    },
+    {
+     "n": 16,
+     "shot": "202612261056-2854/016.jpg",
+     "what": "wait (no label)",
+     "result": "nothing changed"
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "at": "2026-12-26T10:56:53.393Z",
+   "from": "desk",
+   "text": "Ask Doris anything about it. When you have fixed the shop, tell her \"try again\"."
+  },
+  {
+   "n": 17,
+   "at": "2026-12-26T10:56:53.510Z",
+   "from": "you",
+   "text": "What exactly happened when you pressed the button? What did you see on the page?"
+  },
+  {
+   "n": 18,
+   "at": "2026-12-26T10:56:54.916Z",
+   "from": "doris",
+   "text": "Well, when I clicked it, the screen just sat there saying \"Placing your order...\" and absolutely nothing else happened. I waited a good few seconds, but it got stuck indefinitely without giving me any confirmation. Bloody typical, isn't it?"
+  },
+  {
+   "n": 19,
+   "at": "2026-12-26T10:56:55.019Z",
+   "from": "you",
+   "text": "I have fixed it. Try again please!"
+  },
+  {
+   "n": 20,
+   "at": "2026-12-26T10:56:55.019Z",
+   "from": "desk",
+   "text": "Rewinding Doris's whole computer to just before step 14 (\"Place order\")…"
+  },
+  {
+   "n": 21,
+   "at": "2026-12-26T10:57:04.762Z",
+   "from": "desk",
+   "text": "Rewound in 9.7s. New boot: yes. Same page: yes. What she had filled in: nothing to restore."
+  },
+  {
+   "n": 22,
+   "at": "2026-12-26T10:57:05.477Z",
+   "from": "doris",
+   "text": "Right, let's get this order placed then."
+  },
+  {
+   "n": 23,
+   "at": "2026-12-26T10:57:06.892Z",
+   "from": "doris",
+   "text": "Blimey, it actually worked! Order number's there.",
+   "shot": "202612261056-2854/019.jpg",
+   "outcome": "done",
+   "evidence": [
+    {
+     "n": 11,
+     "shot": "202612261056-2854/011.jpg",
+     "what": "type (no label) = 07700 900123",
+     "result": "page changed"
+    },
+    {
+     "n": 12,
+     "shot": "202612261056-2854/012.jpg",
+     "what": "click Continue",
+     "result": "new page"
+    },
+    {
+     "n": 13,
+     "shot": "202612261056-2854/013.jpg",
+     "what": "click Continue to review",
+     "result": "new page"
+    },
+    {
+     "n": 14,
+     "shot": "202612261056-2854/018.jpg",
+     "what": "click Place order",
+     "result": "page changed"
+    }
+   ]
+  }
+ ]
+}

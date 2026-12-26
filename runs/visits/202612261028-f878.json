@@ -1,0 +1,569 @@
+{
+ "id": "202612261028-f878",
+ "vid": "visitor-02",
+ "started": "2026-12-26T10:28:15.909Z",
+ "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-02/",
+ "goal": "Buy one Christmas jumper (any one you like, in size M) and see your order confirmed.",
+ "returning": false,
+ "steps": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:28:19.267Z",
+   "action": {
+    "kind": "click",
+    "ref": "e3"
+   },
+   "label": "The Reindeer Disaster £34.00 View jumper",
+   "kind": "link",
+   "address": "/v/visitor-02/",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": true,
+   "say": "",
+   "shot": "001.jpg"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:28:19.950Z",
+   "action": {
+    "kind": "select",
+    "ref": "e3",
+    "text": "M"
+   },
+   "label": "Size",
+   "kind": "dropdown",
+   "address": "/v/visitor-02/p/reindeer-disaster",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "",
+   "shot": "002.jpg"
+  },
+  {
+   "n": 3,
+   "at": "2026-12-26T10:28:22.738Z",
+   "action": {
+    "kind": "click",
+    "ref": "e4"
+   },
+   "label": "Add to basket",
+   "kind": "button",
+   "address": "/v/visitor-02/p/reindeer-disaster",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": true,
+   "say": "",
+   "shot": "003.jpg"
+  },
+  {
+   "n": 4,
+   "at": "2026-12-26T10:28:23.483Z",
+   "action": {
+    "kind": "click",
+    "ref": "e4"
+   },
+   "label": "Checkout",
+   "kind": "link",
+   "address": "/v/visitor-02/basket?added=1",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": true,
+   "say": "",
+   "shot": "004.jpg"
+  },
+  {
+   "n": 5,
+   "at": "2026-12-26T10:28:24.167Z",
+   "action": {
+    "kind": "type",
+    "ref": "e3",
+    "text": "Doris Tinselworth"
+   },
+   "label": "Full name",
+   "kind": "text box",
+   "address": "/v/visitor-02/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "",
+   "shot": "005.jpg"
+  },
+  {
+   "n": 6,
+   "at": "2026-12-26T10:28:24.833Z",
+   "action": {
+    "kind": "type",
+    "ref": "e4",
+    "text": "doris.tinselworth@example.com"
+   },
+   "label": "Email",
+   "kind": "text box",
+   "address": "/v/visitor-02/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "",
+   "shot": "006.jpg"
+  },
+  {
+   "n": 7,
+   "at": "2026-12-26T10:28:25.504Z",
+   "action": {
+    "kind": "type",
+    "ref": "e5",
+    "text": "12 Holly Lane"
+   },
+   "label": "Address",
+   "kind": "text box",
+   "address": "/v/visitor-02/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "",
+   "shot": "007.jpg"
+  },
+  {
+   "n": 8,
+   "at": "2026-12-26T10:28:26.184Z",
+   "action": {
+    "kind": "type",
+    "ref": "e6",
+    "text": "Snowbury"
+   },
+   "label": "Town",
+   "kind": "text box",
+   "address": "/v/visitor-02/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "",
+   "shot": "008.jpg"
+  },
+  {
+   "n": 9,
+   "at": "2026-12-26T10:28:26.851Z",
+   "action": {
+    "kind": "type",
+    "ref": "e7",
+    "text": "SN0 1WY"
+   },
+   "label": "Postcode",
+   "kind": "text box",
+   "address": "/v/visitor-02/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "",
+   "shot": "009.jpg"
+  },
+  {
+   "n": 10,
+   "at": "2026-12-26T10:28:47.586Z",
+   "action": {
+    "kind": "type",
+    "ref": "e8",
+    "text": "07700 900123"
+   },
+   "label": "Phone number (the courier texts you on the day)",
+   "kind": "text box",
+   "address": "/v/visitor-02/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "",
+   "shot": "010.jpg"
+  },
+  {
+   "n": 11,
+   "at": "2026-12-26T10:28:53.518Z",
+   "action": {
+    "kind": "click",
+    "ref": "e9"
+   },
+   "label": "Continue",
+   "kind": "button",
+   "address": "/v/visitor-02/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": true,
+   "say": "",
+   "shot": "011.jpg"
+  },
+  {
+   "n": 12,
+   "at": "2026-12-26T10:28:55.632Z",
+   "action": {
+    "kind": "click",
+    "ref": "e5"
+   },
+   "label": "Continue to review",
+   "kind": "button",
+   "address": "/v/visitor-02/checkout/delivery",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": true,
+   "say": "",
+   "shot": "012.jpg"
+  },
+  {
+   "n": 13,
+   "at": "2026-12-26T10:28:57.674Z",
+   "action": {
+    "kind": "click",
+    "ref": "e3"
+   },
+   "label": "Place order",
+   "kind": "button",
+   "address": "/v/visitor-02/checkout/review",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "",
+   "shot": "013.jpg"
+  }
+ ],
+ "saves": [
+  {
+   "id": "v9",
+   "beforeStep": 3,
+   "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-02/p/reindeer-disaster",
+   "address": "/v/visitor-02/p/reindeer-disaster",
+   "steps": [
+    {
+     "do": "select",
+     "sel": "#size",
+     "text": "M",
+     "label": "Size",
+     "kind": "dropdown"
+    }
+   ],
+   "hash": "f65703fdf69c",
+   "ms": 490,
+   "label": "Add to basket",
+   "forgotten": true
+  },
+  {
+   "id": "v10",
+   "beforeStep": 10,
+   "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-02/checkout/details",
+   "address": "/v/visitor-02/checkout/details",
+   "steps": [
+    {
+     "do": "type",
+     "sel": "#name",
+     "text": "Doris Tinselworth",
+     "label": "Full name",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#email",
+     "text": "doris.tinselworth@example.com",
+     "label": "Email",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#address",
+     "text": "12 Holly Lane",
+     "label": "Address",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#town",
+     "text": "Snowbury",
+     "label": "Town",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#postcode",
+     "text": "SN0 1WY",
+     "label": "Postcode",
+     "kind": "text box"
+    }
+   ],
+   "hash": "3eaa580cb40c",
+   "ms": 412,
+   "label": "Continue",
+   "forgotten": true
+  },
+  {
+   "id": "v11",
+   "beforeStep": 11,
+   "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-02/checkout/details",
+   "address": "/v/visitor-02/checkout/details",
+   "steps": [
+    {
+     "do": "type",
+     "sel": "#name",
+     "text": "Doris Tinselworth",
+     "label": "Full name",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#email",
+     "text": "doris.tinselworth@example.com",
+     "label": "Email",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#address",
+     "text": "12 Holly Lane",
+     "label": "Address",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#town",
+     "text": "Snowbury",
+     "label": "Town",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#postcode",
+     "text": "SN0 1WY",
+     "label": "Postcode",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#tel",
+     "text": "07700 900123",
+     "label": "Phone number (the courier texts you on the day)",
+     "kind": "text box"
+    }
+   ],
+   "hash": "0472dd157101",
+   "ms": 623,
+   "label": "Continue",
+   "forgotten": true
+  },
+  {
+   "id": "v12",
+   "beforeStep": 12,
+   "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-02/checkout/delivery",
+   "address": "/v/visitor-02/checkout/delivery",
+   "steps": [],
+   "hash": "7b70017f3a7d",
+   "ms": 524,
+   "label": "Continue to review",
+   "forgotten": true
+  },
+  {
+   "id": "v13",
+   "beforeStep": 13,
+   "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-02/checkout/review",
+   "address": "/v/visitor-02/checkout/review",
+   "steps": [],
+   "hash": "4bc04fadefa7",
+   "ms": 411,
+   "label": "Place order",
+   "forgotten": true
+  }
+ ],
+ "notes": [
+  "The shopkeeper says they fixed something, and you have been put back on this page just as you were before you got stuck. Try again from here."
+ ],
+ "rewinds": [
+  {
+   "to": "v10",
+   "ok": false,
+   "ms": 12979,
+   "bootBefore": "37475c83-060c-4298-a454-a39d0786a796",
+   "bootAfter": "5dbd3e32-c5da-4afd-a6dd-95126a9ec3bc",
+   "replayed": [
+    "Full name",
+    "Email",
+    "Address",
+    "Town",
+    "Postcode"
+   ],
+   "at": "2026-12-26T10:28:46.955Z",
+   "expected": "3eaa580cb40c",
+   "got": "68d604879604"
+  }
+ ],
+ "calls": [
+  {
+   "at": "2026-12-26T10:28:18.562Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e3\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:19.308Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"select\",\"ref\":\"e3\",\"text\":\"M\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:19.994Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e4\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:22.788Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e4\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:23.526Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"type\",\"ref\":\"e3\",\"text\":\"Doris Tinselworth\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:24.207Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"type\",\"ref\":\"e4\",\"text\":\"doris.tinselworth@example.com\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:24.874Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"type\",\"ref\":\"e5\",\"text\":\"12 Holly Lane\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:25.557Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"type\",\"ref\":\"e6\",\"text\":\"Snowbury\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:26.223Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"type\",\"ref\":\"e7\",\"text\":\"SN0 1WY\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:26.910Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e9\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:31.910Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e9\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:32.592Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"stuck\"},\"complaint\":\"Stand-in: I pressed \\\"Continue\\\" twice and nothing changed on the screen.\"}"
+  },
+  {
+   "at": "2026-12-26T10:28:33.970Z",
+   "by": "stand-in",
+   "question": "What exactly happened when you pressed the button? What did you see on the page?",
+   "reply": "I'm only the stand-in, not Doris, and I can't answer questions. What is on record: 11 steps, ending: Stand-in: I pressed \"Continue\" twice and nothing changed on the screen.."
+  },
+  {
+   "at": "2026-12-26T10:28:46.956Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"type\",\"ref\":\"e8\",\"text\":\"07700 900123\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:47.641Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e9\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:53.555Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e5\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:55.670Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e3\"}}"
+  },
+  {
+   "at": "2026-12-26T10:28:57.717Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"Stand-in: the page says the order went through.\",\"action\":{\"kind\":\"done\"}}"
+  }
+ ],
+ "outcome": "done",
+ "complaint": null,
+ "stuckStep": 11,
+ "finalShot": "014.jpg",
+ "lastLook": {
+  "title": "Review and pay | Jolly Jumpers",
+  "text": "Jolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nReview and pay\nThe Reindeer Disaster, size M x 1 £34.00\nDelivery: Standard (3 to 5 days) £4.95\nTotal £38.95\n\nSending to Doris Tinselworth, 12 Holly Lane, Snowbury SN0 1WY.\n\nPayment: pay on delivery. This is a demonstration shop: no money is taken and nothing is posted.\n\nHo ho hooray, it is ordered!\n\nYour order number is JJ-2420. Total £38.95, paid on delivery.\n\nBack to the shop\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.",
+  "elements": [
+   {
+    "ref": "e1",
+    "kind": "link",
+    "label": "Jolly Jumpers"
+   },
+   {
+    "ref": "e2",
+    "kind": "link",
+    "label": "Basket (1)"
+   },
+   {
+    "ref": "e3",
+    "kind": "link",
+    "label": "Back to the shop"
+   }
+  ],
+  "address": "/v/visitor-02/checkout/review",
+  "open": true,
+  "hash": "3df77bf868cb"
+ },
+ "earlier": [
+  {
+   "steps": [
+    {
+     "n": 10,
+     "at": "2026-12-26T10:28:31.869Z",
+     "action": {
+      "kind": "click",
+      "ref": "e9"
+     },
+     "label": "Continue",
+     "kind": "button",
+     "address": "/v/visitor-02/checkout/details",
+     "ok": true,
+     "error": null,
+     "changed": false,
+     "navigated": false,
+     "say": "",
+     "shot": "010.jpg"
+    },
+    {
+     "n": 11,
+     "at": "2026-12-26T10:28:32.552Z",
+     "action": {
+      "kind": "click",
+      "ref": "e9"
+     },
+     "label": "Continue",
+     "kind": "button",
+     "address": "/v/visitor-02/checkout/details",
+     "ok": true,
+     "error": null,
+     "changed": false,
+     "navigated": false,
+     "say": "",
+     "shot": "011.jpg"
+    }
+   ],
+   "complaint": "Stand-in: I pressed \"Continue\" twice and nothing changed on the screen.",
+   "outcome": "stuck",
+   "finalShot": "012.jpg"
+  }
+ ],
+ "ended": "2026-12-26T10:28:57.751Z"
+}

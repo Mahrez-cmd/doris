@@ -1,0 +1,333 @@
+{
+ "started": "2026-12-26T10:47:24.780Z",
+ "fixes": [
+  "phone",
+  "delivery",
+  "confirm"
+ ],
+ "phases": {
+  "first": {
+   "outcome": "stuck",
+   "text": "I tried clicking the Continue button twice on the details page and nothing happened at all.",
+   "shot": "202612261047-eede/012.jpg",
+   "evidence": [
+    {
+     "n": 8,
+     "shot": "202612261047-eede/008.jpg",
+     "what": "type Town = Snowbury",
+     "result": "page changed"
+    },
+    {
+     "n": 9,
+     "shot": "202612261047-eede/009.jpg",
+     "what": "type Postcode = SN0 1WY",
+     "result": "page changed"
+    },
+    {
+     "n": 10,
+     "shot": "202612261047-eede/010.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261047-eede/011.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    }
+   ],
+   "ms": 25590
+  },
+  "answer": {
+   "question": "What exactly happened when you pressed the button? What did you see on the page?",
+   "from": "doris",
+   "text": "Well, I clicked that Continue button twice and absolutely nothing happened on the screen either time. It just stayed right there on the details page, making me wonder if my sparkly jumper is jinxing the whole operation!"
+  },
+  "rewind": {
+   "text": "Rewound in 12.6s. New boot: yes. Same page: yes. What she had filled in: all 5 back. The page itself looks different now, which is what a fix does."
+  },
+  "second": {
+   "outcome": "other",
+   "text": "Doris's brain didn't answer: Gemini answered 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+   "ms": 15024
+  }
+ },
+ "brain": "Gemini (gemini-3.5-flash-lite) via Fly.io connector",
+ "vid": "visitor-04",
+ "visit": {
+  "id": "202612261047-eede",
+  "outcome": "brain error",
+  "steps": [
+   {
+    "n": 1,
+    "what": "click The Reindeer Disaster £34.00 View jumper",
+    "result": "new page",
+    "shot": "202612261047-eede/001.jpg"
+   },
+   {
+    "n": 2,
+    "what": "select Size",
+    "result": "changed",
+    "shot": "202612261047-eede/002.jpg"
+   },
+   {
+    "n": 3,
+    "what": "click Add to basket",
+    "result": "new page",
+    "shot": "202612261047-eede/003.jpg"
+   },
+   {
+    "n": 4,
+    "what": "click Checkout",
+    "result": "new page",
+    "shot": "202612261047-eede/004.jpg"
+   },
+   {
+    "n": 5,
+    "what": "type Full name",
+    "result": "changed",
+    "shot": "202612261047-eede/005.jpg"
+   },
+   {
+    "n": 6,
+    "what": "type Email",
+    "result": "changed",
+    "shot": "202612261047-eede/006.jpg"
+   },
+   {
+    "n": 7,
+    "what": "type Address",
+    "result": "changed",
+    "shot": "202612261047-eede/007.jpg"
+   },
+   {
+    "n": 8,
+    "what": "type Town",
+    "result": "changed",
+    "shot": "202612261047-eede/008.jpg"
+   },
+   {
+    "n": 9,
+    "what": "type Postcode",
+    "result": "changed",
+    "shot": "202612261047-eede/009.jpg"
+   },
+   {
+    "n": 10,
+    "what": "type Phone number (the courier texts you on the day)",
+    "result": "changed",
+    "shot": "202612261047-eede/010.jpg"
+   }
+  ],
+  "saves": 2,
+  "rewinds": [
+   {
+    "to": "v25",
+    "ok": true,
+    "ms": 12595,
+    "bootBefore": "3bbd1775-7d1b-462d-8ba8-a5deaffce07b",
+    "bootAfter": "97ac596b-157f-4597-98a7-75a7bd6d0157",
+    "replayed": [
+     "Full name",
+     "Email",
+     "Address",
+     "Town",
+     "Postcode"
+    ],
+    "at": "2026-12-26T10:48:04.477Z",
+    "samePage": true,
+    "valuesBack": true,
+    "verified": {
+     "all": true,
+     "checked": 5,
+     "items": [
+      {
+       "label": "Full name",
+       "ok": true,
+       "saw": "Doris Tinselworth"
+      },
+      {
+       "label": "Email",
+       "ok": true,
+       "saw": "doris.tinselworth@example.com"
+      },
+      {
+       "label": "Address",
+       "ok": true,
+       "saw": "12 Holly Lane"
+      },
+      {
+       "label": "Town",
+       "ok": true,
+       "saw": "Snowbury"
+      },
+      {
+       "label": "Postcode",
+       "ok": true,
+       "saw": "SN0 1WY"
+      }
+     ]
+    },
+    "pageUnchanged": false
+   }
+  ]
+ },
+ "verdict": "NOT THROUGH: second go ended Doris's brain didn't answer: Gemini answered 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+ "ms": 42125,
+ "messages": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:47:24.830Z",
+   "from": "you",
+   "text": "Hi Doris, please try my shop: http://127.0.0.1:8080/shop/v/visitor-04/"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:47:26.639Z",
+   "from": "doris",
+   "text": "Cor, look at these loud monstrosities. I'll take the reindeer one."
+  },
+  {
+   "n": 3,
+   "at": "2026-12-26T10:47:28.234Z",
+   "from": "doris",
+   "text": "Right then, let us pick a medium so it fits right over my proper jumper."
+  },
+  {
+   "n": 4,
+   "at": "2026-12-26T10:47:29.554Z",
+   "from": "doris",
+   "text": "Right, got my size sorted, time to pop this absolute beauty into the basket."
+  },
+  {
+   "n": 5,
+   "at": "2026-12-26T10:47:33.903Z",
+   "from": "doris",
+   "text": "Right, let's get this checkout sorted before I lose the will to live."
+  },
+  {
+   "n": 6,
+   "at": "2026-12-26T10:47:35.276Z",
+   "from": "doris",
+   "text": "Right, time to type in my usual details and get this over with."
+  },
+  {
+   "n": 7,
+   "at": "2026-12-26T10:47:36.579Z",
+   "from": "doris",
+   "text": "Right, hammering in my email address now."
+  },
+  {
+   "n": 8,
+   "at": "2026-12-26T10:47:37.857Z",
+   "from": "doris",
+   "text": "Right, filling in my little details now."
+  },
+  {
+   "n": 9,
+   "at": "2026-12-26T10:47:39.250Z",
+   "from": "doris",
+   "text": "Right, now for the town and postcode."
+  },
+  {
+   "n": 10,
+   "at": "2026-12-26T10:47:40.754Z",
+   "from": "doris",
+   "text": "Right, postcode next, and hopefully no more faffing about."
+  },
+  {
+   "n": 11,
+   "at": "2026-12-26T10:47:41.986Z",
+   "from": "doris",
+   "text": "Right, let's keep moving before my tea gets cold."
+  },
+  {
+   "n": 12,
+   "at": "2026-12-26T10:47:47.748Z",
+   "from": "doris",
+   "text": "Right, let's give that continue button another push."
+  },
+  {
+   "n": 13,
+   "at": "2026-12-26T10:47:49.177Z",
+   "from": "doris",
+   "text": "I tried clicking the Continue button twice on the details page and nothing happened at all.",
+   "shot": "202612261047-eede/012.jpg",
+   "outcome": "stuck",
+   "evidence": [
+    {
+     "n": 8,
+     "shot": "202612261047-eede/008.jpg",
+     "what": "type Town = Snowbury",
+     "result": "page changed"
+    },
+    {
+     "n": 9,
+     "shot": "202612261047-eede/009.jpg",
+     "what": "type Postcode = SN0 1WY",
+     "result": "page changed"
+    },
+    {
+     "n": 10,
+     "shot": "202612261047-eede/010.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261047-eede/011.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "at": "2026-12-26T10:47:49.177Z",
+   "from": "desk",
+   "text": "Ask Doris anything about it. When you have fixed the shop, tell her \"try again\"."
+  },
+  {
+   "n": 15,
+   "at": "2026-12-26T10:47:50.371Z",
+   "from": "you",
+   "text": "What exactly happened when you pressed the button? What did you see on the page?"
+  },
+  {
+   "n": 16,
+   "at": "2026-12-26T10:47:51.551Z",
+   "from": "doris",
+   "text": "Well, I clicked that Continue button twice and absolutely nothing happened on the screen either time. It just stayed right there on the details page, making me wonder if my sparkly jumper is jinxing the whole operation!"
+  },
+  {
+   "n": 17,
+   "at": "2026-12-26T10:47:51.881Z",
+   "from": "you",
+   "text": "I have fixed it. Try again please!"
+  },
+  {
+   "n": 18,
+   "at": "2026-12-26T10:47:51.882Z",
+   "from": "desk",
+   "text": "Rewinding Doris's whole computer to just before step 10 (\"Continue\")…"
+  },
+  {
+   "n": 19,
+   "at": "2026-12-26T10:48:04.477Z",
+   "from": "desk",
+   "text": "Rewound in 12.6s. New boot: yes. Same page: yes. What she had filled in: all 5 back. The page itself looks different now, which is what a fix does."
+  },
+  {
+   "n": 20,
+   "at": "2026-12-26T10:48:05.179Z",
+   "from": "doris",
+   "text": "Right, let's pop my phone number in and crack on."
+  },
+  {
+   "n": 21,
+   "at": "2026-12-26T10:48:06.368Z",
+   "from": "desk",
+   "text": "Doris's brain didn't answer: Gemini answered 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  }
+ ]
+}

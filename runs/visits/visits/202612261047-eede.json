@@ -1,0 +1,704 @@
+{
+ "id": "202612261047-eede",
+ "vid": "visitor-04",
+ "started": "2026-12-26T10:47:24.830Z",
+ "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-04/",
+ "goal": "Buy one Christmas jumper (any one you like, in size M) and see your order confirmed.",
+ "returning": false,
+ "steps": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:47:27.338Z",
+   "action": {
+    "kind": "click",
+    "ref": "e3"
+   },
+   "label": "The Reindeer Disaster £34.00 View jumper",
+   "kind": "link",
+   "address": "/v/visitor-04/",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": true,
+   "say": "Cor, look at these loud monstrosities. I'll take the reindeer one.",
+   "shot": "001.jpg"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:47:28.879Z",
+   "action": {
+    "kind": "select",
+    "ref": "e3",
+    "text": "M"
+   },
+   "label": "Size",
+   "kind": "dropdown",
+   "address": "/v/visitor-04/p/reindeer-disaster",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "Right then, let us pick a medium so it fits right over my proper jumper.",
+   "shot": "002.jpg"
+  },
+  {
+   "n": 3,
+   "at": "2026-12-26T10:47:32.516Z",
+   "action": {
+    "kind": "click",
+    "ref": "e4"
+   },
+   "label": "Add to basket",
+   "kind": "button",
+   "address": "/v/visitor-04/p/reindeer-disaster",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": true,
+   "say": "Right, got my size sorted, time to pop this absolute beauty into the basket.",
+   "shot": "003.jpg"
+  },
+  {
+   "n": 4,
+   "at": "2026-12-26T10:47:34.606Z",
+   "action": {
+    "kind": "click",
+    "ref": "e4"
+   },
+   "label": "Checkout",
+   "kind": "link",
+   "address": "/v/visitor-04/basket?added=1",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": true,
+   "say": "Right, let's get this checkout sorted before I lose the will to live.",
+   "shot": "004.jpg"
+  },
+  {
+   "n": 5,
+   "at": "2026-12-26T10:47:35.925Z",
+   "action": {
+    "kind": "type",
+    "ref": "e3",
+    "text": "Doris Tinselworth"
+   },
+   "label": "Full name",
+   "kind": "text box",
+   "address": "/v/visitor-04/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "Right, time to type in my usual details and get this over with.",
+   "shot": "005.jpg"
+  },
+  {
+   "n": 6,
+   "at": "2026-12-26T10:47:37.212Z",
+   "action": {
+    "kind": "type",
+    "ref": "e4",
+    "text": "doris.tinselworth@example.com"
+   },
+   "label": "Email",
+   "kind": "text box",
+   "address": "/v/visitor-04/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "Right, hammering in my email address now.",
+   "shot": "006.jpg"
+  },
+  {
+   "n": 7,
+   "at": "2026-12-26T10:47:38.489Z",
+   "action": {
+    "kind": "type",
+    "ref": "e5",
+    "text": "12 Holly Lane"
+   },
+   "label": "Address",
+   "kind": "text box",
+   "address": "/v/visitor-04/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "Right, filling in my little details now.",
+   "shot": "007.jpg"
+  },
+  {
+   "n": 8,
+   "at": "2026-12-26T10:47:39.881Z",
+   "action": {
+    "kind": "type",
+    "ref": "e6",
+    "text": "Snowbury"
+   },
+   "label": "Town",
+   "kind": "text box",
+   "address": "/v/visitor-04/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "Right, now for the town and postcode.",
+   "shot": "008.jpg"
+  },
+  {
+   "n": 9,
+   "at": "2026-12-26T10:47:41.385Z",
+   "action": {
+    "kind": "type",
+    "ref": "e7",
+    "text": "SN0 1WY"
+   },
+   "label": "Postcode",
+   "kind": "text box",
+   "address": "/v/visitor-04/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "Right, postcode next, and hopefully no more faffing about.",
+   "shot": "009.jpg"
+  },
+  {
+   "n": 10,
+   "at": "2026-12-26T10:48:05.811Z",
+   "action": {
+    "kind": "type",
+    "ref": "e8",
+    "text": "07700 900123"
+   },
+   "label": "Phone number (the courier texts you on the day)",
+   "kind": "text box",
+   "address": "/v/visitor-04/checkout/details",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "Right, let's pop my phone number in and crack on.",
+   "shot": "010.jpg"
+  }
+ ],
+ "saves": [
+  {
+   "id": "v24",
+   "beforeStep": 3,
+   "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-04/p/reindeer-disaster",
+   "address": "/v/visitor-04/p/reindeer-disaster",
+   "steps": [
+    {
+     "do": "select",
+     "sel": "#size",
+     "text": "M",
+     "label": "Size",
+     "kind": "dropdown"
+    }
+   ],
+   "hash": "0496f7023de5",
+   "ms": 684,
+   "label": "Add to basket"
+  },
+  {
+   "id": "v25",
+   "beforeStep": 10,
+   "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-04/checkout/details",
+   "address": "/v/visitor-04/checkout/details",
+   "steps": [
+    {
+     "do": "type",
+     "sel": "#name",
+     "text": "Doris Tinselworth",
+     "label": "Full name",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#email",
+     "text": "doris.tinselworth@example.com",
+     "label": "Email",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#address",
+     "text": "12 Holly Lane",
+     "label": "Address",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#town",
+     "text": "Snowbury",
+     "label": "Town",
+     "kind": "text box"
+    },
+    {
+     "do": "type",
+     "sel": "#postcode",
+     "text": "SN0 1WY",
+     "label": "Postcode",
+     "kind": "text box"
+    }
+   ],
+   "hash": "e51401a5eec2",
+   "ms": 474,
+   "label": "Continue"
+  }
+ ],
+ "notes": [
+  "On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.",
+  "On /p/reindeer-disaster: Sizes range from S to XL, which is handy.",
+  "On /checkout/details: The continue button didn't work the first time.",
+  "On /checkout/details: There is a mysterious extra text box with no label at e8.",
+  "The shopkeeper says they fixed something, and you have been put back on this page just as you were before you got stuck. Try again from here."
+ ],
+ "rewinds": [
+  {
+   "to": "v25",
+   "ok": true,
+   "ms": 12595,
+   "bootBefore": "3bbd1775-7d1b-462d-8ba8-a5deaffce07b",
+   "bootAfter": "97ac596b-157f-4597-98a7-75a7bd6d0157",
+   "replayed": [
+    "Full name",
+    "Email",
+    "Address",
+    "Town",
+    "Postcode"
+   ],
+   "at": "2026-12-26T10:48:04.477Z",
+   "samePage": true,
+   "valuesBack": true,
+   "verified": {
+    "all": true,
+    "checked": 5,
+    "items": [
+     {
+      "label": "Full name",
+      "ok": true,
+      "saw": "Doris Tinselworth"
+     },
+     {
+      "label": "Email",
+      "ok": true,
+      "saw": "doris.tinselworth@example.com"
+     },
+     {
+      "label": "Address",
+      "ok": true,
+      "saw": "12 Holly Lane"
+     },
+     {
+      "label": "Town",
+      "ok": true,
+      "saw": "Snowbury"
+     },
+     {
+      "label": "Postcode",
+      "ok": true,
+      "saw": "SN0 1WY"
+     }
+    ]
+   },
+   "pageUnchanged": false
+  }
+ ],
+ "calls": [
+  {
+   "at": "2026-12-26T10:47:26.639Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 904,
+   "usage": {
+    "promptTokenCount": 762,
+    "candidatesTokenCount": 82,
+    "totalTokenCount": 844,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 762
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Your steps so far:\n(none yet)\n\nYou have 30 steps left for this visit.\n\nThe screen now:\nAddress: /\nTitle: Jolly Jumpers | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (0)\nJolly Jumpers\n\nChristmas jumpers so loud your neighbours will hear them.\n\nThe Reindeer Disaster\n\n£34.00\n\nView jumper\nThe Sprout Sensation\n\n£29.00\n\nView jumper\nThe Tinsel Tornado\n\n£39.00\n\nView jumper\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (0)\"\ne3 link \"The Reindeer Disaster £34.00 View jumper\"\ne4 link \"The Sprout Sensation £29.00 View jumper\"\ne5 link \"The Tinsel Tornado £39.00 View jumper\"",
+   "reply": "{\n  \"say\": \"Cor, look at these loud monstrosities. I'll take the reindeer one.\",\n  \"action\": {\n    \"kind\": \"click\",\n    \"ref\": \"e3\"\n  },\n  \"complaint\": \"\",\n  \"noticed\": \"They actually describe them as loud enough for the neighbours to hear, which is brilliant.\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:28.234Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 852,
+   "usage": {
+    "promptTokenCount": 787,
+    "candidatesTokenCount": 77,
+    "totalTokenCount": 864,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 787
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n\nYou have 29 steps left for this visit.\n\nThe screen now:\nAddress: /p/reindeer-disaster\nTitle: The Reindeer Disaster | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (0)\nThe Reindeer Disaster\n\n£34.00\n\nKnitted by someone who has heard of reindeer but never seen one. Antlers: plentiful.\n\nSize \nChoose a size\nS\nM\nL\nXL\n\nAdd to basket\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (0)\"\ne3 dropdown \"Size\" value=\"Choose a size\" options=[\"Choose a size\",\"S\",\"M\",\"L\",\"XL\"]\ne4 button \"Add to basket\"",
+   "reply": "{\n  \"say\": \"Right then, let us pick a medium so it fits right over my proper jumper.\",\n  \"action\": {\n    \"kind\": \"select\",\n    \"ref\": \"e3\",\n    \"text\": \"M\"\n  },\n  \"noticed\": \"Sizes range from S to XL, which is handy.\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:29.553Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 621,
+   "usage": {
+    "promptTokenCount": 832,
+    "candidatesTokenCount": 58,
+    "totalTokenCount": 890,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 832
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n\nYou have 28 steps left for this visit.\n\nThe screen now:\nAddress: /p/reindeer-disaster\nTitle: The Reindeer Disaster | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (0)\nThe Reindeer Disaster\n\n£34.00\n\nKnitted by someone who has heard of reindeer but never seen one. Antlers: plentiful.\n\nSize \nChoose a size\nS\nM\nL\nXL\n\nAdd to basket\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (0)\"\ne3 dropdown \"Size\" value=\"M\" options=[\"Choose a size\",\"S\",\"M\",\"L\",\"XL\"]\ne4 button \"Add to basket\"",
+   "reply": "{\n  \"say\": \"Right, got my size sorted, time to pop this absolute beauty into the basket.\",\n  \"action\": {\n    \"kind\": \"click\",\n    \"ref\": \"e4\"\n  },\n  \"noticed\": \"\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:33.903Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1336,
+   "usage": {
+    "promptTokenCount": 836,
+    "candidatesTokenCount": 58,
+    "totalTokenCount": 894,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 836
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n\nYou have 27 steps left for this visit.\n\nThe screen now:\nAddress: /basket?added=1\nTitle: Your basket | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour basket\n\nAdded to your basket.\n\nJumper Qty Price \nThe Reindeer Disaster, size M 1 £34.00 \nRemove\n\nTotal: £34.00\n\nCheckout Keep shopping\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 button \"Remove\"\ne4 link \"Checkout\"\ne5 link \"Keep shopping\"",
+   "reply": "{\n  \"say\": \"Right, let's get this checkout sorted before I lose the will to live.\",\n  \"action\": {\n    \"kind\": \"click\",\n    \"ref\": \"e4\"\n  },\n  \"noticed\": \"\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:35.276Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 630,
+   "usage": {
+    "promptTokenCount": 879,
+    "candidatesTokenCount": 68,
+    "totalTokenCount": 947,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 879
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n4. clicked \"Checkout\" on /basket?added=1: a new page opened\n\nYou have 26 steps left for this visit.\n\nThe screen now:\nAddress: /checkout/details\nTitle: Your details | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 text box \"Full name\" value=\"\"\ne4 text box \"Email\" value=\"\"\ne5 text box \"Address\" value=\"\"\ne6 text box \"Town\" value=\"\"\ne7 text box \"Postcode\" value=\"\"\ne8 text box (no label) value=\"\"\ne9 button \"Continue\"",
+   "reply": "{\n  \"say\": \"Right, time to type in my usual details and get this over with.\",\n  \"action\": {\n    \"kind\": \"type\",\n    \"ref\": \"e3\",\n    \"text\": \"Doris Tinselworth\"\n  },\n  \"noticed\": \"\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:36.579Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 618,
+   "usage": {
+    "promptTokenCount": 910,
+    "candidatesTokenCount": 74,
+    "totalTokenCount": 984,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 910
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n4. clicked \"Checkout\" on /basket?added=1: a new page opened\n5. typed \"Doris Tinselworth\" into \"Full name\" on /checkout/details: the page changed\n\nYou have 25 steps left for this visit.\n\nThe screen now:\nAddress: /checkout/details\nTitle: Your details | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 text box \"Full name\" value=\"Doris Tinselworth\"\ne4 text box \"Email\" value=\"\"\ne5 text box \"Address\" value=\"\"\ne6 text box \"Town\" value=\"\"\ne7 text box \"Postcode\" value=\"\"\ne8 text box (no label) value=\"\"\ne9 button \"Continue\"",
+   "reply": "{\n  \"say\": \"Right, hammering in my email address now.\",\n  \"action\": {\n    \"kind\": \"type\",\n    \"ref\": \"e4\",\n    \"text\": \"doris.tinselworth@example.com\"\n  },\n  \"complaint\": \"\",\n  \"noticed\": \"\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:37.857Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 592,
+   "usage": {
+    "promptTokenCount": 950,
+    "candidatesTokenCount": 68,
+    "totalTokenCount": 1018,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 950
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n4. clicked \"Checkout\" on /basket?added=1: a new page opened\n5. typed \"Doris Tinselworth\" into \"Full name\" on /checkout/details: the page changed\n6. typed \"doris.tinselworth@example.com\" into \"Email\" on /checkout/details: the page changed\n\nYou have 24 steps left for this visit.\n\nThe screen now:\nAddress: /checkout/details\nTitle: Your details | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 text box \"Full name\" value=\"Doris Tinselworth\"\ne4 text box \"Email\" value=\"doris.tinselworth@example.com\"\ne5 text box \"Address\" value=\"\"\ne6 text box \"Town\" value=\"\"\ne7 text box \"Postcode\" value=\"\"\ne8 text box (no label) value=\"\"\ne9 button \"Continue\"",
+   "reply": "{\n  \"say\": \"Right, filling in my little details now.\",\n  \"action\": {\n    \"kind\": \"type\",\n    \"ref\": \"e5\",\n    \"text\": \"12 Holly Lane\"\n  },\n  \"complaint\": \"\",\n  \"noticed\": \"\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:39.250Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 720,
+   "usage": {
+    "promptTokenCount": 978,
+    "candidatesTokenCount": 66,
+    "totalTokenCount": 1044,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 978
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n4. clicked \"Checkout\" on /basket?added=1: a new page opened\n5. typed \"Doris Tinselworth\" into \"Full name\" on /checkout/details: the page changed\n6. typed \"doris.tinselworth@example.com\" into \"Email\" on /checkout/details: the page changed\n7. typed \"12 Holly Lane\" into \"Address\" on /checkout/details: the page changed\n\nYou have 23 steps left for this visit.\n\nThe screen now:\nAddress: /checkout/details\nTitle: Your details | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 text box \"Full name\" value=\"Doris Tinselworth\"\ne4 text box \"Email\" value=\"doris.tinselworth@example.com\"\ne5 text box \"Address\" value=\"12 Holly Lane\"\ne6 text box \"Town\" value=\"\"\ne7 text box \"Postcode\" value=\"\"\ne8 text box (no label) value=\"\"\ne9 button \"Continue\"",
+   "reply": "{\n  \"say\": \"Right, now for the town and postcode.\",\n  \"action\": {\n    \"kind\": \"type\",\n    \"ref\": \"e6\",\n    \"text\": \"Snowbury\"\n  },\n  \"complaint\": \"\",\n  \"noticed\": \"\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:40.754Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 824,
+   "usage": {
+    "promptTokenCount": 1002,
+    "candidatesTokenCount": 67,
+    "totalTokenCount": 1069,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1002
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n4. clicked \"Checkout\" on /basket?added=1: a new page opened\n5. typed \"Doris Tinselworth\" into \"Full name\" on /checkout/details: the page changed\n6. typed \"doris.tinselworth@example.com\" into \"Email\" on /checkout/details: the page changed\n7. typed \"12 Holly Lane\" into \"Address\" on /checkout/details: the page changed\n8. typed \"Snowbury\" into \"Town\" on /checkout/details: the page changed\n\nYou have 22 steps left for this visit.\n\nThe screen now:\nAddress: /checkout/details\nTitle: Your details | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 text box \"Full name\" value=\"Doris Tinselworth\"\ne4 text box \"Email\" value=\"doris.tinselworth@example.com\"\ne5 text box \"Address\" value=\"12 Holly Lane\"\ne6 text box \"Town\" value=\"Snowbury\"\ne7 text box \"Postcode\" value=\"\"\ne8 text box (no label) value=\"\"\ne9 button \"Continue\"",
+   "reply": "{\n  \"say\": \"Right, postcode next, and hopefully no more faffing about.\",\n  \"action\": {\n    \"kind\": \"type\",\n    \"ref\": \"e7\",\n    \"text\": \"SN0 1WY\"\n  },\n  \"noticed\": \"\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:41.986Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 549,
+   "usage": {
+    "promptTokenCount": 1033,
+    "candidatesTokenCount": 61,
+    "totalTokenCount": 1094,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1033
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n4. clicked \"Checkout\" on /basket?added=1: a new page opened\n5. typed \"Doris Tinselworth\" into \"Full name\" on /checkout/details: the page changed\n6. typed \"doris.tinselworth@example.com\" into \"Email\" on /checkout/details: the page changed\n7. typed \"12 Holly Lane\" into \"Address\" on /checkout/details: the page changed\n8. typed \"Snowbury\" into \"Town\" on /checkout/details: the page changed\n9. typed \"SN0 1WY\" into \"Postcode\" on /checkout/details: the page changed\n\nYou have 21 steps left for this visit.\n\nThe screen now:\nAddress: /checkout/details\nTitle: Your details | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 text box \"Full name\" value=\"Doris Tinselworth\"\ne4 text box \"Email\" value=\"doris.tinselworth@example.com\"\ne5 text box \"Address\" value=\"12 Holly Lane\"\ne6 text box \"Town\" value=\"Snowbury\"\ne7 text box \"Postcode\" value=\"SN0 1WY\"\ne8 text box (no label) value=\"\"\ne9 button \"Continue\"",
+   "reply": "{\n  \"say\": \"Right, let's keep moving before my tea gets cold.\",\n  \"action\": {\n    \"kind\": \"click\",\n    \"ref\": \"e9\"\n  },\n  \"complaint\": \"\",\n  \"noticed\": \"\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:47.748Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 621,
+   "usage": {
+    "promptTokenCount": 1052,
+    "candidatesTokenCount": 71,
+    "totalTokenCount": 1123,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1052
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n4. clicked \"Checkout\" on /basket?added=1: a new page opened\n5. typed \"Doris Tinselworth\" into \"Full name\" on /checkout/details: the page changed\n6. typed \"doris.tinselworth@example.com\" into \"Email\" on /checkout/details: the page changed\n7. typed \"12 Holly Lane\" into \"Address\" on /checkout/details: the page changed\n8. typed \"Snowbury\" into \"Town\" on /checkout/details: the page changed\n9. typed \"SN0 1WY\" into \"Postcode\" on /checkout/details: the page changed\n10. clicked \"Continue\" on /checkout/details: nothing changed on the screen\n\nYou have 20 steps left for this visit.\n\nThe screen now:\nAddress: /checkout/details\nTitle: Your details | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 text box \"Full name\" value=\"Doris Tinselworth\"\ne4 text box \"Email\" value=\"doris.tinselworth@example.com\"\ne5 text box \"Address\" value=\"12 Holly Lane\"\ne6 text box \"Town\" value=\"Snowbury\"\ne7 text box \"Postcode\" value=\"SN0 1WY\"\ne8 text box (no label) value=\"\"\ne9 button \"Continue\"",
+   "reply": "{\n  \"say\": \"Right, let's give that continue button another push.\",\n  \"action\": {\n    \"kind\": \"click\",\n    \"ref\": \"e9\"\n  },\n  \"complaint\": \"\",\n  \"noticed\": \"The continue button didn't work the first time.\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:49.140Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 713,
+   "usage": {
+    "promptTokenCount": 1090,
+    "candidatesTokenCount": 85,
+    "totalTokenCount": 1175,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1090
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n- On /checkout/details: The continue button didn't work the first time.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n4. clicked \"Checkout\" on /basket?added=1: a new page opened\n5. typed \"Doris Tinselworth\" into \"Full name\" on /checkout/details: the page changed\n6. typed \"doris.tinselworth@example.com\" into \"Email\" on /checkout/details: the page changed\n7. typed \"12 Holly Lane\" into \"Address\" on /checkout/details: the page changed\n8. typed \"Snowbury\" into \"Town\" on /checkout/details: the page changed\n9. typed \"SN0 1WY\" into \"Postcode\" on /checkout/details: the page changed\n10. clicked \"Continue\" on /checkout/details: nothing changed on the screen\n11. clicked \"Continue\" on /checkout/details: nothing changed on the screen\n\nYou have 19 steps left for this visit.\n\nThe screen now:\nAddress: /checkout/details\nTitle: Your details | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 text box \"Full name\" value=\"Doris Tinselworth\"\ne4 text box \"Email\" value=\"doris.tinselworth@example.com\"\ne5 text box \"Address\" value=\"12 Holly Lane\"\ne6 text box \"Town\" value=\"Snowbury\"\ne7 text box \"Postcode\" value=\"SN0 1WY\"\ne8 text box (no label) value=\"\"\ne9 button \"Continue\"",
+   "reply": "{\n  \"say\": \"Blimey, this button is as stubborn as my old toaster.\",\n  \"action\": {\n    \"kind\": \"stuck\"\n  },\n  \"complaint\": \"I tried clicking the Continue button twice on the details page and nothing happened at all.\",\n  \"noticed\": \"There is a mysterious extra text box with no label at e8.\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:51.552Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1178,
+   "usage": {
+    "promptTokenCount": 1828,
+    "candidatesTokenCount": 43,
+    "totalTokenCount": 1871,
+    "promptTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1102
+     },
+     {
+      "modality": "TEXT",
+      "tokenCount": 726
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "question": "What exactly happened when you pressed the button? What did you see on the page?",
+   "reply": "Well, I clicked that Continue button twice and absolutely nothing happened on the screen either time. It just stayed right there on the details page, making me wonder if my sparkly jumper is jinxing the whole operation!"
+  },
+  {
+   "at": "2026-12-26T10:48:05.179Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 701,
+   "usage": {
+    "promptTokenCount": 1127,
+    "candidatesTokenCount": 81,
+    "totalTokenCount": 1208,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1127
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Things to remember:\n- On /: They actually describe them as loud enough for the neighbours to hear, which is brilliant.\n- On /p/reindeer-disaster: Sizes range from S to XL, which is handy.\n- On /checkout/details: The continue button didn't work the first time.\n- On /checkout/details: There is a mysterious extra text box with no label at e8.\n- The shopkeeper says they fixed something, and you have been put back on this page just as you were before you got stuck. Try again from here.\n\nYour steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n2. chose \"M\" in \"Size\" on /p/reindeer-disaster: the page changed\n3. clicked \"Add to basket\" on /p/reindeer-disaster: a new page opened\n4. clicked \"Checkout\" on /basket?added=1: a new page opened\n5. typed \"Doris Tinselworth\" into \"Full name\" on /checkout/details: the page changed\n6. typed \"doris.tinselworth@example.com\" into \"Email\" on /checkout/details: the page changed\n7. typed \"12 Holly Lane\" into \"Address\" on /checkout/details: the page changed\n8. typed \"Snowbury\" into \"Town\" on /checkout/details: the page changed\n9. typed \"SN0 1WY\" into \"Postcode\" on /checkout/details: the page changed\n\nYou have 20 steps left for this visit.\n\nThe screen now:\nAddress: /checkout/details\nTitle: Your details | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nPhone number (the courier texts you on the day)\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (1)\"\ne3 text box \"Full name\" value=\"Doris Tinselworth\"\ne4 text box \"Email\" value=\"doris.tinselworth@example.com\"\ne5 text box \"Address\" value=\"12 Holly Lane\"\ne6 text box \"Town\" value=\"Snowbury\"\ne7 text box \"Postcode\" value=\"SN0 1WY\"\ne8 text box \"Phone number (the courier texts you on the day)\" value=\"\"\ne9 button \"Continue\"",
+   "reply": "{\n  \"say\": \"Right, let's pop my phone number in and crack on.\",\n  \"action\": {\n    \"kind\": \"type\",\n    \"ref\": \"e8\",\n    \"text\": \"07700 900123\"\n  },\n  \"complaint\": \"\",\n  \"noticed\": \"\"\n}"
+  }
+ ],
+ "outcome": "brain error",
+ "complaint": null,
+ "stuckStep": 11,
+ "finalShot": "012.jpg",
+ "lastLook": {
+  "title": "Your details | Jolly Jumpers",
+  "text": "Jolly Jumpers\nBasket (1)\nYour details\nDelivery\nReview and pay\nYour details\n\nFull name\n\nEmail\n\nAddress\n\nTown\n\nPostcode\n\nContinue\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.",
+  "elements": [
+   {
+    "ref": "e1",
+    "kind": "link",
+    "label": "Jolly Jumpers"
+   },
+   {
+    "ref": "e2",
+    "kind": "link",
+    "label": "Basket (1)"
+   },
+   {
+    "ref": "e3",
+    "kind": "text box",
+    "label": "Full name",
+    "value": "Doris Tinselworth"
+   },
+   {
+    "ref": "e4",
+    "kind": "text box",
+    "label": "Email",
+    "value": "doris.tinselworth@example.com"
+   },
+   {
+    "ref": "e5",
+    "kind": "text box",
+    "label": "Address",
+    "value": "12 Holly Lane"
+   },
+   {
+    "ref": "e6",
+    "kind": "text box",
+    "label": "Town",
+    "value": "Snowbury"
+   },
+   {
+    "ref": "e7",
+    "kind": "text box",
+    "label": "Postcode",
+    "value": "SN0 1WY"
+   },
+   {
+    "ref": "e8",
+    "kind": "text box",
+    "label": "",
+    "value": ""
+   },
+   {
+    "ref": "e9",
+    "kind": "button",
+    "label": "Continue"
+   }
+  ],
+  "address": "/v/visitor-04/checkout/details",
+  "open": true,
+  "hash": "e51401a5eec2"
+ },
+ "earlier": [
+  {
+   "steps": [
+    {
+     "n": 10,
+     "at": "2026-12-26T10:47:47.089Z",
+     "action": {
+      "kind": "click",
+      "ref": "e9"
+     },
+     "label": "Continue",
+     "kind": "button",
+     "address": "/v/visitor-04/checkout/details",
+     "ok": true,
+     "error": null,
+     "changed": false,
+     "navigated": false,
+     "say": "Right, let's keep moving before my tea gets cold.",
+     "shot": "010.jpg"
+    },
+    {
+     "n": 11,
+     "at": "2026-12-26T10:47:48.389Z",
+     "action": {
+      "kind": "click",
+      "ref": "e9"
+     },
+     "label": "Continue",
+     "kind": "button",
+     "address": "/v/visitor-04/checkout/details",
+     "ok": true,
+     "error": null,
+     "changed": false,
+     "navigated": false,
+     "say": "Right, let's give that continue button another push.",
+     "shot": "011.jpg"
+    }
+   ],
+   "complaint": "I tried clicking the Continue button twice on the details page and nothing happened at all.",
+   "outcome": "stuck",
+   "finalShot": "012.jpg"
+  }
+ ]
+}

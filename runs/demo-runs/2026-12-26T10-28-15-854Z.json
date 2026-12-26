@@ -1,0 +1,276 @@
+{
+ "started": "2026-12-26T10:28:15.854Z",
+ "fixes": [
+  "phone",
+  "delivery",
+  "confirm"
+ ],
+ "phases": {
+  "first": {
+   "outcome": "stuck",
+   "text": "Stand-in: I pressed \"Continue\" twice and nothing changed on the screen.",
+   "shot": "202612261028-f878/012.jpg",
+   "evidence": [
+    {
+     "n": 8,
+     "shot": "202612261028-f878/008.jpg",
+     "what": "type Town = Snowbury",
+     "result": "page changed"
+    },
+    {
+     "n": 9,
+     "shot": "202612261028-f878/009.jpg",
+     "what": "type Postcode = SN0 1WY",
+     "result": "page changed"
+    },
+    {
+     "n": 10,
+     "shot": "202612261028-f878/010.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261028-f878/011.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    }
+   ],
+   "ms": 18114
+  },
+  "answer": {
+   "question": "What exactly happened when you pressed the button? What did you see on the page?",
+   "from": "standin",
+   "text": "I'm only the stand-in, not Doris, and I can't answer questions. What is on record: 11 steps, ending: Stand-in: I pressed \"Continue\" twice and nothing changed on the screen.."
+  },
+  "rewind": {
+   "text": "Rewound in 13.0s. New boot, same page: not quite, the page differs from her save. She replayed 5 step(s) on it."
+  },
+  "second": {
+   "outcome": "done",
+   "text": "Stand-in: the page says the order went through.",
+   "shot": "202612261028-f878/014.jpg",
+   "ms": 24032
+  }
+ },
+ "brain": "STAND-IN (not AI, not Doris)",
+ "vid": "visitor-02",
+ "visit": {
+  "id": "202612261028-f878",
+  "outcome": "done",
+  "steps": [
+   {
+    "n": 1,
+    "what": "click The Reindeer Disaster £34.00 View jumper",
+    "result": "new page",
+    "shot": "202612261028-f878/001.jpg"
+   },
+   {
+    "n": 2,
+    "what": "select Size",
+    "result": "changed",
+    "shot": "202612261028-f878/002.jpg"
+   },
+   {
+    "n": 3,
+    "what": "click Add to basket",
+    "result": "new page",
+    "shot": "202612261028-f878/003.jpg"
+   },
+   {
+    "n": 4,
+    "what": "click Checkout",
+    "result": "new page",
+    "shot": "202612261028-f878/004.jpg"
+   },
+   {
+    "n": 5,
+    "what": "type Full name",
+    "result": "changed",
+    "shot": "202612261028-f878/005.jpg"
+   },
+   {
+    "n": 6,
+    "what": "type Email",
+    "result": "changed",
+    "shot": "202612261028-f878/006.jpg"
+   },
+   {
+    "n": 7,
+    "what": "type Address",
+    "result": "changed",
+    "shot": "202612261028-f878/007.jpg"
+   },
+   {
+    "n": 8,
+    "what": "type Town",
+    "result": "changed",
+    "shot": "202612261028-f878/008.jpg"
+   },
+   {
+    "n": 9,
+    "what": "type Postcode",
+    "result": "changed",
+    "shot": "202612261028-f878/009.jpg"
+   },
+   {
+    "n": 10,
+    "what": "type Phone number (the courier texts you on the day)",
+    "result": "changed",
+    "shot": "202612261028-f878/010.jpg"
+   },
+   {
+    "n": 11,
+    "what": "click Continue",
+    "result": "new page",
+    "shot": "202612261028-f878/011.jpg"
+   },
+   {
+    "n": 12,
+    "what": "click Continue to review",
+    "result": "new page",
+    "shot": "202612261028-f878/012.jpg"
+   },
+   {
+    "n": 13,
+    "what": "click Place order",
+    "result": "changed",
+    "shot": "202612261028-f878/013.jpg"
+   }
+  ],
+  "saves": 5,
+  "rewinds": [
+   {
+    "to": "v10",
+    "ok": false,
+    "ms": 12979,
+    "bootBefore": "37475c83-060c-4298-a454-a39d0786a796",
+    "bootAfter": "5dbd3e32-c5da-4afd-a6dd-95126a9ec3bc",
+    "replayed": [
+     "Full name",
+     "Email",
+     "Address",
+     "Town",
+     "Postcode"
+    ],
+    "at": "2026-12-26T10:28:46.955Z",
+    "expected": "3eaa580cb40c",
+    "got": "68d604879604"
+   }
+  ]
+ },
+ "verdict": "PASS: stuck, explained, answered, rewound and got through",
+ "ms": 42155,
+ "messages": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:28:15.908Z",
+   "from": "you",
+   "text": "Hi Doris, please try my shop: http://127.0.0.1:8080/shop/v/visitor-02/"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:28:32.640Z",
+   "from": "standin",
+   "text": "Stand-in: I pressed \"Continue\" twice and nothing changed on the screen.",
+   "shot": "202612261028-f878/012.jpg",
+   "outcome": "stuck",
+   "evidence": [
+    {
+     "n": 8,
+     "shot": "202612261028-f878/008.jpg",
+     "what": "type Town = Snowbury",
+     "result": "page changed"
+    },
+    {
+     "n": 9,
+     "shot": "202612261028-f878/009.jpg",
+     "what": "type Postcode = SN0 1WY",
+     "result": "page changed"
+    },
+    {
+     "n": 10,
+     "shot": "202612261028-f878/010.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261028-f878/011.jpg",
+     "what": "click Continue",
+     "result": "nothing changed"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "at": "2026-12-26T10:28:32.640Z",
+   "from": "desk",
+   "text": "Ask Doris anything about it. When you have fixed the shop, tell her \"try again\"."
+  },
+  {
+   "n": 4,
+   "at": "2026-12-26T10:28:33.969Z",
+   "from": "you",
+   "text": "What exactly happened when you pressed the button? What did you see on the page?"
+  },
+  {
+   "n": 5,
+   "at": "2026-12-26T10:28:33.970Z",
+   "from": "standin",
+   "text": "I'm only the stand-in, not Doris, and I can't answer questions. What is on record: 11 steps, ending: Stand-in: I pressed \"Continue\" twice and nothing changed on the screen.."
+  },
+  {
+   "n": 6,
+   "at": "2026-12-26T10:28:33.975Z",
+   "from": "you",
+   "text": "I have fixed it. Try again please!"
+  },
+  {
+   "n": 7,
+   "at": "2026-12-26T10:28:33.976Z",
+   "from": "desk",
+   "text": "Rewinding Doris's whole computer to just before step 10 (\"Continue\")…"
+  },
+  {
+   "n": 8,
+   "at": "2026-12-26T10:28:46.956Z",
+   "from": "desk",
+   "text": "Rewound in 13.0s. New boot, same page: not quite, the page differs from her save. She replayed 5 step(s) on it."
+  },
+  {
+   "n": 9,
+   "at": "2026-12-26T10:28:57.751Z",
+   "from": "standin",
+   "text": "Stand-in: the page says the order went through.",
+   "shot": "202612261028-f878/014.jpg",
+   "outcome": "done",
+   "evidence": [
+    {
+     "n": 10,
+     "shot": "202612261028-f878/010.jpg",
+     "what": "type Phone number (the courier texts you on the day) = 07700 900123",
+     "result": "page changed"
+    },
+    {
+     "n": 11,
+     "shot": "202612261028-f878/011.jpg",
+     "what": "click Continue",
+     "result": "new page"
+    },
+    {
+     "n": 12,
+     "shot": "202612261028-f878/012.jpg",
+     "what": "click Continue to review",
+     "result": "new page"
+    },
+    {
+     "n": 13,
+     "shot": "202612261028-f878/013.jpg",
+     "what": "click Place order",
+     "result": "page changed"
+    }
+   ]
+  }
+ ]
+}

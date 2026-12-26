@@ -82,7 +82,11 @@ async function visit({ vid, url, goal, returning }) {
   const opened = await hands('/open', { url, profile: vid });
   if (!opened.ok) { visitRec.outcome = 'could not open'; storeVisit(visitRec); return say(vid, 'desk', `Doris couldn't open the shop: ${opened.error}`); }
   visitRec.firstScreen = { address: opened.look.address, text: opened.look.text.slice(0, 600) };
-  if (returning) { visitRec.rememberedHer = /welcome back/i.test(opened.look.text); storeVisit(visitRec); say(vid, 'desk', `Doris is back for a second visit, on a later day. The shop's first page ${visitRec.rememberedHer ? 'greets her by name: it remembers her' : 'does not greet her: it does not seem to remember her'}.`); }
+  if (returning) {
+    const prev = v.visits.slice(0, -1).map(loadVisit).filter(Boolean).at(-1);
+    const hours = prev ? (Date.now() - Date.parse(prev.started)) / 36e5 : null; visitRec.hoursSinceLast = hours;
+    const gap = hours === null ? 'her first visit is not on record' : hours >= 24 ? `${Math.floor(hours / 24)} day(s) after her last visit` : `${hours.toFixed(1)} hours after her last visit, the same day`;
+    visitRec.rememberedHer = /welcome back/i.test(opened.look.text); storeVisit(visitRec); say(vid, 'desk', `Doris is back for another visit, ${gap}. The shop's first page ${visitRec.rememberedHer ? 'greets her by name: it remembers her' : 'does not greet her: it does not seem to remember her'}.`); }
   await loop(visitRec, opened.look, LIMITS.stepsPerVisit);
 }
 

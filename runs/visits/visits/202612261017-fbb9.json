@@ -1,0 +1,63 @@
+{
+ "id": "202612261017-fbb9",
+ "vid": "visitor-11",
+ "started": "2026-12-26T10:17:19.600Z",
+ "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-11/",
+ "goal": "Buy one Christmas jumper (any one you like, in size M) and see your order confirmed.",
+ "returning": false,
+ "steps": [],
+ "saves": [],
+ "notes": [],
+ "rewinds": [],
+ "calls": [
+  {
+   "at": "2026-12-26T10:17:22.218Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"stuck\"},\"complaint\":\"Stand-in: none of my fixed rules matched anything on this page.\"}"
+  },
+  {
+   "at": "2026-12-26T10:17:22.642Z",
+   "by": "stand-in",
+   "question": "What exactly happened when you pressed the button? What did you see on the page?",
+   "reply": "I'm only the stand-in, not Doris, and I can't answer questions. What is on record: 0 steps, ending: Stand-in: none of my fixed rules matched anything on this page.."
+  }
+ ],
+ "outcome": "stuck",
+ "complaint": "Stand-in: none of my fixed rules matched anything on this page.",
+ "stuckStep": 0,
+ "finalShot": "001.jpg",
+ "lastLook": {
+  "title": "Jolly Jumpers | Jolly Jumpers",
+  "text": "Jolly Jumpers\nBasket (0)\nJolly Jumpers\n\nChristmas jumpers so loud your neighbours will hear them.\n\nThe Reindeer Disaster\n\n£34.00\n\nView jumper\nThe Sprout Sensation\n\n£29.00\n\nView jumper\nThe Tinsel Tornado\n\n£39.00\n\nView jumper\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.",
+  "elements": [
+   {
+    "ref": "e1",
+    "kind": "link",
+    "label": "Jolly Jumpers"
+   },
+   {
+    "ref": "e2",
+    "kind": "link",
+    "label": "Basket (0)"
+   },
+   {
+    "ref": "e3",
+    "kind": "link",
+    "label": "The Reindeer Disaster £34.00 View jumper"
+   },
+   {
+    "ref": "e4",
+    "kind": "link",
+    "label": "The Sprout Sensation £29.00 View jumper"
+   },
+   {
+    "ref": "e5",
+    "kind": "link",
+    "label": "The Tinsel Tornado £39.00 View jumper"
+   }
+  ],
+  "address": "/v/visitor-11/",
+  "open": true,
+  "hash": "7c3d1f289b0c"
+ }
+}

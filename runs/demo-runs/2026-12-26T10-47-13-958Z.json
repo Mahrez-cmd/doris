@@ -1,0 +1,33 @@
+{
+ "started": "2026-12-26T10:47:13.958Z",
+ "fixes": [
+  "phone",
+  "delivery",
+  "confirm"
+ ],
+ "phases": {
+  "first": {
+   "outcome": "other",
+   "text": "Doris's brain didn't answer: Gemini answered 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+   "ms": 6175
+  }
+ },
+ "brain": "Gemini (gemini-3.5-flash-lite) via Fly.io connector",
+ "vid": "visitor-09",
+ "verdict": "she did not get stuck the first time (Doris's brain didn't answer: Gemini answered 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n)",
+ "ms": 6176,
+ "messages": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:47:14.084Z",
+   "from": "you",
+   "text": "Hi Doris, please try my shop: http://127.0.0.1:8080/shop/v/visitor-09/"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:47:18.692Z",
+   "from": "desk",
+   "text": "Doris's brain didn't answer: Gemini answered 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  }
+ ]
+}

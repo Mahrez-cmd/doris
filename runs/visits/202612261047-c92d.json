@@ -1,0 +1,93 @@
+{
+ "id": "202612261047-c92d",
+ "vid": "visitor-12",
+ "started": "2026-12-26T10:47:20.228Z",
+ "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-12/",
+ "goal": "Buy one Christmas jumper (any one you like, in size M) and see your order confirmed.",
+ "returning": false,
+ "steps": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:47:22.508Z",
+   "action": {
+    "kind": "click",
+    "ref": "e3"
+   },
+   "label": "The Reindeer Disaster £34.00 View jumper",
+   "kind": "link",
+   "address": "/v/visitor-12/",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": true,
+   "say": "Right, let's find myself a proper blinding Christmas jumper.",
+   "shot": "001.jpg"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:47:23.909Z",
+   "action": {
+    "kind": "select",
+    "ref": "e3",
+    "text": "M"
+   },
+   "label": "Size",
+   "kind": "dropdown",
+   "address": "/v/visitor-12/p/reindeer-disaster",
+   "ok": true,
+   "error": null,
+   "changed": true,
+   "navigated": false,
+   "say": "Right, let's get a medium sorted before they sell out.",
+   "shot": "002.jpg"
+  }
+ ],
+ "saves": [],
+ "notes": [],
+ "rewinds": [],
+ "calls": [
+  {
+   "at": "2026-12-26T10:47:21.769Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 680,
+   "usage": {
+    "promptTokenCount": 762,
+    "candidatesTokenCount": 61,
+    "totalTokenCount": 823,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 762
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Your steps so far:\n(none yet)\n\nYou have 30 steps left for this visit.\n\nThe screen now:\nAddress: /\nTitle: Jolly Jumpers | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (0)\nJolly Jumpers\n\nChristmas jumpers so loud your neighbours will hear them.\n\nThe Reindeer Disaster\n\n£34.00\n\nView jumper\nThe Sprout Sensation\n\n£29.00\n\nView jumper\nThe Tinsel Tornado\n\n£39.00\n\nView jumper\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (0)\"\ne3 link \"The Reindeer Disaster £34.00 View jumper\"\ne4 link \"The Sprout Sensation £29.00 View jumper\"\ne5 link \"The Tinsel Tornado £39.00 View jumper\"",
+   "reply": "{\n  \"say\": \"Right, let's find myself a proper blinding Christmas jumper.\",\n  \"action\": {\n    \"kind\": \"click\",\n    \"ref\": \"e3\"\n  },\n  \"complaint\": \"\",\n    \"noticed\": \"\"\n}"
+  },
+  {
+   "at": "2026-12-26T10:47:23.263Z",
+   "by": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 714,
+   "usage": {
+    "promptTokenCount": 760,
+    "candidatesTokenCount": 70,
+    "totalTokenCount": 830,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 760
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "prompt": "Your steps so far:\n1. clicked \"The Reindeer Disaster £34.00 View jumper\" on /: a new page opened\n\nYou have 29 steps left for this visit.\n\nThe screen now:\nAddress: /p/reindeer-disaster\nTitle: The Reindeer Disaster | Jolly Jumpers\nVisible text:\nJolly Jumpers\nBasket (0)\nThe Reindeer Disaster\n\n£34.00\n\nKnitted by someone who has heard of reindeer but never seen one. Antlers: plentiful.\n\nSize \nChoose a size\nS\nM\nL\nXL\n\nAdd to basket\n\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.\n\nThings you can use:\ne1 link \"Jolly Jumpers\"\ne2 link \"Basket (0)\"\ne3 dropdown \"Size\" value=\"Choose a size\" options=[\"Choose a size\",\"S\",\"M\",\"L\",\"XL\"]\ne4 button \"Add to basket\"",
+   "reply": "{\n  \"say\": \"Right, let's get a medium sorted before they sell out.\",\n  \"action\": {\n    \"kind\": \"select\",\n    \"ref\": \"e3\",\n    \"text\": \"M\"\n  },\n  \"complaint\": \"\",\n  \"noticed\": \"\"\n}"
+  }
+ ],
+ "outcome": "brain error",
+ "complaint": null,
+ "stuckStep": null
+}

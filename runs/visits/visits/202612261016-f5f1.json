@@ -1,0 +1,712 @@
+{
+ "id": "202612261016-f5f1",
+ "vid": "visitor-07",
+ "started": "2026-12-26T10:16:09.678Z",
+ "url": "http://shop--doris-front-desk.sprite.internal/v/visitor-07/",
+ "goal": "Buy one Christmas jumper (any one you like, in size M) and see your order confirmed.",
+ "returning": false,
+ "steps": [
+  {
+   "n": 1,
+   "at": "2026-12-26T10:16:13.554Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "001.jpg"
+  },
+  {
+   "n": 2,
+   "at": "2026-12-26T10:16:14.283Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "002.jpg"
+  },
+  {
+   "n": 3,
+   "at": "2026-12-26T10:16:15.014Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "003.jpg"
+  },
+  {
+   "n": 4,
+   "at": "2026-12-26T10:16:15.748Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "004.jpg"
+  },
+  {
+   "n": 5,
+   "at": "2026-12-26T10:16:16.483Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "005.jpg"
+  },
+  {
+   "n": 6,
+   "at": "2026-12-26T10:16:17.214Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "006.jpg"
+  },
+  {
+   "n": 7,
+   "at": "2026-12-26T10:16:17.947Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "007.jpg"
+  },
+  {
+   "n": 8,
+   "at": "2026-12-26T10:16:18.694Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "008.jpg"
+  },
+  {
+   "n": 9,
+   "at": "2026-12-26T10:16:19.432Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "009.jpg"
+  },
+  {
+   "n": 10,
+   "at": "2026-12-26T10:16:20.165Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "010.jpg"
+  },
+  {
+   "n": 11,
+   "at": "2026-12-26T10:16:20.897Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "011.jpg"
+  },
+  {
+   "n": 12,
+   "at": "2026-12-26T10:16:21.613Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "012.jpg"
+  },
+  {
+   "n": 13,
+   "at": "2026-12-26T10:16:22.347Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "013.jpg"
+  },
+  {
+   "n": 14,
+   "at": "2026-12-26T10:16:23.080Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "014.jpg"
+  },
+  {
+   "n": 15,
+   "at": "2026-12-26T10:16:23.799Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "015.jpg"
+  },
+  {
+   "n": 16,
+   "at": "2026-12-26T10:16:24.532Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "016.jpg"
+  },
+  {
+   "n": 17,
+   "at": "2026-12-26T10:16:25.265Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "017.jpg"
+  },
+  {
+   "n": 18,
+   "at": "2026-12-26T10:16:25.999Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "018.jpg"
+  },
+  {
+   "n": 19,
+   "at": "2026-12-26T10:16:26.731Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "019.jpg"
+  },
+  {
+   "n": 20,
+   "at": "2026-12-26T10:16:27.463Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "020.jpg"
+  },
+  {
+   "n": 21,
+   "at": "2026-12-26T10:16:28.199Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "021.jpg"
+  },
+  {
+   "n": 22,
+   "at": "2026-12-26T10:16:28.930Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "022.jpg"
+  },
+  {
+   "n": 23,
+   "at": "2026-12-26T10:16:29.648Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "023.jpg"
+  },
+  {
+   "n": 24,
+   "at": "2026-12-26T10:16:30.382Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "024.jpg"
+  },
+  {
+   "n": 25,
+   "at": "2026-12-26T10:16:31.120Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "025.jpg"
+  },
+  {
+   "n": 26,
+   "at": "2026-12-26T10:16:31.853Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "026.jpg"
+  },
+  {
+   "n": 27,
+   "at": "2026-12-26T10:16:32.584Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "027.jpg"
+  },
+  {
+   "n": 28,
+   "at": "2026-12-26T10:16:33.314Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "028.jpg"
+  },
+  {
+   "n": 29,
+   "at": "2026-12-26T10:16:34.046Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "029.jpg"
+  },
+  {
+   "n": 30,
+   "at": "2026-12-26T10:16:34.782Z",
+   "action": {
+    "kind": "click",
+    "ref": "e1"
+   },
+   "label": "Jolly Jumpers",
+   "kind": "link",
+   "address": "/v/visitor-07/",
+   "ok": true,
+   "error": null,
+   "changed": false,
+   "navigated": true,
+   "say": "",
+   "shot": "030.jpg"
+  }
+ ],
+ "saves": [],
+ "notes": [],
+ "rewinds": [],
+ "calls": [
+  {
+   "at": "2026-12-26T10:16:12.854Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:13.596Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:14.323Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:15.052Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:15.786Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:16.519Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:17.249Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:17.986Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:18.735Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:19.472Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:20.203Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:20.934Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:21.650Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:22.383Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:23.117Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:23.836Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:24.568Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:25.303Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:26.037Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:26.767Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:27.503Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:28.234Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:28.965Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:29.683Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:30.424Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:31.160Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:31.896Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:32.619Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:33.354Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  },
+  {
+   "at": "2026-12-26T10:16:34.084Z",
+   "by": "stand-in",
+   "reply": "{\"say\":\"\",\"action\":{\"kind\":\"click\",\"ref\":\"e1\"}}"
+  }
+ ],
+ "outcome": "out of steps",
+ "complaint": null,
+ "stuckStep": null,
+ "lastLook": {
+  "title": "Jolly Jumpers | Jolly Jumpers",
+  "text": "Jolly Jumpers\nBasket (0)\nJolly Jumpers\n\nChristmas jumpers so loud your neighbours will hear them.\n\nThe Reindeer Disaster\n\n£34.00\n\nView jumper\nThe Sprout Sensation\n\n£29.00\n\nView jumper\nThe Tinsel Tornado\n\n£39.00\n\nView jumper\nJolly Jumpers is a pretend shop for testing. Nothing here is for sale.",
+  "elements": [
+   {
+    "ref": "e1",
+    "kind": "link",
+    "label": "Jolly Jumpers"
+   },
+   {
+    "ref": "e2",
+    "kind": "link",
+    "label": "Basket (0)"
+   },
+   {
+    "ref": "e3",
+    "kind": "link",
+    "label": "The Reindeer Disaster £34.00 View jumper"
+   },
+   {
+    "ref": "e4",
+    "kind": "link",
+    "label": "The Sprout Sensation £29.00 View jumper"
+   },
+   {
+    "ref": "e5",
+    "kind": "link",
+    "label": "The Tinsel Tornado £39.00 View jumper"
+   }
+  ],
+  "address": "/v/visitor-07/",
+  "open": true,
+  "hash": "90c5adf7bef3"
+ }
+}

@@ -26,10 +26,9 @@ async function folder(base, name, parent) {
   if (made.status === 409 && clash) return clash;
   throw new Error(`Box folder ${name}: ${made.status} ${made.text.slice(0, 200)}`);
 }
-// Box takes uploads at a separate upload address. Through the connector that may be the same gateway
-// under /upload, or the plain path: try both, and stop at the first real error.
+// Box takes uploads at its own upload address; the connector serves it at /upload/files/content.
 async function upload(base, parent, name, data, type) {
-  for (const p of ['/upload/2.0/files/content', '/2.0/files/content']) {
+  for (const p of ['/upload/files/content']) {
     const fd = new FormData();
     fd.append('attributes', JSON.stringify({ name, parent: { id: parent } }));
     fd.append('file', new Blob([data], { type }), name);
