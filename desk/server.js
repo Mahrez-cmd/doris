@@ -13,6 +13,9 @@ const SHOP_INTERNAL = process.env.DORIS_SHOP || 'http://shop--doris-front-desk.s
 const LIMITS = { stepsPerVisit: Number(process.env.DORIS_STEPS || 30), stepsPerRetry: 20, visitsPerDay: Number(process.env.DORIS_DAILY || 40) };
 for (const d of ['visitors', 'visits', 'shots']) fs.mkdirSync(path.join(DATA, d), { recursive: true });
 const shop = createShop({ dataDir: DATA });
+const REVISIT_TOKEN_FILE = path.join(DATA, 'revisit-token');
+if (!fs.existsSync(REVISIT_TOKEN_FILE)) fs.writeFileSync(REVISIT_TOKEN_FILE, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
+const REVISIT_TOKEN = fs.readFileSync(REVISIT_TOKEN_FILE, 'utf8').trim();
 
 // ---------- small stores ----------
 const jread = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
@@ -39,9 +42,10 @@ async function hands(route, body, timeout = 120000) {
   const j = await r.json().catch(() => ({ ok: false, error: `the computer answered ${r.status}` }));
   return j;
 }
-async function shot(visit, n) {
+async function shot(visit) {
   const r = await hands('/shot', {}).catch(e => ({ ok: false, error: e.message }));
   if (!r.ok) return null;
+  const n = visit.shotCount = (visit.shotCount || 0) + 1;
   const dir = path.join(DATA, 'shots', visit.id); fs.mkdirSync(dir, { recursive: true });
   const name = `${String(n).padStart(3, '0')}.jpg`; fs.writeFileSync(path.join(dir, name), Buffer.from(r.jpeg, 'base64'));
   return { name, jpeg: r.jpeg };
@@ -77,6 +81,8 @@ async function visit({ vid, url, goal, returning }) {
   v.visits.push(id); saveVisitor(v); storeVisit(visitRec);
   const opened = await hands('/open', { url, profile: vid });
   if (!opened.ok) { visitRec.outcome = 'could not open'; storeVisit(visitRec); return say(vid, 'desk', `Doris couldn't open the shop: ${opened.error}`); }
+  visitRec.firstScreen = { address: opened.look.address, text: opened.look.text.slice(0, 600) };
+  if (returning) { visitRec.rememberedHer = /welcome back/i.test(opened.look.text); storeVisit(visitRec); say(vid, 'desk', `Doris is back for a second visit, on a later day. The shop's first page ${visitRec.rememberedHer ? 'greets her by name: it remembers her' : 'does not greet her: it does not seem to remember her'}.`); }
   await loop(visitRec, opened.look, LIMITS.stepsPerVisit);
 }
 
@@ -87,11 +93,30 @@ async function loop(visitRec, look, budget) {
     try { d = await brain.decide({ look, steps: visitRec.steps, notes: visitRec.notes, goal: visitRec.goal, left: budget - used }); }
     catch (e) { visitRec.outcome = 'brain error'; storeVisit(visitRec); return say(vid, 'desk', `Doris's brain didn't answer: ${e.message}`); }
     const from = d.by === 'stand-in' ? 'standin' : 'doris';
-    visitRec.calls.push({ at: new Date().toISOString(), by: d.by, model: d.model, ms: d.ms, usage: d.usage, prompt: d.prompt, reply: d.reply || JSON.stringify({ say: d.say, action: d.action, complaint: d.complaint }) });
+    visitRec.calls.push({ at: new Date().toISOString(), by: d.by, model: d.model, ms: d.ms, tries: d.tries, usage: d.usage, prompt: d.prompt, reply: d.reply || JSON.stringify({ say: d.say, action: d.action, complaint: d.complaint }) });
     if (d.noticed) { visitRec.notes.push(`On ${look.address.replace(/^\/v\/[\w-]+/, '') || '/'}: ${d.noticed}`); }
     const kind = d.action?.kind;
+    if (kind === 'done') {   // she may only say so if the words she quotes as proof are really on the screen
+      const norm = t => String(t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const proof = norm(d.evidence);
+      if (proof.length < 6 || !norm(look.text).includes(proof)) {
+        visitRec.refusedDone = (visitRec.refusedDone || 0) + 1;
+        visitRec.notes.push(`You said your order was confirmed, but the words you gave as proof (${JSON.stringify(d.evidence || '')}) are not on the screen. Look at the screen again before deciding.`);
+        visitRec.steps.push({ n: visitRec.steps.length + 1, at: new Date().toISOString(), action: { kind: 'done' }, label: null, address: look.address, error: 'the proof she quoted is not on the screen', changed: false, navigated: false, say: d.say || '' });
+        storeVisit(visitRec); used++; continue;
+      }
+      visitRec.proof = d.evidence;
+    }
+    if (kind === 'wait') {
+      await new Promise(ok => setTimeout(ok, 3000));
+      const r = await hands('/look', {}); const changed = r.look && r.look.hash !== look.hash;
+      const step = { n: visitRec.steps.length + 1, at: new Date().toISOString(), action: { kind: 'wait' }, label: null, address: look.address, ok: !!r.ok, error: r.error || null, changed: !!changed, navigated: false, say: d.say || '' };
+      if (d.say) say(vid, from, d.say);
+      const s = await shot(visitRec); step.shot = s?.name || null; visitRec.steps.push(step); storeVisit(visitRec); used++;
+      if (r.look) look = r.look; continue;
+    }
     if (kind === 'done' || kind === 'stuck') {
-      const s = await shot(visitRec, visitRec.steps.length + 1);
+      const s = await shot(visitRec);
       visitRec.outcome = kind; visitRec.finalShot = s?.name || null; visitRec.lastLook = look;
       if (kind === 'stuck') { visitRec.complaint = d.complaint || d.say || 'I got stuck.'; visitRec.stuckStep = visitRec.steps.length; }
       storeVisit(visitRec);
@@ -100,7 +125,9 @@ async function loop(visitRec, look, budget) {
       else say(vid, 'desk', 'Ask Doris anything about it. When you have fixed the shop, tell her "try again".');
       return;
     }
-    if (d.say) say(vid, from, d.say);
+    // Every remark is kept in the record; the chat shows one when something happened: a new page, a surprise, or trouble.
+    const lastStep = visitRec.steps.at(-1);
+    if (d.say && (d.noticed || !lastStep || lastStep.navigated || lastStep.error || (!lastStep.changed && lastStep.action.kind === 'click'))) say(vid, from, d.say);
     const el = label(look, d.action?.ref);
     if (!el) { visitRec.steps.push({ n: visitRec.steps.length + 1, action: d.action, label: null, address: look.address, error: `there is no ${d.action?.ref} on the screen`, changed: false, navigated: false }); used++; storeVisit(visitRec); continue; }
     if (kind === 'click' && isSend(el)) {
@@ -118,7 +145,7 @@ async function loop(visitRec, look, budget) {
     }
     const r = await hands('/act', { kind, ref: d.action.ref, text: d.action.text });
     const step = { n: visitRec.steps.length + 1, at: new Date().toISOString(), action: d.action, label: el.label, kind: el.kind, address: look.address, ok: !!r.ok, error: r.error || null, changed: !!r.changed, navigated: !!r.navigated, say: d.say || '' };
-    const s = await shot(visitRec, step.n); step.shot = s?.name || null;
+    const s = await shot(visitRec); step.shot = s?.name || null;
     visitRec.steps.push(step); storeVisit(visitRec); used++;
     if (r.look) look = r.look;
   }
@@ -219,6 +246,13 @@ http.createServer(async (req, res) => {
     const shotm = url.pathname.match(/^\/api\/shot\/([\w-]+)\/(\d{3}\.jpg)$/);
     if (shotm) { const vr = loadVisit(shotm[1]); if (!vr || vr.vid !== vid) return json(res, 404, { error: 'not yours' }); const f = path.join(DATA, 'shots', shotm[1], shotm[2]); if (!fs.existsSync(f)) return json(res, 404, {}); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' }); return fs.createReadStream(f).pipe(res); }
     if (url.pathname === '/health') return json(res, 200, { ok: true });
+    if (url.pathname === '/api/revisit' && req.method === 'POST') {   // used by the scheduled automation on this machine
+      const given = String(req.headers['x-revisit-token'] || '');
+      if (given.length !== REVISIT_TOKEN.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(REVISIT_TOKEN))) return json(res, 403, { error: 'no' });
+      const b = JSON.parse(await body(req) || '{}'); if (!/^[a-f0-9]{16}$/.test(b.vid || '')) return json(res, 400, { error: 'which visitor?' });
+      enqueue({ kind: 'visit', vid: b.vid, url: `${SHOP_INTERNAL}/v/${b.vid}/`, goal: brain.RETURN_GOAL, returning: true });
+      return json(res, 200, { ok: true, queued: true });
+    }
     json(res, 404, { error: 'not found' });
   } catch (e) { console.error(e); try { json(res, 500, { error: e.message }); } catch {} }
 }).listen(Number(process.env.PORT || 8080), () => console.log('front desk on', process.env.PORT || 8080));
