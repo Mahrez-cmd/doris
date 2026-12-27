@@ -6,7 +6,9 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const files = require('./page-files'), { doris } = require('./doris'), EXAMPLE = require('./page/example');
 const HOST = 'snipandstyle.example', CODE = 'doris-7f0049252df55c67fc64', KEY = '4a4e48de4f';
-const now = () => Date.now(), iso = (ms = 0) => new Date(now() + ms).toISOString(), MIN = 6e4, H = 36e5, D = 864e5;
+// The pretend desk has its own clock: half past two today. A still scene stands at that minute, so asking twice gives the same answer; the live one ticks on.
+const HALF_TWO = new Date().setHours(14, 30, 0, 0), BOOT = Date.now(); let ticking = false;
+const now = () => HALF_TWO + (ticking ? Date.now() - BOOT : 0), iso = (ms = 0) => new Date(now() + ms).toISOString(), MIN = 6e4, H = 36e5, D = 864e5;
 const morning = n => { const d = new Date(now() + n * D); d.setHours(6, 2, 10, 0); return d.toISOString(); };
 let port = 0; const base = () => `http://localhost:${port}`;
 const pic = n => `/page/v/p-${n}.webp`;
@@ -67,7 +69,7 @@ const SCENES = {
 // ---------- the live scene: one visitor's path, about twenty times as fast ----------
 const lives = new Map(), LIVE_SPEED = Number(process.env.PAGE_SPEED || 20);
 function live(id) { if (!lives.has(id)) lives.set(id, { messages: [], used: 0, code: false, test: null, busy: null, care: null, demo: null, fixed: [] }); return lives.get(id); }
-const put = (L, m) => L.messages.push({ n: L.messages.length + 1, at: iso(), ...m }), later = (s, f) => setTimeout(f, s * 1000 / LIVE_SPEED);
+const put = (L, m) => L.messages.push({ n: L.messages.length + 1, at: iso(), ...m }), later = (s, f) => setTimeout(() => { ticking = true; f(); }, s * 1000 / LIVE_SPEED);
 function liveTest(L, kind) {
   L.busy = 'you'; L.job = { kind, host: HOST, demo: false, started: iso(), doing: { what: 'look' } }; put(L, kind === 'test' ? T.began : T.again); if (kind === 'recheck') put(L, T.memory);
   const order = kind === 'test' ? [['normal'], ['empty', 1], ['email', 1], ['long', 1], ['accents', 1], ['twice'], ['empty', 1, 1], ['email', 1, 1], ['long', 1, 1], ['accents', 1, 1]] : [['normal'], ['empty'], ['email'], ['accents', 1], ['accents', 1, 1]]; let t = 22; later(t, () => { put(L, T.save); L.job.doing = { what: 'try', try: 'normal' }; });
@@ -90,10 +92,11 @@ function start(p) {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x'), jar = Object.fromEntries((req.headers.cookie || '').split(/;\s*/).map(c => c.split('='))), json = (o, code = 200) => files.send(req, res, code, 'application/json', JSON.stringify(o), { 'cache-control': 'no-store' });
     if (files.serve(req, res, url.pathname)) return;
+    const mine = () => { ticking = jar.scene === 'live'; res.setHeader('date', new Date(now()).toUTCString()); }; mine();
     if (url.pathname === '/') { const s = url.searchParams.get('scene') || jar.scene || 'start', sc = SCENES[s]?.() || {}; res.setHeader('set-cookie', [`scene=${s}; Path=/`, ...(s === 'live' && (url.searchParams.has('scene') || !jar.live) ? [`live=${Math.random().toString(36).slice(2)}; Path=/`] : [])]); if (url.searchParams.has('scene') && !url.searchParams.has('here')) { res.writeHead(302, { location: '/' + (sc.hash ? '#' + sc.hash : '') }); return res.end(); } return files.send(req, res, 200, 'text/html; charset=utf-8', PAGE()); }
     const L = jar.scene === 'live' ? live(jar.live) : null, s = L ? liveScene(L) : (SCENES[jar.scene] || SCENES.start)();
     if (url.pathname === '/api/recheck' && process.env.PAGE_OLD_DESK) return json({ error: 'not found' }, 404);
-    if (req.method === 'POST') { let d = ''; for await (const c of req) d += c; if (L && /keeper$/.test(url.pathname)) { const f = new URLSearchParams(d); if (f.get('verify')) L.code = true; if (f.get('fix')) L.fixed.push(f.get('fix')); return files.send(req, res, 200, 'text/html', '<p>saved</p>'); } if (L) { livePost(L, url.pathname, JSON.parse(d || '{}')); } return json({ ok: true }); }
+    if (req.method === 'POST') { let d = ''; for await (const c of req) d += c; mine(); if (L && /keeper$/.test(url.pathname)) { const f = new URLSearchParams(d); if (f.get('verify')) L.code = true; if (f.get('fix')) L.fixed.push(f.get('fix')); return files.send(req, res, 200, 'text/html', '<p>saved</p>'); } if (L) { livePost(L, url.pathname, JSON.parse(d || '{}')); } return json({ ok: true }); }
     if (url.pathname === '/api/state') {
       const all = (s.messages || []).map((m, i) => ({ n: i + 1, at: m.at || iso(-10 * MIN + i * 1000), ...m })), after = Number(url.searchParams.get('after') || 0);
       return json({ vid: 'x', shopUrl: '/shop/v/x/', messages: all.filter(m => m.n > after), fixes: { name: false, price: false, done: true }, fixNames: FIXES, busy: s.busy || null, queue: s.queue || 0, brain: 'Gemini (gemini-3.5-flash-lite) via Fly.io connector', limits: { stepsPerVisit: 30, visitsPerDay: 40, testsPerDay: 8, testsPerVisitor: 3 }, today: 2, tests: { all: 2, mine: 0 }, siteTest: !!s.test, sampleSite: { url: `${base()}/s/${KEY}/`, owner: '/site/v/x/keeper' }, phase: s.busy === 'you' ? 'shopping' : null, knit: s.knit || null, box: true, voice: true, visit: s.visit || null,

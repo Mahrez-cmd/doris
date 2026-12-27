@@ -78,7 +78,7 @@ function offer() {
 // ---------- her mornings ----------
 const MOOD = {
   well: { icon: 'well', tone: 'fine', word: 'Quiet' }, mended: { icon: 'mended', tone: 'fine', word: 'Fixed' }, first: { icon: 'first', tone: 'fine', word: 'First' }, new: { icon: 'moth', tone: 'bad', word: 'New' },
-  down: { icon: 'down', tone: 'bad', word: 'No answer' }, 'turned away': { icon: 'away', tone: 'odd', word: 'Kept out' }, 'no code': { icon: 'code', tone: 'odd', word: 'No code' }, 'my fault': { icon: 'fault', tone: 'odd', word: 'Her fault' },
+  down: { icon: 'down', tone: 'bad', word: 'No reply' }, 'turned away': { icon: 'away', tone: 'odd', word: 'Kept out' }, 'no code': { icon: 'code', tone: 'odd', word: 'No code' }, 'my fault': { icon: 'fault', tone: 'odd', word: 'Her fault' },
 };
 const mood = d => MOOD[d.mood] || MOOD.well;
 // seven squares: her last mornings, then empty ones for the mornings to come

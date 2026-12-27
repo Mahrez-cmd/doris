@@ -67,24 +67,27 @@ const Wool = (() => {
   };
   // knitted: how many squares are done (2.5 is halfway through the third). With needles, a long scarf slides along so
   // that the needles stay in view. t: seconds, for the needles' movement; leave it at 0 for people who want less of it.
-  function draw(canvas, squares, knitted, { t = 0, needles = true } = {}) {
+  function draw(canvas, squares, knitted, { t = 0, needles = true, at = null } = {}) {
     const W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
     const x = canvas.getContext('2d'); if (!x) return;
     const dpr = Math.min(2, devicePixelRatio || 1); if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
     const front = Math.max(0, knitted) * LONG * ACROSS, h = (H - (needles ? 46 : 12)) / ACROSS, w = h * .9, col = colourOf(squares);
     const full = Math.floor(front / ACROSS), part = Math.floor(front % ACROSS), down = full % 2 === 0, len = (full + 1) * w;
-    const ox = needles ? Math.min(18, W * .74 - len) : 0, oy = needles ? 24 : 4, X = r => ox + r * w, Y = c => oy + c * h;
+    const ox = !needles ? 0 : at ? at - len : Math.min(18, W * .74 - len), oy = needles ? 24 : 4, X = r => ox + r * w, Y = c => oy + c * h;
     const has = (r, c) => r < full || (r === full && (down ? c < part : c >= ACROSS - part)), sh = Math.max(1, Math.round(h * dpr)), sw = Math.max(1, Math.round(w * dpr));
     if (full > 0) { x.fillStyle = 'rgba(20,6,28,.35)'; x.fillRect(X(0), oy + 6, full * w + 4, ACROSS * h + 4); x.fillStyle = INK; x.fillRect(X(0), oy, full * w, ACROSS * h); }
     for (let r = Math.max(0, Math.floor(-ox / w) - 2); r <= Math.min(full, Math.ceil((W - ox) / w)); r++) for (let c = 0; c < ACROSS; c++) if (has(r, c)) { const s = stitch(col(r, c), sw, sh); x.drawImage(s, X(r) - w * .2, Y(c) - h * .1, s.width * w / sw, s.height * h / sh); }
     // a gold thread down the first edge: the knot her computer goes back to
     { const pts = []; for (let i = -1; i <= ACROSS * 2 + 1; i++) pts.push([X(0) + w * .4 + (i % 2 ? 1 : -1) * w * .3, oy + i * h / 2]); yarn(x, pts, C.gold, h * .3); }
     if (!needles) return;
+    canvas.dataset.front = Math.round(X(full + 1));   // where the knitting has got to, for the page test
     const ex = X(full + 1) + w * .3, by = down ? Y(part) : Y(ACROSS - part), swing = Math.sin(t * 9) * .07;
     for (let c = 0; c < ACROSS; c++) { const r = has(full, c) ? full : full - 1; if (r < 0) continue; const e = X(r + 1); yarn(x, [[e - w * .2, Y(c + .16)], [e + w * .7, Y(c + .1)], [e + w, Y(c + .5)], [e + w * .7, Y(c + .9)], [e - w * .2, Y(c + .84)]], col(r, c), h * .28); }
     for (const [s, k] of [[-1, '#DCE4F2'], [1, C.gold]]) { x.save(); x.translate(ex, by); x.rotate(s * (.42 + swing)); x.beginPath(); x.roundRect(-3.5, s < 0 ? -H * .62 : -H * .3, 7, H * .92, 4); x.fillStyle = k; x.fill(); x.lineWidth = 2.5; x.strokeStyle = INK; x.stroke(); x.beginPath(); x.arc(0, s < 0 ? -H * .62 : H * .62, 7, 0, 7); x.fill(); x.stroke(); x.restore(); }
-    const pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push([ex + u * (W - ex + 60), by + Math.sin(u * 3.1) * H * .3 + Math.sin(u * 7 - t * 4) * 6 * u]); } yarn(x, pts, C.pink, h * .36);
+    // the wool runs on to a ball under her arm, or off the side of the screen
+    if (at) { const R = h * 1.8, bx = ex + R * 1.5, by2 = H - R - 6, pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push([ex + u * (bx - R * .7 - ex), by + u * (by2 - by) + Math.sin(u * 3.1) * Math.min(14, H - 12 - Math.max(by, by2))]); } yarn(x, pts, C.pink, h * .36); x.save(); x.translate(bx, by2); x.rotate(-t * .25); x.beginPath(); x.arc(0, 0, R, 0, 7); x.fillStyle = C.pink; x.fill(); x.clip(); x.lineWidth = 2; x.strokeStyle = dark(C.pink, .45); for (const [px, py] of [[-R, -R], [R, -R * .4], [-R * .3, R * 1.1]]) for (let r = R * .5; r < R * 2.1; r += R * .3) { x.beginPath(); x.arc(px, py, r, 0, 7); x.stroke(); } x.restore(); x.beginPath(); x.arc(bx, by2, R, 0, 7); x.lineWidth = 2.5; x.strokeStyle = INK; x.stroke(); return; }
+    const sag = Math.max(6, Math.min(H * .3, H - 16 - by)), pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push([ex + u * (W - ex + 60), by + Math.sin(u * 3.1) * sag + Math.sin(u * 7 - t * 4) * 6 * u]); } yarn(x, pts, C.pink, h * .36);
   }
   // a finished strip that fills its box's width: sets the box's height and keeps up when the box changes size
   function strip(canvas, squares, max = 230) {

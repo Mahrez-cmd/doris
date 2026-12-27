@@ -127,7 +127,7 @@ addEventListener('resize', () => phones());
 
 // ---------- while she works: the scarf, the clock and what she's doing ----------
 const age = iso => Math.max(0, (Api.now() - Date.parse(iso)) / 1000), nearly = (t, usual) => .94 * (1 - Math.exp(-1.6 * t / usual));   // gets close, never says done before it is
-let ticking = null, scarfKey = '';
+let ticking = null;
 function tick() {
   const at = place(), test = at === 'testing' || at === 'checking', visit = at === 'watch' && M.house?.demo && !M.house.demo.done;
   if (test) testTick(); if (visit) visitTick();
@@ -152,7 +152,9 @@ function visitTick() {
 }
 function knitting(squares, done, t) {
   const c = $('#scarf'); if (!c) return; const still = calm.matches; if (still) done = Math.floor(done) + (done % 1 ? .5 : 0);   // less movement asked for: the square she's on stays half knitted until it's done
-  const k = JSON.stringify(squares) + done + c.clientWidth; if (still && k === scarfKey) return; scarfKey = k; Wool.draw(c, squares, done, { t: still ? 0 : t });
+  // where she stands beside it, the scarf ends at her sleeve and grows away from her; where she's below it, it grows across the screen
+  const box = c.getBoundingClientRect(), her = $('.knitter img')?.getBoundingClientRect(), at = her?.width && her.top < box.top && her.bottom > box.bottom ? her.left - box.left + her.width * .2 : null;
+  const k = JSON.stringify(squares) + [done, c.clientWidth, at]; if (still && c.shows === k) return; c.shows = k; Wool.draw(c, squares, done, { t: still ? 0 : t, at });   // kept on the canvas itself: a screen drawn again gets a new one
 }
 
 // ---------- the conversation ----------
