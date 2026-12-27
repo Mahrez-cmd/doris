@@ -415,6 +415,10 @@ http.createServer(async (req, res) => {
       const b = JSON.parse(await body(req) || '{}'); C.came(vid);
       return json(res, 200, await ({ take: () => C.take(vid), stop: () => C.stop(vid, b.forget === true), go: () => C.go(vid), leave: () => C.leave(vid, String(b.key || ''), b.on !== false), seen: () => C.seen(vid), full: () => ({ ok: T.full(vid, C.care(vid)) }) })[caring[1]]());
     }
+    if (url.pathname === '/api/recheck' && req.method === 'POST') {   // the page's own "Check again": always means their last test, also when she has been to the jumper shop since (typed, the same words would then be taken for a question)
+      if (!visitor(vid).lastTest) return json(res, 400, { error: 'There’s no test to check again yet.' });
+      C.came(vid); say(vid, 'you', 'I’ve fixed it, check again please!'); T.recheck(vid); return json(res, 200, { ok: true });
+    }
     if (url.pathname === '/api/morning-demo' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); return json(res, 200, C.demo(vid, b.what)); }   // a judge's one press: something breaks on our sample site, and she goes round
     const pm = url.pathname.match(/^\/api\/care\/pic\/(l-[a-f0-9]{16})\/(\d-(?:now|before)\.jpg)$/);
     if (pm) { const f = C.pic(vid, pm[1], pm[2]); if (!f) return json(res, 404, { error: 'not yours' }); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' }); return fs.createReadStream(f).pipe(res); }
