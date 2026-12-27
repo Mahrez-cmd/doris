@@ -16,7 +16,7 @@ const hands = async (p, body, ms = 180000) => { const r = await fetch(HANDS + p,
   console.log('\nPROBLEMS (seen again from the same save):'); for (const p of out.problems) console.log(` - [${p.severity}] ${p.what}  (seen ${p.seen} of ${p.tries})`);
   console.log('NOT REPEATED:', JSON.stringify(out.notRepeated.map(p => p.what)));
   console.log('FINE:', out.fine.map(f => f.title).join('; '));
-  for (const r of out.results) console.log(`  try ${r.n} ${r.try}${r.again ? ' (again)' : ''}: confirmed=${r.facts.confirmed} message=${r.facts.message} page=${r.facts.address} | ${r.facts.firstWords.slice(0, 110)}`);
+  for (const r of out.results) console.log(`  try ${r.n} ${r.try}${r.again ? ' (again)' : ''}: confirmed=${r.facts.confirmed} message=${r.facts.message} page=${r.facts.address} | ${String(r.facts.fresh || r.facts.couldnt || '').replace(/\s+/g, ' ').slice(0, 110)}`);
   console.log('rewinds:', out.rewinds.length, '| seconds:', out.rewinds.map(r => (r.ms / 1000).toFixed(1)).join(' '), '| new boot every time:', out.rewinds.every(r => r.bootBefore !== r.bootAfter));
   console.log("bookings stored on the site's own server (a rewind does not undo these):", site.bookings.length);
   console.log('whole run', Math.round(out.ms / 1000), 's | saved as tester/' + key + '.json');

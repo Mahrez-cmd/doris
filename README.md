@@ -83,7 +83,7 @@ Doris runs on two [Fly.io Sprites](https://sprites.dev):
 - One visit at a time, with a friendly queue message. A visit is capped at 30 steps, and a retry after a rewind at 20. Everyone together gets 40 visits a day (a retry counts as one). Questions are limited to 10 a day per person and 150 a day for everyone.
 - Visitors are kept apart: nobody can see another visitor's chat, screenshots or shop, or send Doris to it. `desk/test-limits.js` checks this, and the limits, on a separate test copy.
 - She only rewinds to, and deletes, saves she made herself (named `doris-visit-…`).
-- When the model is not available she says so. A clearly labelled stand-in can take her place for testing. It is not AI, follows fixed rules, and its answers are never shown as Doris's.
+- When the model is not available she says so, and nobody waits for it. Site tests, second checks, morning visits and letters don't need it: only her impressions are missing then, and her letter opens with a line of her own. Questions are answered from her notes, in lines written by the program. Only the jumper shop has to wait, because the model picks every step there. A clearly labelled stand-in can take her place for testing. It is not AI, follows fixed rules, and its answers are never shown as Doris's.
 
 ## How to run her
 
@@ -113,6 +113,7 @@ Tests:
 
 ```
 node shop/test-http.js                                   # on any computer: the shop, broken and fixed
+node desk/test-no-ai.js                                  # on any computer: what visitors get when Gemini refuses
 node desk/test-morning.js                                # on any computer: her memory, when she writes and when she keeps quiet
 node desk/test-knock.js                                  # on any computer: the notification, against the standard's own example
 node desk/test-owner-files.js                            # on any computer: who may open a picture, a report or a letter
@@ -130,6 +131,7 @@ Two more run against the test copy (`DORIS_FIXTURES=1`) with her real browser: `
 | `shop/shop.js` | front desk | Jolly Jumpers, with its three problems and their switches |
 | `desk/server.js` | front desk | Chat page API, visits, queue, limits, saves and rewinds |
 | `desk/brain.js` | front desk | Doris's decisions and answers via Gemini, and the labelled stand-in |
+| `desk/own-words.js` | front desk | Her own written answers from her notes, for when Gemini can't be asked |
 | `desk/box.js` | front desk | Copies each visit's report, screenshots and notes to Box, if connected |
 | `desk/report.js` | front desk | Makes the readable report (PDF) from a visit's log |
 | `desk/voice.js` | front desk | Her voice: Deepgram text-to-speech, kept audio, daily limit |
