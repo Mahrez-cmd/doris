@@ -61,9 +61,13 @@ function read(s) {
   const w = lastAt(Words.ended); M.words = w < 0 ? null : ms[w].text; M.wordsN = w < 0 ? null : ms[w].n; const r = lastAt(m => Words.noteOf(m) === 'report'); M.reportN = r < 0 ? null : ms[r].n;
 }
 // What is waiting in the queue: a test takes over the screen, a morning visit or a shopping trip doesn't.
+// The note that gave them their place stands right after what they asked for. What they've said since (a question, another press) changes nothing.
 function waitsFor(ms) {
-  for (let i = ms.length - 1; i >= 0; i--) {
-    const m = ms[i], n = Words.noteOf(m); if (['doris', 'knot', 'memory', 'standin'].includes(m.from) || ['queued', 'restarted', 'report'].includes(n)) continue;
+  const told = (from, none) => { for (let i = from; i >= 0; i--) if (Words.noteOf(ms[i]) === 'queued') return i; return none; };
+  for (let i = told(ms.length - 1, ms.length) - 1; i >= 0; i--) {
+    const m = ms[i], n = Words.noteOf(m);
+    if (n === 'restarted') { if (/in the middle of your test/.test(m.text)) return 'test'; i = told(i, i); continue; }   // "You've kept your place": the place they were given before
+    if (['doris', 'knot', 'memory', 'standin'].includes(m.from) || ['queued', 'report'].includes(n)) continue;
     if (n === 'proven' || (m.from === 'desk' && /^Before she starts: /.test(m.text))) return 'test'; if (m.from !== 'you') return 'other';
     return /please test the Jolly Jumpers|\b(fixed|check again|recheck|test again|try again|go again)\b/i.test(m.text) ? 'test' : 'other';
   }
@@ -163,7 +167,7 @@ function addToLog(m) {
   if (m.letter && !m.speak) return;   // the rest of a letter is on the page itself, with its pictures
   const d = document.createElement('div'); d.className = 'msg m-' + m.from;
   if (m.from === 'knot') { const k = m.knot || {}; if (k.e === 'try') d.classList.add(k.bad ? 'bad' : 'ok'); if (k.e === 'rewind') d.classList.add('back'); d.textContent = m.text; }
-  else d.innerHTML = (m.from === 'desk' ? '' : `<span class="from">${{ doris: 'Doris', you: 'You', memory: 'Her memory' }[m.from] || 'Stand-in (not AI, not Doris)'}</span>`) + esc(m.text).replace(/\n/g, '<br>')
+  else d.innerHTML = (m.from === 'desk' ? '' : `<span class="from">${{ doris: 'Doris', you: 'You', memory: 'Her memory' }[m.from] || 'Stand-in (not AI, not Doris)'}</span>`) + (m.own && m.text.includes('\n') ? `<span class="aside">${esc(m.text.split('\n')[0])}</span>${esc(m.text.slice(m.text.indexOf('\n') + 1))}` : esc(m.text)).replace(/\n/g, '<br>')   // an answer from her own notes: first, quietly, that she can't chat
     + (m.shot ? `<button type="button" class="shot" data-do="zoom" data-src="${esc(Api.shot(m.shot))}" data-alt="What she saw when this happened"><img src="${esc(Api.shot(m.shot))}" alt="What she saw when this happened" loading="lazy"></button>` : '')
     + (m.evidence?.length ? `<div class="evidence">Her last steps: ${m.evidence.map(e => `#${e.n} ${esc(e.what)}: ${esc(e.result)}${e.shot ? ` (<a href="${esc(Api.shot(e.shot))}" target="_blank" rel="noopener">picture</a>)` : ''}`).join('; ')}</div>` : '')
     + (m.letter ? `<br><a class="lnk" href="${m.demo ? '#watch' : '#letter'}" data-do="letter">Read her letter</a>` : '')

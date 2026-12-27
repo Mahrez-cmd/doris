@@ -49,8 +49,9 @@ async function screens(b, port, scenes, [w, h]) {
   for (const s of scenes) {
     const p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !(s === 'list-in-words' && /test\/latest/.test(m.location?.().url || ''))) errors.push(`${m.text()} ${m.location?.().url || ''}`); });   // that scene is a list with no record behind it, and the page asking once is right
     await p.goto(`http://localhost:${port}/?scene=${s}`); await p.waitForFunction(() => !!document.documentElement.dataset.at && !!document.querySelector('#app h1[tabindex]')); await p.evaluate(() => document.fonts.ready);
-    if (s === 'chat') await p.click('#talk'); if (s === 'shop') await p.click('#behind > summary');
+    if (/^chat/.test(s)) await p.click('#talk'); if (s === 'shop') await p.click('#behind > summary');
     await p.evaluate(async () => { for (const i of document.querySelectorAll('#app img')) i.loading = 'eager'; await Promise.all([...document.querySelectorAll('#app img')].map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; setTimeout(ok, 4000); }))); await Promise.race([Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().endTime < 5000).map(a => a.finished.catch(() => {}))), new Promise(ok => setTimeout(ok, 1500))]); }); await nap(150);   // once everything that moves in has settled
+    if (s === 'queue-asked' && await p.evaluate(() => document.documentElement.dataset.at) !== 'queue') fail(`${s} ${w}`, 'a question while waiting takes the queue off the screen');
     for (const x of await p.evaluate(look)) fail(`${s} ${w}`, x);
     if (errors.length) fail(`${s} ${w}`, 'errors in the page: ' + errors.slice(0, 2).join(' | '));
     if (PICTURED.includes(w)) { await p.screenshot({ path: path.join(OUT, `${s}-${w}.jpg`), type: 'jpeg', quality: 80 }); if (/^(start|list|after|mornings-new|watch-found|example|shop)$/.test(s)) await p.screenshot({ path: path.join(OUT, `${s}-${w}-whole.jpg`), type: 'jpeg', quality: 75, fullPage: true }); }
