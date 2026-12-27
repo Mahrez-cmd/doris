@@ -21,9 +21,10 @@ function createSiteTester({ hands, log = () => {}, model = brain }) {
   async function impressions(pages, profile, site, scope, max = 3) {
     const out = [];
     for (const p of pages.filter(p => p.status && p.status < 400).slice(0, max)) {
+      if (model.resting?.()) { out.push({ path: p.path, said: null, error: 'the AI was not available' }); continue; }   // her opinions are extra: nobody waits for them
       const o = await hands('/open', { url: p.url, profile, site, scope }); const shot = await hands('/shot', {});
       try {
-        const r = await model.gemini(IMPRESSION, [{ text: `Page address: ${p.path}\nVisible text:\n${(o.look?.text || '').slice(0, 1500)}` }, { inline_data: { mime_type: 'image/jpeg', data: shot.jpeg } }], IMPRESSION_SCHEMA, 200);
+        const r = await model.gemini(IMPRESSION, [{ text: `Page address: ${p.path}\nVisible text:\n${(o.look?.text || '').slice(0, 1500)}` }, { inline_data: { mime_type: 'image/jpeg', data: shot.jpeg } }], IMPRESSION_SCHEMA, 200, 15000);
         cost.gemini++; cost.tokens += r.usage?.totalTokenCount || 0;
         const said = (JSON.parse(r.text).confusing || '').trim();
         out.push({ path: p.path, said, by: 'gemini', model: model.MODEL });

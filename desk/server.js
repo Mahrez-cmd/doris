@@ -9,6 +9,7 @@ const testerDesk = require('./tester-desk');
 const morningDesk = require('./morning');
 const knockMod = require('./knock');
 const brain = require('./brain');
+const ownWords = require('./own-words');
 const box = require('./box');
 const report = require('./report');
 const voiceMod = require('./voice');
@@ -94,6 +95,8 @@ function noteJob(patch) { if (!busy) return; Object.assign(busy, patch); jwrite(
 const pendingTests = vid => { const jobs = [busy, ...queue].filter(j => j && (j.kind === 'test' || j.kind === 'recheck')); return { all: jobs.length, mine: jobs.filter(j => j.vid === vid).length }; };
 function queuePos(vid) { const i = queue.findIndex(q => q.vid === vid); return i < 0 ? 0 : i + 1; }
 function enqueue(job) {
+  // Shopping is the only thing she can't do without Gemini: it chooses every step. Said before anything is counted, saved or rewound.
+  if ((job.kind === 'visit' || job.kind === 'retry') && brain.resting() === 'allowance') return say(job.vid, 'desk', ownWords.shut('allowance'));
   if (!ownLimit(job) && countToday() >= LIMITS.visitsPerDay) return say(job.vid, 'desk', `Doris has done all the shopping she's allowed today (${LIMITS.visitsPerDay} visits). She'll be back tomorrow, jumper and all.`);
   if (busy?.vid === job.vid || queue.some(q => q.vid === job.vid)) return say(job.vid, 'desk', 'Doris is already on it. One errand at a time, please!', { note: 'already on it' });
   if (queue.length >= QUEUE_MAX) return say(job.vid, 'desk', `Doris's queue is full just now (${queue.length} waiting). Please try again in a few minutes.`, { note: 'queue full' });
@@ -154,7 +157,7 @@ async function loop(visitRec, look, budget) {
   while (used < budget) {
     let d;
     try { d = await brain.decide({ look, steps: visitRec.steps, notes: visitRec.notes, goal: visitRec.goal, left: budget - used }); }
-    catch (e) { visitRec.outcome = 'brain error'; storeVisit(visitRec); return say(vid, 'desk', `Doris's brain didn't answer: ${plain(e)}`); }
+    catch (e) { console.error('no decision:', e.message); visitRec.outcome = 'brain error'; storeVisit(visitRec); if (!used) countToday(-1); return say(vid, 'desk', ownWords.stopped(e.why || 'busy', used)); }   // not one step taken: it isn't counted as a visit
     const from = d.by === 'stand-in' ? 'standin' : 'doris';
     visitRec.calls.push({ at: new Date().toISOString(), by: d.by, model: d.model, ms: d.ms, tries: d.tries, usage: d.usage, prompt: d.prompt, reply: d.reply || JSON.stringify({ say: d.say, action: d.action, complaint: d.complaint }) });
     if (d.noticed) { visitRec.notes.push(`On ${look.address.replace(/^\/v\/[\w-]+/, '') || '/'}: ${d.noticed}`); }
@@ -302,9 +305,11 @@ async function retry({ vid }) {
 
 async function ask(vid, question) {
   const v = visitor(vid); const visitRec = v.visits.length ? loadVisit(v.visits.at(-1)) : null;
+  const fromNotes = why => say(vid, 'doris', ownWords.answer(question, why, { mornings: C.notes(vid), shop: visitRec }), { own: true });
+  if (brain.resting()) return fromNotes(brain.resting());
   let jpeg = null; if (visitRec?.finalShot) try { jpeg = fs.readFileSync(path.join(DATA, 'shots', visitRec.id, visitRec.finalShot)).toString('base64'); } catch {}
   try { const a = await brain.answer({ question, visit: visitRec, look: visitRec?.lastLook, jpeg }); say(vid, a.by === 'stand-in' ? 'standin' : 'doris', a.text); if (visitRec) { visitRec.calls.push({ at: new Date().toISOString(), by: a.by, model: a.model, ms: a.ms, usage: a.usage, question, reply: a.text }); storeVisit(visitRec); } }
-  catch (e) { console.error('answer failed:', e.message); say(vid, 'desk', "Doris couldn't answer just now. Please try again in a minute."); }
+  catch (e) { console.error('answer failed:', e.message); fromNotes(e.why || 'busy'); }
 }
 
 // ---------- what the person types ----------
@@ -317,7 +322,7 @@ function shopLinkFor(vid, text, host) {
   return { url: `${SHOP_INTERNAL}/v/${vid}${pm[2] || '/'}${u.search}` };
 }
 // Doris the tester: site tests from a pasted link (with proof), the jumper-shop test in one press, and rechecks.
-const T = testerDesk.create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf: report.pdf, SHOP_INTERNAL, plain, pending: pendingTests, noteJob, about: vid => C.about(vid), tested: (vid, rec) => C.tested(vid, rec), nameOf: c => C.nameOf(c) });
+const T = testerDesk.create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf: report.pdf, SHOP_INTERNAL, plain, pending: pendingTests, noteJob, about: vid => C.about(vid), notes: vid => C.notes(vid), tested: (vid, rec) => C.tested(vid, rec), nameOf: c => C.nameOf(c) });
 // Doris looks after a site: the morning visits, her letters, and how she knocks (desk/morning.js, desk/knock.js).
 const K = knockMod.create({ DATA });
 const C = morningDesk.create({ DATA, say, hands, visitor, saveVisitor, enqueue, addRound, booking, knocker: K, SHOP_INTERNAL, secret: T.SECRET });
@@ -339,8 +344,9 @@ async function chat(vid, text, host) {
   // Questions use the AI too, so they have their own limits: one at a time each, 10 a day each, 150 a day for everyone.
   const f = path.join(DATA, 'days.json'), d = jread(f, {}), qk = `questions ${today()}`, vk = `questions ${today()} ${vid}`;
   if (asking.has(vid)) return say(vid, 'desk', 'One question at a time, please. She is still answering the last one.');
-  if ((d[vk] || 0) >= LIMITS.questionsPerVisitor || (d[qk] || 0) >= LIMITS.questionsPerDay) return say(vid, 'desk', "Doris has answered all the questions she's allowed today. She'll be back tomorrow.");
-  d[qk] = (d[qk] || 0) + 1; d[vk] = (d[vk] || 0) + 1; jwrite(f, d);
+  const free = !!brain.resting();   // answered from her notes: nothing of the allowance is used, so it isn't counted
+  if (!free) { if ((d[vk] || 0) >= LIMITS.questionsPerVisitor || (d[qk] || 0) >= LIMITS.questionsPerDay) return say(vid, 'desk', "Doris has answered all the questions she's allowed today. She'll be back tomorrow.");
+  d[qk] = (d[qk] || 0) + 1; d[vk] = (d[vk] || 0) + 1; jwrite(f, d); }
   asking.add(vid); try { if (T.wantsAnswer(vid) && await T.answer(vid, text)) return; return await ask(vid, text); } finally { asking.delete(vid); }   // after a site test: answered from that test
 }
 const asking = new Set();
@@ -394,7 +400,7 @@ http.createServer(async (req, res) => {
       const last = v.visits.length ? loadVisit(v.visits.at(-1)) : null;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...setCookie });
       return res.end(JSON.stringify({ vid, shopUrl: `/shop/v/${vid}/`, messages: v.messages.filter(m => m.n > after), fixes: shop.load(vid).fixes, fixNames: FIXES,
-        busy: busy ? (busy.vid === vid ? 'you' : 'someone') : null, queue: queuePos(vid), brain: (await brain.connected()) ? `Gemini (${brain.MODEL}) via Fly.io connector` : 'STAND-IN (not AI, not Doris)',
+        busy: busy ? (busy.vid === vid ? 'you' : 'someone') : null, queue: queuePos(vid), brain: (await brain.connected()) ? `Gemini (${brain.MODEL}) via Fly.io connector${{ allowance: ', which has used up its free allowance for now, so she answers from her own notes', busy: ', which isn’t answering just now, so she answers from her own notes' }[brain.resting()] || ''}` : 'STAND-IN (not AI, not Doris)',
         ...C.view(vid, `https://${req.headers.host}`), ...T.view(vid, busy?.vid === vid ? busy : null),
         limits: { ...LIMITS, ...T.LIM }, today: countToday(), tests: T.used(vid), siteTest: T.wantsRecheck(vid), sampleSite: { url: `https://${req.headers.host}/s/${siteKey(vid)}/`, owner: `/site/v/${vid}/keeper` }, phase: busy?.vid === vid ? (busy.phase || (busy.kind === 'morning' ? 'morning' : 'shopping')) : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
         visit: last && { id: last.id, outcome: last.outcome, steps: last.steps.map(s => ({ n: s.n, what: `${s.action.kind} ${s.label || '(no label)'}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'changed' : 'nothing changed', shot: s.shot ? `${last.id}/${s.shot}` : null })), saves: last.saves.length, rewinds: last.rewinds } }));

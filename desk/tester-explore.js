@@ -102,6 +102,8 @@ async function reachForm({ hands, pages, profile, site, scope, record, log }) {
 
 // Turn what was seen into problems, worst first. Every problem names the page and how to see it again.
 const findings = ex => merge(facts(ex));
+// what sticks out of a page that slides sideways, in words its owner can search for ('' when her browser couldn't tell)
+const sticksOut = w => !w || w.kind === 'page' ? '' : w.name ? `. What sticks out: the ${w.kind} "${w.name}"` : w.starts ? `. What sticks out: the ${w.kind} that starts "${w.starts}"` : `. What sticks out: a ${w.kind}`;
 // one entry for each problem on each page (a morning visit compares these with yesterday's)
 function facts(ex) {
   if (ex.botCheck) return [];   // turned away at the door: nothing about the site itself was seen
@@ -126,7 +128,7 @@ function facts(ex) {
   }
   for (const ph of ex.phone) {
     const f = ph.facts; cur = ph.path; curPhone = true;
-    if (f.sideways) add(2, `phone-sideways:${ph.path}`, `At phone size (390 px) the page scrolls sideways: it is ${f.scrollWidth} px wide`, ph.path, `Open ${ph.path} on a phone, or narrow the window to 390 px`, ph.png);
+    if (f.sideways) add(2, `phone-sideways:${ph.path}`, `At phone size (390 px) the page scrolls sideways: it is ${f.scrollWidth} px wide${sticksOut(f.wide)}`, ph.path, `Open ${ph.path} on a phone, or narrow the window to 390 px`, ph.png);
     if (f.cutOff.length) add(2, `phone-cut:${ph.path}`, `At phone size, things are cut off at the edge: ${f.cutOff.slice(0, 3).map(t => `"${t}"`).join(', ')}`, ph.path, `Open ${ph.path} at 390 px wide`, ph.png);
     const tn = f.tinyCount ?? f.tiny.length;   // every one, not just the first few named
     if (tn) add(3, `phone-tiny:${ph.path}`, `At phone size, ${tn} link${tn > 1 ? "s or buttons are" : " or button is"} smaller than a fingertip (under 24 px): ${f.tiny.slice(0, 3).map(t => `"${t}"`).join(', ')}`, ph.path, `Open ${ph.path} at 390 px wide`, ph.png);
@@ -140,4 +142,4 @@ function merge(list) {
   for (const f of list) { const g = byWhat.get(f.what); if (!g) byWhat.set(f.what, { ...f, pages: [f.where], opened: [f.page] }); else if (!g.pages.includes(f.where)) { g.pages.push(f.where); g.opened.push(f.page); } }
   return [...byWhat.values()].map(g => g.pages.length > 1 ? { ...g, where: g.pages.length > 3 ? `${g.pages.slice(0, 3).join(', ')} and ${g.pages.length - 3} more pages` : g.pages.join(', '), repeat: `${g.repeat} (the same on ${g.pages.length} pages)` } : g).sort((a, b) => a.severity - b.severity);
 }
-module.exports = { explore, findings, facts, merge, sameSite, isForm, FILE };
+module.exports = { explore, findings, facts, sticksOut, merge, sameSite, isForm, FILE };

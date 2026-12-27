@@ -44,7 +44,7 @@ const helloOk = t => typeof t === 'string' && t.length >= 8 && t.length <= 110 &
 async function hello({ byHand, turn = 0, facts = '', model = brain }) {
   const own = HELLO[byHand ? 'hand' : 'morning'], line = { text: own[turn % own.length], by: 'program' };
   if (process.env.DORIS_STANDIN === '1') return line;
-  try { const r = await model.gemini(HELLO_ASK, [{ text: `${byHand ? 'The owner sent you round just now, so do not say good morning.' : 'It is early morning.'}\nWhat you found: ${facts.slice(0, 300)}` }], HELLO_SCHEMA, 120); const t = String(JSON.parse(r.text).hello || '').trim(); if (helloOk(t) && !(byHand && /morning/i.test(t))) return { text: t, by: 'gemini' }; } catch {}
+  try { const r = await model.gemini(HELLO_ASK, [{ text: `${byHand ? 'The owner sent you round just now, so do not say good morning.' : 'It is early morning.'}\nWhat you found: ${facts.slice(0, 300)}` }], HELLO_SCHEMA, 120, 8000); const t = String(JSON.parse(r.text).hello || '').trim(); if (helloOk(t) && !(byHand && /morning/i.test(t))) return { text: t, by: 'gemini' }; } catch {}
   return line;
 }
 

@@ -309,6 +309,13 @@ function create({ DATA, say, hands, visitor, saveVisitor, enqueue, addRound, boo
       const b = Object.values(c.book?.problems || {}).filter(p => p.state === 'broken'); if (b.length) out.push(`Wrong at her last visit: ${b.slice(0, 12).map(p => `${show(p.what)} (${show(p.where)}, since ${p.since.slice(0, 10)})`).join('; ')}`); }
     return out;
   }
-  return { nameOf, take, tested, stop, leave, go, demo, run, startRound, tick, interrupted, view, seen, came, pic, byToken, hears, about, care, house: () => house, bookFrom, LIM };
+  // the same, as facts, for her own written answers when Gemini can't be asked (desk/own-words.js)
+  function notes(vid) {
+    const c = care(vid), d = demoOf(vid), show = c && showFor(c);
+    return { site: c ? nameOf(c) : null, on: !!c?.on, mornings: c?.mornings || 0, last: c?.days[0] ? { at: c.days[0].at, line: c.days[0].line } : null,
+      broken: c ? Object.values(c.book?.problems || {}).filter(p => p.state === 'broken').sort((a, b) => a.severity - b.severity).map(p => ({ what: show(p.what), where: show(p.where) })) : [],
+      demo: d?.done && !d.stopped && Date.now() - Date.parse(d.at) < HOUR ? { broke: d.broke.name, found: !!d.found, headline: d.letter?.headline || '' } : null };
+  }
+  return { nameOf, notes, take, tested, stop, leave, go, demo, run, startRound, tick, interrupted, view, seen, came, pic, byToken, hears, about, care, house: () => house, bookFrom, LIM };
 }
 module.exports = { create };

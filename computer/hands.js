@@ -158,7 +158,18 @@ async function survey({ phone } = {}) {
     const cutOff = [...document.querySelectorAll('button,a[href],input,select,textarea,img,h1,h2,p')].filter(vis).filter(e => !hiddenOnPurpose(e) && !inStrip(e)).filter(e => { const r = e.getBoundingClientRect(); return r.right > W + 2 || r.left < -2; }).slice(0, 8).map(e => clean(e.innerText || e.value || e.getAttribute('alt') || e.tagName));
     const tinyAll = [...document.querySelectorAll('button,a[href],input[type=submit],input[type=checkbox],input[type=radio]')].filter(vis).filter(e => !hiddenOnPurpose(e) && !inSentence(e) && !(/checkbox|radio/.test(e.type) && e.labels && e.labels.length)).filter(e => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; });
     const tiny = tinyAll.slice(0, 8).map(e => clean(named(e) || e.type));   // the first few names; tinyCount is every one
-    return { width: W, links, unlabelled, nameless, sideways, scrollWidth: document.documentElement.scrollWidth, cutOff, tiny, tinyCount: tinyAll.length };
+    // what makes the page slide: the outermost thing that sticks out furthest, named so its owner can find it
+    const wide = !sideways ? null : (() => {
+      const right = e => e.getBoundingClientRect().right, out = [...document.body.querySelectorAll('*')].filter(e => right(e) > W + 2).slice(0, 1500).filter(vis).filter(e => !hiddenOnPurpose(e) && !inStrip(e));
+      // no box is too wide, only the words in one: a long line of code, or one very long word
+      const spills = e => getComputedStyle(e).overflowX === 'visible' && e.scrollWidth > e.clientWidth + 2 && e.getBoundingClientRect().left + e.scrollWidth > W + 2;
+      if (!out.length) { const l = [...document.querySelectorAll('pre,p,h1,h2,h3,h4,li,td,th,a,button,label,blockquote,dd')].filter(vis).filter(e => !hiddenOnPurpose(e) && !inStrip(e) && spills(e)).slice(0, 50), e = l.find(x => !l.some(y => y !== x && x.contains(y))); if (!e) return null; return { kind: e.tagName === 'PRE' ? 'block of code' : 'text', name: '', starts: clean(e.innerText).split(' ').slice(0, 6).join(' ').slice(0, 50) }; }
+      const far = Math.max(...out.map(right)), set = new Set(out), e = out.find(x => right(x) >= far - 2 && !set.has(x.parentElement)) || out.find(x => right(x) >= far - 2);
+      if (e.querySelector('h1') || e.innerText?.length > document.body.innerText.length * 0.6) return { kind: 'page' };   // the whole page is that wide: nothing to point at
+      const tag = e.tagName.toLowerCase(), kind = { table: 'table', img: 'picture', svg: 'picture', picture: 'picture', video: 'video', iframe: 'frame', pre: 'block of code', code: 'block of code', form: 'form', ul: 'list', ol: 'list', nav: 'menu', button: 'button', a: 'link', input: 'box', select: 'box', textarea: 'box' }[tag] || (/^(h\d|p|span|blockquote)$/.test(tag) ? 'text' : 'part');
+      return { kind, name: clean(e.querySelector('caption,legend,h2,h3,h4')?.innerText || e.getAttribute('aria-label') || e.getAttribute('alt')).slice(0, 50), starts: clean(e.querySelector('th,td,li')?.innerText || e.innerText).split(' ').slice(0, 6).join(' ').slice(0, 50) };
+    })();
+    return { width: W, links, unlabelled, nameless, sideways, wide, scrollWidth: document.documentElement.scrollWidth, cutOff, tiny, tinyCount: tinyAll.length };
   });
   const png = phone ? (await page.screenshot({ type: 'png', fullPage: true })).toString('base64') : undefined;
   const jpeg = phone ? (await page.screenshot({ type: 'jpeg', quality: 90, fullPage: true })).toString('base64') : undefined;   // full width too, for a page that slides sideways
