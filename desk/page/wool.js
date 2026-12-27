@@ -88,6 +88,7 @@ const Wool = (() => {
   }
   // a finished strip that fills its box's width: sets the box's height and keeps up when the box changes size
   function strip(canvas, squares, max = 230) {
+    const week = canvas.closest('.week'); if (week) week.style.maxWidth = Math.ceil(squares.length * LONG * .9 * (max - 12) / ACROSS + 8) + 'px';   // no wider than its squares, so each day's name stands under its own
     const fit = () => { const w = canvas.clientWidth; if (!w) return; canvas.parentNode.style.height = Math.min(max, (w - 8) / squares.length / LONG / .9 * ACROSS + 12) + 'px'; draw(canvas, squares, squares.length, { needles: false }); };
     fit(); if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(canvas);
   }

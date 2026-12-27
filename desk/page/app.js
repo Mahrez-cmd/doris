@@ -133,7 +133,7 @@ function tick() {
   if (test) testTick(); if (visit) visitTick();
   if ((test || visit) && !document.hidden) ticking ||= setInterval(tick, calm.matches ? 1000 : 100); else if (ticking) { clearInterval(ticking); ticking = null; }
 }
-const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+const setText = (el, t) => { if (el && el.textContent !== t) el.innerHTML = esc(t).replace('not-an-email', '<span class="nb">$&</span>'); };
 function testTick() {
   const d = M.doing, phase = d.what === 'look' ? 0 : d.what === 'write' ? 2 : 1, t = age(M.active.started);
   setText($('#now'), phase === 0 ? 'She’s having a look round.' : phase === 2 ? 'She’s writing your list.' : NOW[d.try] || 'She’s trying your form.');
@@ -151,8 +151,8 @@ function visitTick() {
   knitting(all.map(([s, icon, tone]) => ({ icon, tone: s === d.stage ? 'open' : tone })), Math.max(0, all.length - 1) + nearly(age(steps.at(-1)?.at || d.at), d.stage === 'round' ? 25 : 8), age(d.at));
 }
 function knitting(squares, done, t) {
-  const c = $('#scarf'); if (!c) return; const k = JSON.stringify(squares) + (calm.matches ? Math.floor(done * 4) : '') + c.clientWidth;
-  if (calm.matches && k === scarfKey) return; scarfKey = k; Wool.draw(c, squares, done, { t: calm.matches ? 0 : t });
+  const c = $('#scarf'); if (!c) return; const still = calm.matches; if (still) done = Math.floor(done) + (done % 1 ? .5 : 0);   // less movement asked for: the square she's on stays half knitted until it's done
+  const k = JSON.stringify(squares) + done + c.clientWidth; if (still && k === scarfKey) return; scarfKey = k; Wool.draw(c, squares, done, { t: still ? 0 : t });
 }
 
 // ---------- the conversation ----------
