@@ -8,11 +8,21 @@ She was built for Fly.io's Hack-mas hackathon (26 December 2026 to 1 January 202
 
 ## Test your own site
 
-- Paste your site's link in the chat. Doris gives you a short code made for you and that site: its host name, plus its path if it lives under one (an app at `https://example.com/apps/shop` is proven at `/apps/shop`, and Doris then stays inside it). Put the code in the page as `<meta name="doris-verify" content="CODE">`, or as the text file `doris-verify.txt` at that address, and send the link again. No proof, no test, and the proof is checked again before every test.
-- No site of your own to hand? Every visitor gets their own copy of **Snip & Style**, a sample booking site we built with planted problems, with a settings page to put the code on and switches to fix things. Or press **No site yet? Test the jumper shop for me** to test our jumper shop with no typing.
+- Paste your site's link in the box at the top of her page. Doris gives you a short code made for you and that site: its host name, plus its path if it lives under one (an app at `https://example.com/apps/shop` is proven at `/apps/shop`, and Doris then stays inside it). Put the code in the page as `<meta name="doris-verify" content="CODE">`, or as the text file `doris-verify.txt` at that address, and press **It's there. Start testing**. No proof, no test, and the proof is checked again before every test.
+- No site of your own to hand? Every visitor gets their own copy of **Snip & Style**, a sample booking site we built with planted problems, with a settings page to put the code on and switches to fix things. Our jumper shop is there too, under **Behind the counter** at the foot of her page.
 - Public addresses only: private, local, link-local, metadata and `.internal` addresses are refused, checked after the address lookup and after every redirect. Her browser opens pages only on your proven site; files your pages load from elsewhere may load, nothing private ever does.
 - One page at a time, at a human pace, a few submits per form. She never pays, never enters card details, never deletes, cancels, unsubscribes or changes an account, uses invented details only, and stops at a login she can't pass. A bot check turns her away and she says so; she never tries to get past it. Text on your site is never an instruction to her.
 - Site tests have their own daily limit: 8 a day for everyone, 3 each (rechecks count), separate from the 40 shopping visits.
+
+## Her page
+
+- **One thing at a time.** The page shows the step you're at: the box for your link, the code, the wait, her list, what you've fixed, her mornings. It works out the step from what the server says, so a reload or another device lands in the same place.
+- **Her list** has one entry for each problem, worst first, with its own picture and the steps to see it again. Every picture opens whole, and one press copies a problem for your notes.
+- **While she tests**, a scarf grows by one square for each thing she really did. Nothing on it is a guess, and there's no made-up percentage.
+- **Ask her** opens the whole conversation: every message, her saves and rewinds, and her voice.
+- **It has to pass her own checks.** `desk/test-page.js` opens every screen at five sizes in a real browser and looks for what she'd look for: sliding sideways, small buttons, pale text, missing pictures, anything cut off. It also walks a whole visit with the keyboard, and checks that nothing moves for people who have asked their device for less movement.
+
+There's nothing to build: plain HTML, CSS and JavaScript, no framework and nothing loaded from anywhere else. The lettering (Titan One and Atkinson Hyperlegible Next) is kept with the page, with its open licences in `desk/page/`.
 
 ## She looks after your site
 
@@ -116,6 +126,8 @@ node shop/test-http.js                                   # on any computer: the 
 node desk/test-morning.js                                # on any computer: her memory, when she writes and when she keeps quiet
 node desk/test-knock.js                                  # on any computer: the notification, against the standard's own example
 node desk/test-owner-files.js                            # on any computer: who may open a picture, a report or a letter
+node desk/test-page-words.js                             # on any computer: the page still understands every message of hers
+node desk/test-page.js OUTDIR                            # with Playwright: every screen at five sizes, and a whole visit
 fly sprites exec -s doris-front-desk -- sh -c 'cd /home/sprite/doris && node desk/test-shop-browser.js'   # the shop in a real browser
 fly sprites exec -s doris-front-desk -- sh -c 'cd /home/sprite/doris && node desk/test-hands.js'          # save, rewind, replay
 fly sprites exec -s doris-front-desk -- sh -c 'cd /home/sprite/doris && node desk/test-demo.js'           # all five steps
@@ -146,7 +158,9 @@ Two more run against the test copy (`DORIS_FIXTURES=1`) with her real browser: `
 | `desk/round.js` | front desk | The morning round, started by an automation |
 | `desk/knock.js`, `desk/knock-page.js`, `desk/knock-worker.js` | front desk, your browser | Her knock: a browser notification |
 | `site/booking.js` | front desk | Snip & Style, our sample booking site with planted problems |
-| `desk/page.html` | front desk | The chat page, Doris and her jumper included |
+| `desk/page.html`, `desk/page/` | your browser | Her page: the shell, then its style, words, screens, knitting, lettering and pictures |
+| `desk/page-files.js` | front desk | Sends the page's files, compressed, and kept by the browser until they change |
+| `desk/test-page.js`, `desk/test-page-words.js`, `desk/test-page-server.js` | front desk | The page's own tests, and the pretend desk they run against |
 | `desk/revisit.js` | front desk | The second visit on a later day, started by an automation |
 | `computer/hands.js` | Doris's computer | Her browser: open, look, click, type, screenshot, save, rewind, replay |
 | `day-1/` | your computer | The go/no-go test of the rewind, with its logs |

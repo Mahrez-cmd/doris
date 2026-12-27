@@ -22,7 +22,7 @@ let fails = 0; const check = (ok, what) => { console.log(ok ? 'PASS' : 'FAIL', w
   check(await p.locator('#sound').isVisible(), 'the sound button is shown while Deepgram answers');
   check(audio.length === 0, 'nothing is played before the visitor presses anything');
   check(await p.locator('.play').count() === 1, 'only the line marked as Doris\'s own has a play button');
-  await p.locator('.play').first().click(); await p.waitForTimeout(6000);
+  await p.click('#talk'); await p.locator('.play').first().click(); await p.waitForTimeout(6000);
   check(audio.some(([u, s, t]) => u === '2.mp3' && s === 200 && /audio\/mpeg/.test(t)), `her line plays (${JSON.stringify(audio)})`);
   const r1 = await p.request.get(DESK + '/api/voice/1.mp3'), r3 = await p.request.get(DESK + '/api/voice/3.mp3');
   check(r1.status() === 404 && r3.status() === 404, 'the visitor\'s own text and an unmarked line cannot be spoken');

@@ -1,233 +1,50 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB" data-at="start">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Doris Tests Your Website</title>
-<style>
-:root{--gold:#FFC22E;--ink:#2B1036;--teal:#0FA3A3;--pink:#FF4D97;--sprout:#7DBB2C;--red:#D7193F;--cream:#FFF3E2;--purple:#5A2A8C}
-*{box-sizing:border-box}
-html{font-size:17px}
-body{margin:0;color:var(--ink);font:1rem/1.45 "Trebuchet MS",Verdana,system-ui,sans-serif;background:var(--gold);
-  background-image:radial-gradient(circle at 12px 12px,rgba(255,255,255,.55) 2.5px,transparent 3.5px),radial-gradient(circle at 36px 36px,rgba(255,77,151,.35) 2.5px,transparent 3.5px);background-size:48px 48px}
-/* a knitted band: rows of little Vs */
-.band{height:30px;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);
-  background:
-   linear-gradient(135deg,transparent 40%,var(--pink) 40% 60%,transparent 60%) 0 0/14px 15px,
-   linear-gradient(225deg,transparent 40%,var(--pink) 40% 60%,transparent 60%) 7px 0/14px 15px,
-   linear-gradient(135deg,transparent 40%,var(--cream) 40% 60%,transparent 60%) 0 15px/14px 15px,
-   linear-gradient(225deg,transparent 40%,var(--cream) 40% 60%,transparent 60%) 7px 15px/14px 15px,var(--teal)}
-header{text-align:center;padding:14px 12px 10px;background:var(--ink);color:var(--cream)}
-header h1{margin:0;font:900 clamp(30px,8vw,58px)/1 "Cooper Black",Georgia,serif;color:var(--gold);letter-spacing:.5px;text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--teal)}
-header p{margin:8px 0 0;font-weight:bold}
-main{max-width:1120px;margin:16px auto;padding:0 12px;display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
-@media (max-width:820px){main{display:flex;flex-direction:column;gap:0}main>section:first-child{display:contents}
-  .doris{order:1}.chat{order:2}.knitcard{order:3}.keepcard{order:4}.counter{order:5}.doris img{max-width:210px!important}}
-.card{background:var(--cream);border:4px solid var(--ink);border-radius:20px;padding:14px 16px;box-shadow:6px 6px 0 var(--ink);margin-bottom:16px}
-.card h2{margin:0 0 8px;font:900 1.35rem "Cooper Black",Georgia,serif;color:var(--red)}
-.doris{text-align:center;background:linear-gradient(var(--cream),#FFE7B8)}
-.doris img{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
-.doris .who{font-weight:bold;margin:6px 0 0}
-.mood{display:inline-block;background:var(--ink);color:var(--gold);border-radius:999px;padding:2px 12px;font-weight:bold}
-.btn{display:inline-block;border:3px solid var(--ink);border-radius:14px;background:var(--teal);color:#fff;font-family:inherit;font-size:1rem;font-weight:900;padding:11px 14px;cursor:pointer;text-decoration:none;box-shadow:0 4px 0 var(--ink);margin:4px 4px 4px 0}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.btn.pink{background:var(--pink)}.btn.red{background:var(--red)}.btn.sprout{background:var(--sprout);color:var(--ink)}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.switch{display:flex;align-items:center;gap:10px;margin:10px 0}
-.switch button{flex:none;width:104px;border:3px solid var(--ink);border-radius:999px;padding:8px 0;font-family:inherit;font-size:1rem;font-weight:900;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 3px 0 var(--ink)}
-.switch button.on{background:var(--sprout);color:var(--ink)}
-.hint{font-size:1rem;color:#5b3a63}
-/* the knitting: one square for each stretch between two saves */
-.knit{display:flex;flex-wrap:wrap;gap:6px;min-height:58px;align-items:center}
-.sq{width:52px;height:52px;border:3px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-size:24px;position:relative;
-  background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.5) 40% 60%,transparent 60%) 0 0/10px 10px,linear-gradient(225deg,transparent 40%,rgba(255,255,255,.5) 40% 60%,transparent 60%) 5px 0/10px 10px,var(--teal);animation:knitin .5s ease-out}
-.sq:nth-child(3n+2){background-color:var(--pink)}.sq:nth-child(3n){background-color:var(--sprout)}
-.sq.stuck{outline:4px dashed var(--red);outline-offset:2px}
-.sq.needle{background:none;border:none;width:30px;font-size:26px;animation:click .6s infinite alternate}
-.sq.unravel{animation:unravel 1.6s ease-in infinite}
-.sq.unravel::after{content:"";position:absolute;left:50%;top:100%;width:4px;height:60px;background:repeating-linear-gradient(var(--pink) 0 6px,transparent 6px 9px);transform-origin:top;animation:yarn 1.6s ease-in infinite}
-@keyframes knitin{from{transform:scale(.2);opacity:0}}
-@keyframes click{to{transform:rotate(-18deg)}}
-@keyframes unravel{0%{clip-path:inset(0 0 0 0)}70%{clip-path:inset(0 0 100% 0)}100%{clip-path:inset(0 0 100% 0)}}
-@keyframes yarn{from{transform:scaleY(.1)}to{transform:scaleY(1)}}
-@media (prefers-reduced-motion:reduce){.sq,.sq.unravel,.sq.unravel::after,.sq.needle{animation:none}}
-.chat{display:flex;flex-direction:column}
-.chathead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.chathead h2{margin:0}
-.btn.sound{background:var(--gold);color:var(--ink);padding:7px 12px}.btn.sound[aria-pressed="true"]{background:var(--sprout)}
-.play{border:2px solid var(--ink);background:var(--gold);border-radius:999px;font:inherit;font-size:1rem;padding:1px 10px;margin-left:6px;cursor:pointer;vertical-align:middle}
-.play.on{background:var(--pink);color:#fff}
-#log{min-height:140px;max-height:62vh;overflow-y:auto;padding:4px 2px}
-@media (max-width:820px){#log{max-height:none;overflow:visible}}
-.msg{max-width:88%;margin:10px 0;padding:10px 14px;border-radius:18px;border:3px solid var(--ink);word-wrap:break-word;font-size:1rem}
-.msg .from{display:block;font-weight:900;font-size:1rem;margin-bottom:2px}
-.m-doris{background:#fff;border-bottom-left-radius:4px;display:flex;gap:10px;align-items:flex-start}
-.m-doris .face{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:var(--gold);overflow:hidden}
-.m-doris .face img{width:100%;height:100%;display:block}
-.m-doris .from{color:var(--red)}
-.m-standin{background:repeating-linear-gradient(45deg,#eee 0 10px,#ddd 10px 20px);border-style:dashed}
-.m-you{margin-left:auto;background:var(--teal);color:#fff;border-bottom-right-radius:4px}
-.m-you .from{color:var(--gold)}
-/* the tester's knot: one save, each try a strand out from it, each rewind a strand unravelling back */
-.m-knot{max-width:100%;background:transparent;border:0;box-shadow:none;padding:2px 0 2px 64px;position:relative;min-height:40px;font-size:.92em;color:var(--ink)}
-.m-knot svg{position:absolute;left:0;top:0;width:58px;height:44px;overflow:visible}
-.m-knot .yarn{fill:none;stroke-width:5;stroke-linecap:round}
-.m-knot .unravel{stroke-dasharray:6 7;animation:unravel 1.4s ease-in-out both}
-@keyframes unravel{from{stroke-dashoffset:120;opacity:.2}to{stroke-dashoffset:0;opacity:1}}
-@media (prefers-reduced-motion: reduce){.m-knot .unravel{animation:none}}
-.lead{margin:12px 0 4px;font-size:1.1em}
-.m-memory{max-width:100%;background:#eaf7d9;border-color:var(--sprout);border-style:dashed}.m-memory .from{color:#3f6d10}
-.m-desk{max-width:100%;border:none;text-align:center;font-style:italic;color:#4a2a55;background:rgba(255,255,255,.5)}
-.msg img.shot{display:block;max-width:100%;margin-top:8px;border-radius:10px;border:3px solid var(--ink);cursor:zoom-in}
-.evidence{margin-top:6px;border-top:2px dashed var(--ink);padding-top:4px}
-.evidence a{color:var(--purple);font-weight:bold}
-.quick{display:flex;flex-wrap:wrap;margin-top:8px}
-form.say{display:flex;gap:8px;margin-top:6px}
-form.say input{flex:1;font:inherit;padding:12px;border-radius:14px;border:3px solid var(--ink);min-width:0}
-details li{margin:2px 0}
-footer{text-align:center;padding:10px 12px 26px;font-weight:bold}
-dialog{border:4px solid var(--ink);border-radius:16px;padding:8px;max-width:96vw}
-dialog img{max-width:92vw;max-height:82vh;display:block}
-.sr{position:absolute;left:-9999px}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Doris looks after your website</title>
+<meta name="description" content="Paste your website's link and Doris tests it: one list of bugs, worst first, with pictures. Then she goes round every morning and writes only when something new breaks.">
+<meta name="theme-color" content="#05686F">
+<link rel="icon" href="/page/v/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/page/v/TitanOne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/page/v/style.css">
 </head>
 <body>
-<header>
-  <h1>Doris Tests Your Website</h1>
-  <p>Give her a link. She looks round the site, tries its form the awkward ways, and lists what's wrong, worst first, with pictures and how to see each problem again. Fix it, and she checks again.</p>
-</header>
-<div class="band" aria-hidden="true"></div>
-<main>
-  <section>
-    <div class="card doris">
-      <img id="portrait" src="/doris/unimpressed-0-full.svg" alt="Doris, with a Christmas pudding for hair and a teal jumper with a cross sprout in a Santa hat">
-      <p class="who"><b>Doris</b>, first-time customer. <span class="mood" id="mood">waiting</span></p>
-    </div>
+<a class="skip" href="#app">Skip to Doris</a>
+<p id="lost" role="status" hidden>The page has lost touch with Doris. Trying again.</p>
+<main id="app" tabindex="-1"><section class="wool teal hero"><i class="hills"></i><header class="top in"><span class="logo">Doris</span></header><div class="in"><div class="copy"><h1>Doris looks after your website.</h1><noscript><p class="lede">This page needs JavaScript to talk to her.</p></noscript></div></div></section></main>
 
-    <div class="card knitcard">
-      <h2>Her knitting</h2>
-      <p class="hint">A new square for each time she saves her place. When she rewinds, she unravels back to the last save.</p>
-      <div class="knit" id="knit" aria-label="Her saves so far"></div>
+<section id="counter" class="cream" hidden><div class="in">
+  <details class="more" id="behind"><summary>Behind the counter: the jumper shop</summary>
+    <div class="shop">
+      <p>Doris started out buying jumpers. Jolly Jumpers is a pretend shop we built with a few real problems in it. Have her test it, or send her shopping and watch her in the chat.</p>
+      <div class="acts" style="margin:0"><button class="btn two sm" id="testdemo" type="button">Test the jumper shop for me</button><button class="btn two sm" id="go" type="button">Send her to buy a jumper</button><a class="btn two sm" id="shoplink" href="#" target="_blank" rel="noopener">Open your copy of the shop</a></div>
+      <div><h3>Mend the shop</h3><p>When she tells you what went wrong, mend it here, then let her try again.</p><div id="switches"></div></div>
+      <div hidden><h3>Her knitting</h3><p>A new square for each time she saves her place. When she tries again, she goes back to the last one.</p><div class="knitbox" style="margin-top:10px"><canvas id="knit" role="img" aria-label="Her saves so far"></canvas></div></div>
+      <details hidden><summary>Her steps on the last visit</summary><ol id="steps"></ol></details>
+      <p><b>Her brain:</b> <span id="brain"></span>. <span id="busy"></span></p>
+      <p id="limits"></p>
     </div>
+  </details>
+</div></section>
+<footer><div class="in"><p>Doris lives on two Fly.io Sprites: a front desk, and a computer she can take back to an earlier moment. She tests a website only when its owner has proved it’s theirs with a code. She never pays, never uses real details, never deletes anything, and stops at a login.</p><div class="links"><a class="lnk" href="https://github.com/Mahrez-cmd/doris" target="_blank" rel="noopener">Her code on GitHub</a></div></div></footer>
 
-    <div class="card keepcard">
-      <h2>Shopkeeper panel</h2>
-      <p class="hint">Your copy of Jolly Jumpers, a pretend shop we built with a few real problems in it. When Doris tells you what went wrong, flip a switch, then let her try again.</p>
-      <div id="switches"></div>
-      <p><a class="btn sprout" id="shoplink" href="#" target="_blank" rel="noopener">Open your shop</a></p>
-    </div>
-
-    <div class="card counter">
-      <h2>Behind the counter</h2>
-      <p>Brain: <b id="brain">…</b></p>
-      <p id="busy"></p>
-      <p id="limits" class="hint"></p>
-      <details><summary>Her steps on the last visit</summary><ol id="steps"></ol></details>
-    </div>
-  </section>
-
-  <section class="card chat" aria-label="Conversation with Doris">
-    <div class="chathead"><h2>Chat with Doris</h2><button class="btn sound" id="sound" type="button" hidden aria-pressed="false">🔈 Sound off</button></div>
-    <div id="log" aria-live="polite"></div>
-    <h3 class="lead">Test your website</h3>
-    <form class="say" id="say">
-      <label for="text" class="sr">Message</label>
-      <input id="text" autocomplete="off" placeholder="Paste your website's link (or type to Doris)">
-      <button class="btn" type="submit">Send</button>
-    </form>
-    <p class="hint" id="siteinfo">Paste your website's link above. Doris gives you a short code to put on the site, which proves it's yours, then she tests it. She does a few site tests a day.</p>
-    <p class="hint" id="samplesite" hidden>Or try it on your own copy of Snip &amp; Style, a sample booking site we built: <a id="samplelink" href="#" target="_blank" rel="noopener">open it</a> · <a id="sampleowner" href="#" target="_blank" rel="noopener">its settings (put your code here)</a></p>
-    <div class="quick">
-      <button class="btn sprout" id="testdemo" type="button">No site yet? Test the jumper shop for me</button>
-      <button class="btn pink" id="go" type="button">Send her to the jumper shop</button>
-      <button class="btn" id="why" type="button">Ask: what went wrong?</button>
-      <button class="btn red" id="again" type="button">I fixed it: try again</button>
-    </div>
-
-  </section>
-</main>
-<footer>Doris lives on two Fly.io Sprites: a front desk, and a computer she rewinds. She tests our own jumper shop, or a website its owner has proved is theirs with a code. She never pays, never uses real details, never deletes anything, and stops at a login.</footer>
-<dialog id="zoom"><img alt="What Doris saw at that moment"><form method="dialog"><button class="btn">Close</button></form></dialog>
-<script>
-let voiceOk = false, soundOn = false, first = true, playing = null; const playQ = [];
-let after = 0, shopUrl = '', fixNames = {}, face = 'unimpressed', lights = 0, state = null;
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const ICON = { shop: '🏪', jumper: '🧶', basket: '🧺', form: '📝', van: '🚚', gift: '🎁' };
-const MOODS = { unimpressed: 'waiting', thinking: 'shopping…', stuck: 'stuck', happy: 'delighted' };
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-for (const f of Object.keys(MOODS)) for (const l of [0, 1, 2]) new Image().src = `/doris/${f}-${l}-full.svg`;
-const KNOT = {
-  save: '<path class="yarn" d="M4 22 H22" stroke="var(--purple)"/><circle cx="29" cy="22" r="9" fill="var(--pink)" stroke="var(--ink)" stroke-width="3"/><path class="yarn" d="M23 17 q6 10 12 0 M23 27 q6 -10 12 0" stroke="var(--ink)" stroke-width="2"/>',
-  try: b => `<circle cx="10" cy="6" r="5" fill="var(--pink)" stroke="var(--ink)" stroke-width="2"/><path class="yarn" d="M10 10 C10 30 30 18 44 30" stroke="${b ? 'var(--red)' : 'var(--sprout)'}"/><text x="47" y="36" font-size="15">${b ? '✗' : '✓'}</text>`,
-  rewind: '<path class="yarn unravel" d="M46 34 C30 40 12 30 10 10" stroke="var(--teal)"/><circle cx="10" cy="6" r="5" fill="var(--pink)" stroke="var(--ink)" stroke-width="2"/>',
-  found: '<path class="yarn" d="M4 30 q10 -18 20 0 t20 0" stroke="var(--gold)"/>' };
-function add(m) {
-  const d = document.createElement('div'); d.className = 'msg m-' + m.from;
-  if (m.from === 'knot') { const k = m.knot || {}; const art = k.e === 'try' ? KNOT.try(k.bad) : KNOT[k.e] || KNOT.found;
-    d.innerHTML = `<svg viewBox="0 0 58 44" aria-hidden="true">${art}</svg>${esc(m.text)}`; $('log').appendChild(d); return; }
-  const body = (m.from === 'desk' ? '' : `<span class="from">${m.from === 'doris' ? 'Doris' : m.from === 'you' ? 'You' : m.from === 'memory' ? '🧶 Her memory' : 'Stand-in (not AI, not Doris)'}</span>`)
-    + esc(m.text).replace(/\n/g, '<br>')
-    + (m.shot ? `<img class="shot" src="/api/shot/${m.shot}" alt="What she saw when this happened">` : '')
-    + (m.evidence && m.evidence.length ? `<div class="evidence">Her last steps: ${m.evidence.map(e => `#${e.n} ${esc(e.what)} → ${esc(e.result)}${e.shot ? ` (<a href="/api/shot/${e.shot}" target="_blank">picture</a>)` : ''}`).join('; ')}</div>` : '');
-  const play = m.from === 'doris' && m.speak && voiceOk ? ` <button class="play" type="button" data-n="${m.n}" aria-label="Hear Doris say this">▶</button>` : '';
-  d.innerHTML = m.from === 'doris' ? `<span class="face"><img src="/doris/${m.outcome === 'stuck' ? 'stuck' : m.outcome === 'done' ? 'happy' : 'unimpressed'}-0-bust.svg" alt=""></span><div>${body}${play}</div>` : body;
-  if (play && soundOn && !first) queue(m.n);
-  $('log').appendChild(d);
-  const img = d.querySelector('img.shot'); if (img) img.onclick = () => { $('zoom').querySelector('img').src = img.src; $('zoom').showModal(); };
-}
-const audio = new Audio();
-function queue(n) { playQ.push(n); if (!playing) next(); }
-function next() { const n = playQ.shift(); document.querySelectorAll('.play.on').forEach(b => b.classList.remove('on')); if (n == null) { playing = null; return; }
-  playing = n; const b = document.querySelector(`.play[data-n="${n}"]`); if (b) b.classList.add('on');
-  audio.src = `/api/voice/${n}.mp3`; audio.play().catch(() => next()); }
-audio.onended = next; audio.onerror = next;   // if a line can't be spoken, the chat simply carries on in text
-document.addEventListener('click', e => { const b = e.target.closest('.play'); if (b) { playQ.length = 0; audio.pause(); queue(Number(b.dataset.n)); } });
-function drawKnit(s) {
-  const k = s.knit; if (!k) { $('knit').innerHTML = '<span class="hint">Nothing knitted yet.</span>'; return; }
-  const rewinding = s.phase === 'rewinding';
-  $('knit').innerHTML = k.squares.map((q, i) => `<div class="sq ${k.stuckSquare === i ? 'stuck' : ''} ${rewinding && i === k.squares.length - 1 ? 'unravel' : ''}" title="${q.icon}">${ICON[q.icon] || '🧶'}</div>`).join('')
-    + (s.phase === 'shopping' ? '<div class="sq needle" aria-hidden="true">🪡</div>' : '');
-}
-let polling = false;
-async function poll() {
-  if (polling) return; polling = true; clearTimeout(timer);
-  try {
-    const s = state = await (await fetch('/api/state?after=' + after)).json();
-    const log = $('log'), wide = matchMedia('(min-width:821px)').matches;
-    const atEnd = !wide || log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-    if (s.voice !== voiceOk) { voiceOk = !!s.voice; $('sound').hidden = !voiceOk; if (!voiceOk) { soundOn = false; audio.pause(); } }
-    for (const m of s.messages) { add(m); after = m.n; }
-    first = false;
-    if (s.messages.length && atEnd) { if (wide) log.scrollTop = log.scrollHeight; }
-    shopUrl = location.origin + s.shopUrl; $('shoplink').href = s.shopUrl; fixNames = s.fixNames;
-    $('brain').textContent = s.brain;
-    $('busy').textContent = s.busy === 'you' ? (s.phase === 'rewinding' ? 'Her computer is rewinding and restarting…' : 'Doris is shopping for you right now…') : s.busy ? (s.queue ? `Doris is busy. You are number ${s.queue} in the queue.` : 'Doris is shopping for someone else.') : 'Doris is free.';
-    if (s.sampleSite) { $('samplesite').hidden = false; $('samplelink').href = s.sampleSite.url; $('sampleowner').href = s.sampleSite.owner; }
-    if (s.limits.testsPerDay) $('siteinfo').textContent = `Paste your website's link above. Doris gives you a short code to put on the site, which proves it's yours, then she tests it. She does ${s.limits.testsPerDay} site tests a day for everyone, ${s.limits.testsPerVisitor} each (${s.tests?.all ?? 0} so far today).`;
-    $('limits').textContent = `Limits: ${s.limits.stepsPerVisit} steps a visit, ${s.limits.visitsPerDay} visits a day for everyone (${s.today} so far today).${s.box ? ' Finished visits are kept in Box.' : ''}`;
-    $('switches').innerHTML = Object.entries(s.fixes).map(([k, on]) => `<div class="switch"><button data-fix="${k}" data-on="${on ? 0 : 1}" class="${on ? 'on' : ''}" aria-pressed="${on}">${on ? 'FIXED' : 'BROKEN'}</button><span>${esc(fixNames[k])}</span></div>`).join('');
-    face = s.busy === 'you' ? 'thinking' : s.visit?.outcome === 'stuck' ? 'stuck' : s.visit?.outcome === 'done' ? 'happy' : 'unimpressed';
-    $('mood').textContent = s.phase === 'rewinding' ? 'rewinding' : MOODS[face];
-    $('go').disabled = s.busy === 'you'; $('again').disabled = s.busy === 'you' || (s.visit?.outcome !== 'stuck' && !s.siteTest); $('why').disabled = s.busy === 'you' || (!s.visit && !s.siteTest);   // after a site test too
-    drawKnit(s);
-    if (!after && !s.messages.length && !$('log').children.length) add({ from: 'doris', text: "Hello, love. I'm Doris. Paste your website's link and I'll go over it like a stranger would. If something's daft, I'll tell you." });
-    if (s.visit) $('steps').innerHTML = s.visit.steps.map(x => `<li>${esc(x.what)} → ${esc(x.result)}${x.shot ? ` <a href="/api/shot/${x.shot}" target="_blank">picture</a>` : ''}</li>`).join('');
-  } catch (e) {}
-  polling = false;
-  timer = setTimeout(poll, document.hidden ? 15000 : 1500);   // a tab nobody is looking at asks far less often
-}
-let timer = null;
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { clearTimeout(timer); poll(); } });
-setInterval(() => { if (!reduce) lights = (lights + 1) % 3; $('portrait').src = `/doris/${face}-${lights}-full.svg`; }, 800);
-const say = t => fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: t }) });
-$('switches').onclick = async e => { const b = e.target.closest('button[data-fix]'); if (!b) return; await fetch('/api/keeper', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fix: b.dataset.fix, on: b.dataset.on === '1' }) }); };
-$('sound').onclick = () => { soundOn = !soundOn; $('sound').setAttribute('aria-pressed', soundOn); $('sound').textContent = soundOn ? '🔊 Sound on' : '🔈 Sound off'; if (!soundOn) { playQ.length = 0; audio.pause(); next(); } };
-$('go').onclick = () => fetch('/api/go', { method: 'POST' });
-$('testdemo').onclick = () => fetch('/api/test-demo', { method: 'POST' });
-$('why').onclick = () => say('What went wrong? What did you see on the page?');
-$('again').onclick = () => say('I have fixed it. Try again please!');
-$('say').onsubmit = async e => { e.preventDefault(); const t = $('text').value.trim(); if (!t) return; $('text').value = ''; await say(t); };
-poll();
-</script>
+<dialog id="asker" aria-labelledby="asktitle">
+  <header><img src="/doris/unimpressed-0-bust.svg" alt="" width="52" height="52"><h2 id="asktitle">Ask Doris</h2><button class="x" type="button" data-do="close" aria-label="Close">×</button></header>
+  <div id="log" role="log" aria-label="Your conversation with Doris" tabindex="0"></div>
+  <div class="quick"><button class="btn two sm" id="why" type="button" disabled>What went wrong?</button><button class="btn two sm" id="again" type="button" disabled>I fixed it: try again</button></div>
+  <form class="ask" id="ask" novalidate><label for="question" class="sr">Your question for Doris</label><input id="question" autocomplete="off" enterkeyhint="send" placeholder="Ask about anything she found"><button class="btn" type="submit">Ask</button></form>
+</dialog>
+<dialog id="zoom" aria-label="The whole picture"><button class="x" type="button" data-do="close" aria-label="Close">×</button><div tabindex="0"><img alt=""></div></dialog>
+<div id="word" role="status" hidden><p></p><button class="x" type="button" aria-label="Close">×</button></div>
+<p id="live" class="sr" aria-live="polite"></p>
+<script defer src="/page/v/wool.js"></script>
+<script defer src="/page/v/words.js"></script>
+<script defer src="/page/v/api.js"></script>
+<script defer src="/page/v/example.js"></script>
+<script defer src="/page/v/screens.js"></script>
+<script defer src="/page/v/app.js"></script>
 </body>
 </html>

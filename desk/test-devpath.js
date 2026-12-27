@@ -39,7 +39,7 @@ function visitor(cookie = '') {
   let n = ts.messages.at(-1).n; await t.chat('Have you fixed the email check?'); let r = await t.after(n);
   check(!r.m.some(x => /checking .* again/i.test(x.text)) && !r.s.busy && r.s.tests.mine === testsBefore, 'a question with "fixed" in it is not taken as "check again"');
   console.log('  her answer:', (r.m.at(-1)?.text || '(none)').slice(0, 300));
-  n = r.s.messages.at(-1).n; await pg.click('#why'); r = await t.after(n);
+  n = r.s.messages.at(-1).n; await pg.click('#talk'); await pg.click('#why'); r = await t.after(n);
   const ans = r.m.at(-1); check(!!ans && (ans.from === 'doris' || ans.from === 'standin') && !/shop|jumper/i.test(ans.text), '"what went wrong?" is answered from the site test, not the jumper shop');
   console.log('  her answer:', (ans?.text || '(none)').slice(0, 400));
   await b.close();

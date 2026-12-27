@@ -73,7 +73,7 @@ const nap = ms => new Promise(ok => setTimeout(ok, ms));
 
   // 1. send
   let c0 = await count();
-  await page.click('#go');
+  await page.click('#behind > summary'); await page.click('#go');   // this opens the conversation too
   await waitMsg((who, t, i) => who === 'you' && i >= c0 - 1);
   let m = await lastMsg('you'); await chatShot('send', 'me', m.text);
   await waitMsg((who, t, i) => (who === 'doris' || who === 'desk') && i >= c0);
@@ -93,7 +93,7 @@ const nap = ms => new Promise(ok => setTimeout(ok, ms));
     const sm = all[idx]; const stext = await words(sm);
     await sm.evaluate(e => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(400);
     let name = `chat-${String(++n).padStart(2, '0')}.png`; pending.push({ name, png: await page.screenshot({ type: 'png' }) }); shots.push({ part: 'stuck', who: 'doris', text: stext, shot: name, at: new Date().toISOString() });
-    await sm.locator('img.shot').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
+    await sm.locator('.shot img').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
     name = `chat-${String(++n).padStart(2, '0')}.png`; pending.push({ name, png: await page.screenshot({ type: 'png' }) }); shots.push({ part: 'stuck', who: 'doris', text: stext, shot: name, note: 'her screenshot in view', at: new Date().toISOString() });
 
     // her memory: shown only if a real earlier record matched

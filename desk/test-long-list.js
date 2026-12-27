@@ -14,7 +14,7 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
   for (const [name, vp] of [['computer', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, deviceScaleFactor: 2 }]]) {
     const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, deviceScaleFactor: vp.deviceScaleFactor || 1 });
     await ctx.addCookies([{ name: 'desk_vid', value: vid, domain: 'localhost', path: '/' }]);
-    const p = await ctx.newPage(); await p.goto(`http://localhost:${PORT}/`); await p.waitForSelector('#log .msg'); await p.waitForTimeout(1500);
+    const p = await ctx.newPage(); await p.goto(`http://localhost:${PORT}/`); await p.waitForSelector('#talk'); await p.click('#talk'); await p.waitForSelector('#log .msg'); await p.waitForTimeout(1500);
     const st = await p.evaluate(() => fetch('/api/state').then(r => r.json()));
     const lists = st.messages.filter(m => m.from === 'doris' && /worst first|I checked again/.test(m.text));
     if (!lists.length) { console.log('FAIL no list found'); fails++; }
