@@ -70,8 +70,9 @@ function createSiteTester({ hands, log = () => {}, model = brain }) {
     const after = await run({ start: before.start, profile, site, scope, tries });
     const keys = new Set(after.problems.map(p => p.key));
     // FIXED only when she really tried it again: the same try on the form, or the same page opened (at phone size
-    // for a phone problem; the linking page for a dead link). Otherwise she says she couldn't check.
-    const opened = new Set(after.pages.filter(p => p.status && !p.mine).map(p => p.path)), phoned = new Set(after.phoneSeen || []);
+    // for a phone problem; the linking page for a dead link). A page that answers with an error, or with a check for
+    // robots, was not seen. Otherwise she says she couldn't check.
+    const opened = new Set(after.pages.filter(p => p.status && p.status < 400 && !p.mine).map(p => p.path)), phoned = new Set(after.phoneSeen || []);
     const tried = p => {
       if (p.try) return !!after.form?.results?.some(r => r.try === p.try && !r.couldnt);
       const where = String(p.key).startsWith('dead:') ? [String(p.where).split(', ')[0]] : (p.opened || [p.page]).filter(Boolean);

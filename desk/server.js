@@ -79,8 +79,10 @@ const strip = o => JSON.parse(JSON.stringify(o, (k, v) => (['png', 'jpeg', 'befo
 // ---------- one visit at a time ----------
 let busy = null; const queue = [];
 const QUEUE_MAX = Number(process.env.DORIS_QUEUE || 10);   // a crowd can't build an endless queue
-// the running job is kept on disk, so a restart can say what happened and pick it up again
-const JOB_FILE = path.join(DATA, 'current-job.json');
+// the running job and the queue are kept on disk, so a restart can say what happened and pick them up again
+const JOB_FILE = path.join(DATA, 'current-job.json'), QUEUE_FILE = path.join(DATA, 'queue.json');
+const interrupted = jread(JOB_FILE, null), waiting = jread(QUEUE_FILE, []);   // from before this start
+const noteQueue = () => jwrite(QUEUE_FILE, queue);
 function noteJob(patch) { if (!busy) return; Object.assign(busy, patch); jwrite(JOB_FILE, busy); }
 const pendingTests = vid => { const jobs = [busy, ...queue].filter(j => j && (j.kind === 'test' || j.kind === 'recheck')); return { all: jobs.length, mine: jobs.filter(j => j.vid === vid).length }; };
 function queuePos(vid) { const i = queue.findIndex(q => q.vid === vid); return i < 0 ? 0 : i + 1; }
@@ -88,27 +90,29 @@ function enqueue(job) {
   if (job.kind !== 'test' && job.kind !== 'recheck' && countToday() >= LIMITS.visitsPerDay) return say(job.vid, 'desk', `Doris has done all the shopping she's allowed today (${LIMITS.visitsPerDay} visits). She'll be back tomorrow, jumper and all.`);
   if (busy?.vid === job.vid || queue.some(q => q.vid === job.vid)) return say(job.vid, 'desk', 'Doris is already on it. One errand at a time, please!');
   if (queue.length >= QUEUE_MAX) return say(job.vid, 'desk', `Doris's queue is full just now (${queue.length} waiting). Please try again in a few minutes.`);
-  queue.push(job);
+  queue.push(job); noteQueue();
   if (busy) say(job.vid, 'desk', `Doris is mid-shop for someone else. You're number ${queuePos(job.vid)} in the queue. Grab a mince pie, she won't be long.`);
   pump();
 }
 async function pump() {
   if (busy || !queue.length) return;
-  const job = queue.shift(); busy = job; jwrite(JOB_FILE, job); if (job.kind !== 'test' && job.kind !== 'recheck') countToday(1);   // site tests have their own limit
+  const job = queue.shift(); busy = job; jwrite(JOB_FILE, job); noteQueue(); if (job.kind !== 'test' && job.kind !== 'recheck') countToday(1);   // site tests have their own limit
   try { await (job.kind === 'test' || job.kind === 'recheck' ? T.run(job) : job.kind === 'retry' ? retry(job) : visit(job)); }
   catch (e) { say(job.vid, 'desk', `Something broke on the way: ${plain(e)}`); console.error(e); }
   finally { busy = null; try { fs.unlinkSync(JOB_FILE); } catch {} setImmediate(pump); }
 }
 // After a restart: the job that was running is said out loud, never dropped silently. Her save from it is cleaned
 // up. A site test starts again once (it was not counted); a shopping visit is not repeated without being asked.
+// Whoever was waiting keeps their place: nothing of theirs had started.
 setTimeout(async () => {
-  const j = jread(JOB_FILE, null); if (!j) return; try { fs.unlinkSync(JOB_FILE); } catch {}
+  const j = interrupted; if (!j && !waiting.length) return; if (j && !busy) try { fs.unlinkSync(JOB_FILE); } catch {}
   for (let i = 0; i < 30; i++) { const st = await hands('/status', undefined, 4000).catch(() => null); if (st?.ok) break; await new Promise(ok => setTimeout(ok, 2000)); }   // her computer may still be coming back from a rewind
-  if (j.saveId) await hands('/forget', { id: j.saveId }).catch(() => null);
-  const test = j.kind === 'test' || j.kind === 'recheck';
+  if (j?.saveId) await hands('/forget', { id: j.saveId }).catch(() => null);
+  const test = j && (j.kind === 'test' || j.kind === 'recheck');
   if (test && !j.restarted) { say(j.vid, 'desk', "Doris's front desk restarted in the middle of your test. It didn't use up a test, and she's starting it again from the beginning."); enqueue({ ...j, saveId: undefined, restarted: true }); }
   else if (test) say(j.vid, 'desk', "Doris's front desk restarted in the middle of your test again, so she has stopped. It didn't use up a test. Send the link again when you're ready.");
-  else say(j.vid, 'desk', "Doris's front desk restarted in the middle of her visit, so it stopped there. Send her again when you're ready.");
+  else if (j) say(j.vid, 'desk', "Doris's front desk restarted in the middle of her visit, so it stopped there. Send her again when you're ready.");
+  for (const w of waiting) { say(w.vid, 'desk', "Doris's front desk restarted while you were waiting. You've kept your place."); enqueue(w); }
 }, 2000);
 
 const isSend = el => el && el.kind === 'button';  // pressing a button can send something, so she saves first
