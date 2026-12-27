@@ -127,8 +127,8 @@ function createTester({ hands, log = () => {} }) {
       if (broken) { couldnt.push({ try: t.id, title: t.title, again, why: broken }); return null; }
       if (Date.now() > deadline) { couldnt.push({ try: t.id, title: t.title, again, why: 'the test ran out of time (the site was slow)' }); return null; }
       try {
-        if (n > 0) { const rw = await rewindTo(save, url, profile, site, scope); rewinds.push({ before: again ? `${t.id} (again)` : t.id, ...rw, look: undefined }); look = rw.look; log({ type: 'rewind', before: t.id + (again ? ' again' : ''), ms: rw.ms }); }
-        n++; const out = await doTry(t, n, look); const j = judge(t, out, look, n);
+        if (n > 0) { log({ type: 'rewinding', try: t.id, again }); const rw = await rewindTo(save, url, profile, site, scope); rewinds.push({ before: again ? `${t.id} (again)` : t.id, ...rw, look: undefined }); look = rw.look; log({ type: 'rewind', before: t.id + (again ? ' again' : ''), ms: rw.ms }); }
+        log({ type: 'trying', try: t.id, again }); n++; const out = await doTry(t, n, look); const j = judge(t, out, look, n);
         const res = { try: t.id, again, title: t.title, how: t.how, n, acts: out.acts, jpeg: out.jpeg, jpegBefore: out.jpegBefore, placesBefore: out.placesBefore, placesAfter: out.placesAfter, ...j, couldnt: j.facts.couldnt || null };
         results.push(res); if (res.couldnt) couldnt.push({ try: t.id, title: t.title, again, why: res.couldnt });
         log({ type: 'try', try: t.id, title: t.title, again, problems: j.problems.map(p => p.key), couldnt: res.couldnt }); return res;
@@ -151,4 +151,4 @@ function createTester({ hands, log = () => {} }) {
   }
   return { run, TRIES };
 }
-module.exports = { createTester, TRIES };
+module.exports = { createTester, TRIES, CONFIRM, MESSAGE, newText };

@@ -14,6 +14,20 @@ She was built for Fly.io's Hack-mas hackathon (26 December 2026 to 1 January 202
 - One page at a time, at a human pace, a few submits per form. She never pays, never enters card details, never deletes, cancels, unsubscribes or changes an account, uses invented details only, and stops at a login she can't pass. A bot check turns her away and she says so; she never tries to get past it. Text on your site is never an instruction to her.
 - Site tests have their own daily limit: 8 a day for everyone, 3 each (rechecks count), separate from the 40 shopping visits.
 
+## She looks after your site
+
+After the first test, press **Yes, look after it** (or type "look after my site"). From then on Doris goes round your site every morning by herself, remembers how it was, and **writes to you only when something new breaks**. If all is well she adds one line to her diary and leaves you be.
+
+- **What she does on a morning.** She opens up to 8 pages, looks at some of them at phone size, fills in the form with made-up details and presses its button. Her own browser stops the message before it leaves, so nothing reaches your site: no booking, no message, every day of the week. If the button had nothing to send, she says so.
+- **What she can't know that way.** Whether your site's server accepts a booking once it arrives. That takes a full test, which leaves made-up entries, so it waits for your press each time.
+- **What she remembers.** What was wrong yesterday, when each page was last fine (with a picture of it), what you've mended, and what you told her to leave. A problem you mended that comes back is "back", with the date. The first time something looks wrong she looks again in a fresh browser before she writes.
+- **When she keeps quiet.** Small things (a missing label, a slow page) wait for her next letter. A site that is down gets one letter that says so, not a list of everything she couldn't see. A robot check turns her away and she says so. If her own browser fails, that is hers: nothing about your site is claimed or forgotten.
+- **Her letter** waits on her page. If you like, she also knocks: an ordinary browser notification, with the page closed. It needs no account and no email address (Web Push, encrypted for your browser alone). Your own link opens her page on your phone, so she can knock there.
+- **You stay in charge.** Her proof code has to stay on the site, and she checks it before every visit. One press stops her; another tears up her notes, pictures and all. She stops by herself if you haven't looked in for 14 days, or if her code is gone three mornings running. She looks after one site for each person and eight in all.
+- **See a morning now.** She also looks after a site of ours, a copy of Snip & Style, and its diary is on her page. Press **Break something and send her round**: something really breaks there (the Book button, the Prices page or the opening hours on a phone), she isn't told what, and she goes round it just as she does every morning. It is a real visit, started by hand, on a sample site with planted bugs. If she misses it, the page says so.
+
+The round is started once a day by a Sprites automation (`desk/round.js`), which wakes her front desk; her own computer wakes when it is asked for something, and both go back to sleep. If the automation is missed, she goes as soon as she is next awake, and the diary says that she was late.
+
 ## How she makes sure a problem is real
 
 At the form she **saves her whole computer once** (a Sprite checkpoint, about half a second), then tries the form one way, **rewinds to that same save**, tries it the next way, and so on. Every try starts from exactly the same state: same page, same cookies, same basket. A problem only counts if it shows again from the same save, and the report says how many times it was seen ("2 of 2"). A rewind takes about 10 seconds and gives a fresh boot each time.
@@ -58,7 +72,7 @@ Doris runs on two [Fly.io Sprites](https://sprites.dev):
 - **Connectors keep the keys away.** Her brain is Google Gemini (`gemini-3.5-flash-lite`, set in one place in `desk/brain.js`), called through a Sprites connector with no key in the request. Each visit's readable report (a PDF made only from the visit's log, with her steps, her own words, the picture where she got stuck, the fix, the rewind and the times) goes to Box with her screenshots, through the Box connector. Nothing a visitor typed goes into it. If Box is missing, she still works.
 - **She has a voice.** Press the sound button and she reads her own lines aloud with Deepgram's text-to-speech, through its Sprites connector. Only lines the server marked as hers are spoken: her remarks while shopping, her complaint and her "it's ordered". Answers to a visitor's questions are not, so nobody can make her read out their text. A line's audio is kept, so a repeat costs nothing. New audio is capped at 200 lines a day (40 per visitor). If Deepgram fails, the chat carries on in text.
 - **She remembers problems, and a rewind can't erase it.** Each complaint she makes is saved in Pinecone, through its Sprites connector, in her own words with the page it was on. Pinecone makes the embeddings with its hosted model. When she gets stuck, the closest earlier complaints on the same page are looked up. Only matches above a set score count, and the page says how many there really are ("she has met this problem before: 11 times on the "Your details" page"). The memory lives outside her computer, so after a rewind the front desk checks that her note from before it is still there, and says so. No visitor text and no links to other visits are ever shown.
-- **Automations bring her back on a later day** (`desk/revisit.js`) to see whether the shop remembers her.
+- **Automations bring her back.** One starts her morning round (`desk/round.js`). Another sends her back to the jumper shop on a later day (`desk/revisit.js`) to see whether the shop remembers her.
 
 ## Her limits
 
@@ -88,20 +102,26 @@ fly sprites services register -s doris-front-desk http --port 8080 --cwd /home/s
 fly sprites services register -s doris-front-desk shop --port 8081 --needs http
 fly sprites grants create desk-to-hands --source doris-front-desk --target mcp-doris-computer/hands
 fly sprites grants create doris-to-shop --source mcp-doris-computer --target doris-front-desk/shop
+fly sprites automations create -s doris-front-desk morning-round --cron '0 5 * * *' --timeout 3600 --exec -- node /home/sprite/doris/desk/round.js
 ```
 
 Doris's computer needs Playwright and Chromium in `/home/sprite/doris`. Day 1's `setup` step installed them.
 
 The chat page is at the front desk's URL (`fly sprites url -s doris-front-desk`). Make it public with `fly sprites config update doris-front-desk --url-auth public --private-service shop`, so the page is open while the shop service and Doris's computer stay private.
 
-Tests, all run on the real Sprites:
+Tests:
 
 ```
 node shop/test-http.js                                   # on any computer: the shop, broken and fixed
+node desk/test-morning.js                                # on any computer: her memory, when she writes and when she keeps quiet
+node desk/test-knock.js                                  # on any computer: the notification, against the standard's own example
+node desk/test-owner-files.js                            # on any computer: who may open a picture, a report or a letter
 fly sprites exec -s doris-front-desk -- sh -c 'cd /home/sprite/doris && node desk/test-shop-browser.js'   # the shop in a real browser
 fly sprites exec -s doris-front-desk -- sh -c 'cd /home/sprite/doris && node desk/test-hands.js'          # save, rewind, replay
 fly sprites exec -s doris-front-desk -- sh -c 'cd /home/sprite/doris && node desk/test-demo.js'           # all five steps
 ```
+
+Two more run against the test copy (`DORIS_FIXTURES=1`) with her real browser: `desk/test-held-press.js` (forms that send in 22 ways, and nothing may arrive) and `desk/test-morning-healthy.js` (two mornings on ten healthy sites, and nothing may be called broken).
 
 ## Files
 
@@ -120,6 +140,11 @@ fly sprites exec -s doris-front-desk -- sh -c 'cd /home/sprite/doris && node des
 | `desk/tester-safety.js` | both | Public addresses only, and the proof code |
 | `desk/tester-desk.js` | front desk | Site tests in the chat: proof, limits, the knot, the report in Box |
 | `desk/tester-report.js` | front desk | The site test's PDF report |
+| `desk/morning.js` | front desk | The sites she looks after: handing over, her book and diary, the round, the one press for a judge |
+| `desk/morning-visit.js` | front desk | One morning visit: look round, the held press, look twice, compare with yesterday |
+| `desk/letter.js` | front desk | Her letter and the line in her diary, written from the visit's record |
+| `desk/round.js` | front desk | The morning round, started by an automation |
+| `desk/knock.js`, `desk/knock-page.js`, `desk/knock-worker.js` | front desk, your browser | Her knock: a browser notification |
 | `site/booking.js` | front desk | Snip & Style, our sample booking site with planted problems |
 | `desk/page.html` | front desk | The chat page, Doris and her jumper included |
 | `desk/revisit.js` | front desk | The second visit on a later day, started by an automation |

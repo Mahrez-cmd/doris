@@ -6,6 +6,8 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { createShop, FIXES } = require('../shop/shop');
 const { createBooking } = require('../site/booking');
 const testerDesk = require('./tester-desk');
+const morningDesk = require('./morning');
+const knockMod = require('./knock');
 const brain = require('./brain');
 const box = require('./box');
 const report = require('./report');
@@ -80,24 +82,29 @@ const strip = o => JSON.parse(JSON.stringify(o, (k, v) => (['png', 'jpeg', 'befo
 let busy = null; const queue = [];
 const QUEUE_MAX = Number(process.env.DORIS_QUEUE || 10);   // a crowd can't build an endless queue
 // the running job and the queue are kept on disk, so a restart can say what happened and pick them up again
-const JOB_FILE = path.join(DATA, 'current-job.json'), QUEUE_FILE = path.join(DATA, 'queue.json');
-const interrupted = jread(JOB_FILE, null), waiting = jread(QUEUE_FILE, []);   // from before this start
+const JOB_FILE = path.join(DATA, 'current-job.json'), QUEUE_FILE = path.join(DATA, 'queue.json'), ROUNDS_FILE = path.join(DATA, 'rounds.json');
+const interrupted = jread(JOB_FILE, null), waiting = jread(QUEUE_FILE, []), roundsLeft = jread(ROUNDS_FILE, []);   // from before this start
 const noteQueue = () => jwrite(QUEUE_FILE, queue);
+// Morning visits wait in a line of their own: whoever is on the page goes first, and no morning visit is refused
+// because the queue is full. They have their own limits (desk/morning.js), so they never use up a test or a visit.
+const rounds = []; const noteRounds = () => jwrite(ROUNDS_FILE, rounds);
+function addRound(job) { rounds.push(job); noteRounds(); setImmediate(pump); }
+const ownLimit = j => ['test', 'recheck', 'morning'].includes(j.kind);
 function noteJob(patch) { if (!busy) return; Object.assign(busy, patch); jwrite(JOB_FILE, busy); }
 const pendingTests = vid => { const jobs = [busy, ...queue].filter(j => j && (j.kind === 'test' || j.kind === 'recheck')); return { all: jobs.length, mine: jobs.filter(j => j.vid === vid).length }; };
 function queuePos(vid) { const i = queue.findIndex(q => q.vid === vid); return i < 0 ? 0 : i + 1; }
 function enqueue(job) {
-  if (job.kind !== 'test' && job.kind !== 'recheck' && countToday() >= LIMITS.visitsPerDay) return say(job.vid, 'desk', `Doris has done all the shopping she's allowed today (${LIMITS.visitsPerDay} visits). She'll be back tomorrow, jumper and all.`);
-  if (busy?.vid === job.vid || queue.some(q => q.vid === job.vid)) return say(job.vid, 'desk', 'Doris is already on it. One errand at a time, please!');
-  if (queue.length >= QUEUE_MAX) return say(job.vid, 'desk', `Doris's queue is full just now (${queue.length} waiting). Please try again in a few minutes.`);
+  if (!ownLimit(job) && countToday() >= LIMITS.visitsPerDay) return say(job.vid, 'desk', `Doris has done all the shopping she's allowed today (${LIMITS.visitsPerDay} visits). She'll be back tomorrow, jumper and all.`);
+  if (busy?.vid === job.vid || queue.some(q => q.vid === job.vid)) return say(job.vid, 'desk', 'Doris is already on it. One errand at a time, please!', { note: 'already on it' });
+  if (queue.length >= QUEUE_MAX) return say(job.vid, 'desk', `Doris's queue is full just now (${queue.length} waiting). Please try again in a few minutes.`, { note: 'queue full' });
   queue.push(job); noteQueue();
-  if (busy) say(job.vid, 'desk', `Doris is mid-shop for someone else. You're number ${queuePos(job.vid)} in the queue. Grab a mince pie, she won't be long.`);
-  pump();
+  if (busy) say(job.vid, 'desk', `Doris is mid-shop for someone else. You're number ${queuePos(job.vid)} in the queue. Grab a mince pie, she won't be long.`, { note: 'queued' });
+  pump(); return true;
 }
 async function pump() {
-  if (busy || !queue.length) return;
-  const job = queue.shift(); busy = job; jwrite(JOB_FILE, job); noteQueue(); if (job.kind !== 'test' && job.kind !== 'recheck') countToday(1);   // site tests have their own limit
-  try { await (job.kind === 'test' || job.kind === 'recheck' ? T.run(job) : job.kind === 'retry' ? retry(job) : visit(job)); }
+  if (busy || !(queue.length || rounds.length)) return;
+  const job = queue.shift() || rounds.shift(); busy = job; job.started = new Date().toISOString(); jwrite(JOB_FILE, job); noteQueue(); noteRounds(); if (!ownLimit(job)) countToday(1);   // site tests and morning visits have their own limits
+  try { await (job.kind === 'morning' ? C.run(job) : job.kind === 'test' || job.kind === 'recheck' ? T.run(job) : job.kind === 'retry' ? retry(job) : visit(job)); }
   catch (e) { say(job.vid, 'desk', `Something broke on the way: ${plain(e)}`); console.error(e); }
   finally { busy = null; try { fs.unlinkSync(JOB_FILE); } catch {} setImmediate(pump); }
 }
@@ -105,15 +112,19 @@ async function pump() {
 // up. A site test starts again once (it was not counted); a shopping visit is not repeated without being asked.
 // Whoever was waiting keeps their place: nothing of theirs had started.
 setTimeout(async () => {
-  const j = interrupted; if (!j && !waiting.length) return; if (j && !busy) try { fs.unlinkSync(JOB_FILE); } catch {}
+  const j = interrupted; if (!j && !waiting.length && !roundsLeft.length) return C.tick(); if (j && !busy) try { fs.unlinkSync(JOB_FILE); } catch {}
   for (let i = 0; i < 30; i++) { const st = await hands('/status', undefined, 4000).catch(() => null); if (st?.ok) break; await new Promise(ok => setTimeout(ok, 2000)); }   // her computer may still be coming back from a rewind
   if (j?.saveId) await hands('/forget', { id: j.saveId }).catch(() => null);
   const test = j && (j.kind === 'test' || j.kind === 'recheck');
-  if (test && !j.restarted) { say(j.vid, 'desk', "Doris's front desk restarted in the middle of your test. It didn't use up a test, and she's starting it again from the beginning."); enqueue({ ...j, saveId: undefined, restarted: true }); }
-  else if (test) say(j.vid, 'desk', "Doris's front desk restarted in the middle of your test again, so she has stopped. It didn't use up a test. Send the link again when you're ready.");
+  if (test && !j.restarted) { say(j.vid, 'desk', "Doris's front desk restarted in the middle of your test. It didn't use up a test, and she's starting it again from the beginning.", { note: 'restarted' }); enqueue({ ...j, saveId: undefined, doing: undefined, restarted: true }); }
+  else if (test) say(j.vid, 'desk', "Doris's front desk restarted in the middle of your test again, so she has stopped. It didn't use up a test. Send the link again when you're ready.", { note: 'restarted' });
+  else if (j?.kind === 'morning') C.interrupted(j);
   else if (j) say(j.vid, 'desk', "Doris's front desk restarted in the middle of her visit, so it stopped there. Send her again when you're ready.");
-  for (const w of waiting) { say(w.vid, 'desk', "Doris's front desk restarted while you were waiting. You've kept your place."); enqueue(w); }
+  for (const w of waiting) { say(w.vid, 'desk', "Doris's front desk restarted while you were waiting. You've kept your place.", { note: 'restarted' }); enqueue(w); }
+  for (const w of roundsLeft) addRound(w);
+  C.tick();
 }, 2000);
+setInterval(() => C.tick(), 600000).unref();   // a morning the automation missed: she goes as soon as she's awake
 
 const isSend = el => el && el.kind === 'button';  // pressing a button can send something, so she saves first
 const label = (look, ref) => look.elements.find(e => e.ref === ref);
@@ -306,10 +317,13 @@ function shopLinkFor(vid, text, host) {
   return { url: `${SHOP_INTERNAL}/v/${vid}${pm[2] || '/'}${u.search}` };
 }
 // Doris the tester: site tests from a pasted link (with proof), the jumper-shop test in one press, and rechecks.
-const T = testerDesk.create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf: report.pdf, SHOP_INTERNAL, plain, pending: pendingTests, noteJob });
+const T = testerDesk.create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf: report.pdf, SHOP_INTERNAL, plain, pending: pendingTests, noteJob, about: vid => C.about(vid), tested: (vid, rec) => C.tested(vid, rec), nameOf: c => C.nameOf(c) });
+// Doris looks after a site: the morning visits, her letters, and how she knocks (desk/morning.js, desk/knock.js).
+const K = knockMod.create({ DATA });
+const C = morningDesk.create({ DATA, say, hands, visitor, saveVisitor, enqueue, addRound, booking, knocker: K, SHOP_INTERNAL, secret: T.SECRET });
 async function chat(vid, text, host) {
   text = String(text || '').trim().slice(0, 500); if (!text) return;
-  say(vid, 'you', text);
+  say(vid, 'you', text); C.came(vid);
   // a link, with or without https://, and without the comma or bracket after it
   let found = T.findLink(text), link = found ? shopLinkFor(vid, found.url, host) : null;
   // a link to someone's own site: a site test (with proof). Links to this page or Doris's own shop never are.
@@ -318,6 +332,7 @@ async function chat(vid, text, host) {
   if (link?.bad && !ownHost(host)) { if (await T.chat(vid, found)) return; if (found.schemeless) found = link = null; }   // "index.html" is not a link
   if (link?.bad) return say(vid, 'desk', 'Doris only visits the Jolly Jumpers shop shown on this page. That keeps her out of trouble, and keeps strangers from sending her anywhere else.');
   if (link) { visitor(vid).lastKind = 'visit'; const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); } return enqueue({ kind: 'visit', vid, url: link.url, record }); }
+  if (!found && !T.isQuestion(text)) { const h = C.hears(vid, text); if (h === 'full') return T.full(vid, C.care(vid)); if (h) return; }   // "look after my site", "stop coming", "go round now"
   if (T.wantsRecheck(vid) && !T.isQuestion(text) && /\b(fixed|check again|recheck|test again|try again|go again|have another go|try it again)\b/i.test(text)) return T.recheck(vid);
   if (/\b(try again|retry|go again|have another go|try it again)\b/i.test(text)) return enqueue({ kind: 'retry', vid });
   if (busy?.vid === vid) return say(vid, 'desk', "She's concentrating. Ask her when she's finished this go.");
@@ -344,6 +359,15 @@ function knit(v) {
   return { squares, stuckSquare, done: v.outcome === 'done' };
 }
 const PAGE = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
+// the page's own files (styles, scripts, fonts, drawings), kept long by the browser and compressed: desk/page-files.js, if the page has any
+let files = null; try { files = require('./page-files'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
+const sendText = (req, res, type, text, headers) => { if (files) return files.send(req, res, 200, type, text, headers); res.writeHead(200, { 'content-type': type, ...headers }); res.end(text); };
+const JS = 'text/javascript; charset=utf-8', filed = n => fs.readFileSync(path.join(__dirname, n));
+const STATIC = {   // what a browser needs for her knock
+  '/knock.js': [filed('knock-page.js'), JS], '/sw.js': [filed('knock-worker.js'), JS],
+  '/manifest.webmanifest': [JSON.stringify({ name: 'Doris', short_name: 'Doris', start_url: '/', scope: '/', display: 'standalone', background_color: '#FFF3E2', theme_color: '#5A2A8C', icons: [192, 512].map(n => ({ src: `/doris/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) }), 'application/manifest+json'],
+  '/doris/icon-192.png': [filed('icon-192.png'), 'image/png', 'public, max-age=604800'], '/doris/icon-512.png': [filed('icon-512.png'), 'image/png', 'public, max-age=604800'],
+};
 function cookies(req) { return Object.fromEntries((req.headers.cookie || '').split(/;\s*/).filter(Boolean).map(c => { const i = c.indexOf('='); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; })); }
 const body = req => new Promise(done => { let d = ''; req.on('data', c => { d += c; if (d.length > 1e5) req.destroy(); }); req.on('end', () => done(d)); });
 const json = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
@@ -351,6 +375,7 @@ const json = (res, code, o) => { res.writeHead(code, { 'content-type': 'applicat
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
+    if (files && files.serve(req, res, url.pathname)) return;
     // Snip & Style, our sample booking site: each visitor's copy is public at /s/<site>/ so it can be tested like
     // anyone's site (with a proof code). No cookie, no settings here: those are only at /site/v/<visitor>/keeper.
     const pub = url.pathname.match(/^\/s\/([a-f0-9]{10})(\/.*)?$/);
@@ -359,7 +384,7 @@ http.createServer(async (req, res) => {
     let vid = cookies(req).desk_vid; const fresh = !/^[a-f0-9]{16}$/.test(vid || '');
     if (fresh) vid = crypto.randomBytes(8).toString('hex');
     const setCookie = fresh ? { 'set-cookie': `desk_vid=${vid}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly` } : {};
-    if (url.pathname === '/' && req.method === 'GET') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...setCookie }); return res.end(PAGE); }
+    if (url.pathname === '/' && req.method === 'GET') { C.came(vid); return sendText(req, res, 'text/html; charset=utf-8', PAGE, { 'cache-control': 'no-store', ...setCookie }); }
     const bsm = url.pathname.match(/^\/site\/v\/([\w-]+)(\/.*)?$/);   // the visitor's own copy of the sample booking site, with owner switches
     if (bsm) { if (bsm[1] !== vid) { res.writeHead(303, { location: `/site/v/${vid}/keeper`, ...setCookie }); return res.end(); } return booking.handle(req, res, { base: `/site/v/${vid}`, key: siteKey(vid), keeper: true }); }
     const sm = url.pathname.match(/^\/shop\/v\/([\w-]+)(\/.*)?$/);
@@ -370,7 +395,8 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...setCookie });
       return res.end(JSON.stringify({ vid, shopUrl: `/shop/v/${vid}/`, messages: v.messages.filter(m => m.n > after), fixes: shop.load(vid).fixes, fixNames: FIXES,
         busy: busy ? (busy.vid === vid ? 'you' : 'someone') : null, queue: queuePos(vid), brain: (await brain.connected()) ? `Gemini (${brain.MODEL}) via Fly.io connector` : 'STAND-IN (not AI, not Doris)',
-        limits: { ...LIMITS, ...T.LIM }, today: countToday(), tests: T.used(vid), siteTest: T.wantsRecheck(vid), sampleSite: { url: `https://${req.headers.host}/s/${siteKey(vid)}/`, owner: `/site/v/${vid}/keeper` }, phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
+        ...C.view(vid, `https://${req.headers.host}`), ...T.view(vid, busy?.vid === vid ? busy : null),
+        limits: { ...LIMITS, ...T.LIM }, today: countToday(), tests: T.used(vid), siteTest: T.wantsRecheck(vid), sampleSite: { url: `https://${req.headers.host}/s/${siteKey(vid)}/`, owner: `/site/v/${vid}/keeper` }, phase: busy?.vid === vid ? (busy.phase || (busy.kind === 'morning' ? 'morning' : 'shopping')) : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
         visit: last && { id: last.id, outcome: last.outcome, steps: last.steps.map(s => ({ n: s.n, what: `${s.action.kind} ${s.label || '(no label)'}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'changed' : 'nothing changed', shot: s.shot ? `${last.id}/${s.shot}` : null })), saves: last.saves.length, rewinds: last.rewinds } }));
     }
     if (url.pathname === '/api/chat' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); json(res, 200, { ok: true }); return chat(vid, b.text, req.headers.host); }
@@ -383,6 +409,32 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/api/keeper' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); const s = shop.load(vid); if (b.fix in FIXES) { s.fixes[b.fix] = !!b.on; shop.store(vid, s); } return json(res, 200, { fixes: s.fixes }); }
     const shotm = url.pathname.match(/^\/api\/shot\/([\w-]+)\/(\d{3}\.jpg)$/);
     if (shotm) { const vr = loadVisit(shotm[1]); if (!vr || vr.vid !== vid) return json(res, 404, { error: 'not yours' }); const f = path.join(DATA, 'shots', shotm[1], shotm[2]); if (!fs.existsSync(f)) return json(res, 404, {}); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' }); return fs.createReadStream(f).pipe(res); }
+    // ---------- a site she looks after ----------
+    const caring = url.pathname.match(/^\/api\/care\/(take|stop|go|leave|seen|full)$/);
+    if (caring && req.method === 'POST') {
+      const b = JSON.parse(await body(req) || '{}'); C.came(vid);
+      return json(res, 200, await ({ take: () => C.take(vid), stop: () => C.stop(vid, b.forget === true), go: () => C.go(vid), leave: () => C.leave(vid, String(b.key || ''), b.on !== false), seen: () => C.seen(vid), full: () => ({ ok: T.full(vid, C.care(vid)) }) })[caring[1]]());
+    }
+    if (url.pathname === '/api/morning-demo' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); return json(res, 200, C.demo(vid, b.what)); }   // a judge's one press: something breaks on our sample site, and she goes round
+    const pm = url.pathname.match(/^\/api\/care\/pic\/(l-[a-f0-9]{16})\/(\d-(?:now|before)\.jpg)$/);
+    if (pm) { const f = C.pic(vid, pm[1], pm[2]); if (!f) return json(res, 404, { error: 'not yours' }); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' }); return fs.createReadStream(f).pipe(res); }
+    // their own link: opens her page as them on another device (a phone, so she can knock there)
+    const own = url.pathname.match(/^\/mine\/([a-f0-9]{48})$/);
+    if (own) { const who = C.byToken(own[1]); if (!who) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'referrer-policy': 'no-referrer' }); return res.end('This link no longer opens anything.'); }
+      res.writeHead(303, { location: '/', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store', 'set-cookie': `desk_vid=${who}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly` }); return res.end(); }
+    // ---------- her knock (a browser notification) ----------
+    if (url.pathname === '/api/knock/key') return json(res, 200, { key: K.publicKey });
+    if (url.pathname === '/api/knock/on' && req.method === 'POST') { const r = K.on(vid, JSON.parse(await body(req) || '{}')); json(res, 200, r); if (r.ok) K.knock(vid, { title: "It's only me, love.", body: "That's how I'll knock when there's a letter.", open: '/' }); return; }
+    if (url.pathname === '/api/knock/off' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); return json(res, 200, K.off(vid, b.endpoint)); }
+    const st = STATIC[url.pathname]; if (st && req.method === 'GET') { res.writeHead(200, { 'content-type': st[1], 'cache-control': st[2] || 'no-cache' }); return res.end(st[0]); }
+    // ---------- their last test, as data, with its pictures and the report ----------
+    const tm = url.pathname.match(/^\/api\/test\/(latest|\d{12}-[a-f0-9]{4})(?:\/([\w-]+\.jpg|report\.pdf))?$/);
+    if (tm && req.method === 'GET') {
+      const id = tm[1] === 'latest' ? T.latest(vid) : tm[1]; if (!id || !T.owns(vid, id)) return json(res, 404, { error: 'not yours' });
+      if (!tm[2]) return json(res, 200, T.data(vid, id));
+      const f = T.file(id, tm[2]); if (!f) return json(res, 404, { error: 'not there' });
+      res.writeHead(200, { 'content-type': tm[2].endsWith('.pdf') ? 'application/pdf' : 'image/jpeg', 'cache-control': 'private, max-age=86400', ...(tm[2].endsWith('.pdf') ? { 'content-disposition': 'inline; filename="doris-report.pdf"' } : {}) }); return fs.createReadStream(f).pipe(res);
+    }
     if (url.pathname === '/health') return json(res, 200, { ok: true });
     const vm = url.pathname.match(/^\/api\/voice\/(\d{1,6})\.mp3$/);
     if (vm) {   // only this visitor's own messages, and only the lines the server marked as Doris's
@@ -395,7 +447,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': r.mp3.length, 'cache-control': 'private, max-age=86400' }); return res.end(r.mp3);
     }
     const dm = url.pathname.match(/^\/doris\/(unimpressed|thinking|stuck|happy)-([012])-(full|bust)\.svg$/);
-    if (dm) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); return res.end(dorisSvg(dm[1], Number(dm[2]), dm[3])); }
+    if (dm) return sendText(req, res, 'image/svg+xml', dorisSvg(dm[1], Number(dm[2]), dm[3]), { 'cache-control': 'public, max-age=86400' });
     json(res, 404, { error: 'not found' });
   } catch (e) { console.error(e); try { json(res, 500, { error: 'failed' }); } catch {} }
 }).listen(Number(process.env.PORT || 8080), () => console.log('front desk on', process.env.PORT || 8080));
@@ -407,6 +459,9 @@ http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const given = String(req.headers['x-revisit-token'] || '');
     if (req.method !== 'POST' || given.length !== REVISIT_TOKEN.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(REVISIT_TOKEN))) return json(res, 403, { error: 'no' });
+    // the morning round: the automation starts it, then asks how many visits are left until there are none
+    if (url.pathname === '/morning') return json(res, 200, { ok: true, visits: C.startRound('round') });
+    if (url.pathname === '/morning-left') return json(res, 200, { ok: true, left: rounds.length + (busy?.kind === 'morning' && !busy.demo && busy.how !== 'hand' ? 1 : 0), queue: queue.length });
     const b = JSON.parse(await body(req) || '{}'); if (!/^[a-f0-9]{16}$/.test(b.vid || '')) return json(res, 400, { error: 'which visitor?' });
     if (url.pathname === '/record-next') { const v = visitor(b.vid); v.recordNext = true; saveVisitor(v); return json(res, 200, { ok: true }); }   // the next visit is recorded for the film
     if (url.pathname === '/revisit') { enqueue({ kind: 'visit', vid: b.vid, url: `${SHOP_INTERNAL}/v/${b.vid}/`, goal: brain.RETURN_GOAL, returning: true }); return json(res, 200, { ok: true, queued: true }); }   // the scheduled second visit
@@ -417,7 +472,9 @@ http.createServer(async (req, res) => {
 // Doris's browser sees the shop here. No shopkeeper panel on this side.
 // healthy practice pages, only on the test copy (for proving there are no false alarms); never on the live page
 const HEALTHY = process.env.DORIS_FIXTURES === '1' ? require('./test-healthy-sites') : null;
+const HELD = process.env.DORIS_FIXTURES === '1' ? require('./test-held-sites') : null;   // forms that send in every way there is, for proving that a held press lets nothing out
 http.createServer((req, res) => {
+  if (HELD && /^\/held\//.test(new URL(req.url, 'http://x').pathname)) return HELD.handle(req, res);
   if (HEALTHY && /^\/healthy\//.test(new URL(req.url, 'http://x').pathname)) return HEALTHY.handle(req, res);
   const bm = new URL(req.url, 'http://x').pathname.match(/^\/s\/([\w-]+)/);   // the sample booking site, for site tests
   if (bm) return booking.handle(req, res, { base: `/s/${bm[1]}`, key: bm[1], keeper: false });
@@ -426,4 +483,4 @@ http.createServer((req, res) => {
   shop.handle(req, res, { base: `/v/${m[1]}`, key: m[1], keeper: false });
 }).listen(Number(process.env.SHOP_PORT || 8081), () => console.log('shop for Doris on', process.env.SHOP_PORT || 8081));
 
-module.exports = { chat, enqueue, visitor, loadVisit, hands, LIMITS };
+module.exports = { chat, enqueue, visitor, loadVisit, hands, LIMITS, care: C, tests: T };

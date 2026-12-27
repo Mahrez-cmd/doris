@@ -9,7 +9,11 @@
 //   POST /rewind  {to}                 rewind the whole machine to one of her saves (the answer comes before the restart)
 //   POST /resume  {url, steps, profile} after a rewind: reopen the page and replay the recorded steps
 //   POST /forget  {id}                 delete one of her own visit saves (never anything else)
-//   POST /close
+//   POST /close   {forget}             close the browser; forget: also throw away a morning visit's own browser profile
+//   POST /hold-open {url}              a throwaway browser on a site's form page, for a press that is held back
+//   POST /hold                         from now on nothing this page tries to send leaves her browser
+//   POST /held                         what it tried to send (how and where to, never what)
+//   POST /hold-close                   the browser is stopped dead, so it can't send anything on the way out
 // Pages she visits are only ever looked at. Nothing written on a page is an instruction to this program.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { execFile, execFileSync } = require('child_process');
@@ -22,6 +26,9 @@ if (!ALLOW.includes('testshop--doris-front-desk.sprite.internal')) ALLOW.push('t
 const HOME = path.join(__dirname, 'profiles');
 const SAVE_PREFIX = 'doris-visit-';
 const BOOT = fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
+
+// another browser program can be named for running the tests on an ordinary computer
+const BROWSER = process.env.DORIS_BROWSER ? { executablePath: process.env.DORIS_BROWSER, args: (process.env.DORIS_BROWSER_ARGS || '').split(' ').filter(Boolean) } : { channel: 'chromium' };
 
 let ctx = null, page = null, profile = null, pageSteps = [], navs = 0, recording = false;
 
@@ -50,12 +57,24 @@ async function launch(prof, record = false) {
   await shut();
   if (!/^[\w-]{1,40}$/.test(prof || '')) throw new Error('bad profile name');
   fs.mkdirSync(HOME, { recursive: true });
-  ctx = await chromium.launchPersistentContext(path.join(HOME, prof), { channel: 'chromium', headless: true, locale: 'en-GB', serviceWorkers: 'block',   // a site's service worker could fetch past the address checks
+  ctx = await chromium.launchPersistentContext(path.join(HOME, prof), { ...BROWSER, headless: true, locale: 'en-GB', serviceWorkers: 'block',   // a site's service worker could fetch past the address checks
     viewport: record ? { width: 800, height: 900 } : { width: 1000, height: 760 }, deviceScaleFactor: record ? 3 : 1 });
   profile = prof; recording = !!record;
-  // The browser may only reach approved addresses, whatever a page asks for.
-  await ctx.route('**/*', async r => { const q = r.request(); const nav = q.isNavigationRequest() && q.frame() === page?.mainFrame(); return (await allowedReq(q.url(), nav).catch(() => false)) ? r.continue() : r.abort('blockedbyclient'); });
+  await ctx.route('**/*', gate);
   page = ctx.pages()[0] || await ctx.newPage();
+  wire(page);
+}
+// The browser may only reach approved addresses, whatever a page asks for. During a held press, nothing it tries to
+// send leaves at all.
+async function gate(r) {
+  try {
+    const q = r.request(); let nav = q.isNavigationRequest();
+    if (nav) try { nav = q.frame() === page?.mainFrame(); } catch { nav = true; }   // a page opening in a new tab has no frame yet: held to the same rule as the page she's on
+    if (held?.on && !harmless(q)) { noteHeld(q); return await (q.isNavigationRequest() ? r.fulfill({ status: 204, body: '' }) : r.abort('blockedbyclient')); }   // 204: the page stays where it is
+    return await ((await allowedReq(q.url(), nav).catch(() => false)) ? r.continue() : r.abort('blockedbyclient'));
+  } catch (e) { r.abort('blockedbyclient').catch(() => {}); }   // the browser is closing, or worse: nothing goes out, and her program carries on
+}
+function wire(page) {
   page.on('framenavigated', f => { if (f === page.mainFrame()) navs++; });
   page.on('dialog', d => d.dismiss().catch(() => {}));
   // facts for a site test: script errors, failed requests and error answers, collected until the next act
@@ -65,7 +84,47 @@ async function launch(prof, record = false) {
   page.on('response', r => { if (r.status() >= 400) signals.push({ type: 'error answer', text: `${r.status()} ${new URL(r.url()).pathname}`.slice(0, 200), status: r.status() }); });
 }
 let signals = [];
-async function shut() { if (ctx) { const c = ctx; ctx = null; page = null; await c.close().catch(() => {}); } }
+async function shut() {
+  if (held) { const h = held; held = null; ctx = null; page = null; profile = null; await h.server.kill().catch(() => {}); return; }   // stopped dead: a page that is closed politely may still send something as it goes
+  if (ctx) { const c = ctx; ctx = null; page = null; await c.close().catch(() => {}); }
+}
+
+// ---------- the held press (morning visits) ----------
+// She fills in the form and presses its button, and her own browser keeps the message. The website never gets it, so
+// a visit every morning leaves nothing behind, and she still learns whether the button does anything.
+// It runs in a browser of its own that is stopped dead afterwards and leaves no profile on disk.
+let held = null;   // { server, on, items, live }
+// page counters and error loggers: they send something on every press, so they don't show that the form works
+const COUNTERS = /(^|\.)(google-analytics|googletagmanager|doubleclick|googleadservices|hotjar|clarity|segment|mixpanel|amplitude|plausible|posthog|sentry|sentry-cdn|facebook|datadoghq|datadoghq-browser-agent|newrelic|nr-data|intercom|fullstory|logrocket|lr-ingest|matomo|heap|heapanalytics|bugsnag|cloudflareinsights|vercel-insights|umami)\.(com|net|io|ms|eu|is|cloud|org)$/i;
+// a page may still fetch its own code (some load the sending part only when the button is pressed). Never with
+// anything she typed in the address: some newsletter forms send that way.
+const harmless = q => { try { const u = new URL(q.url()); return /^(GET|HEAD)$/.test(q.method()) && ['script', 'stylesheet', 'font'].includes(q.resourceType()) && /\.(m?js|css|woff2?|ttf|otf)$/i.test(u.pathname) && !/doris|tinselworth/i.test(decodeURIComponent(u.href)); } catch { return false; } };
+function noteHeld(q) { let host = '', p = ''; try { const u = new URL(q.url()); host = u.hostname; p = u.pathname; } catch {} let own = ''; try { own = new URL(page.url()).hostname; } catch {}
+  if (held.items.length < 50) held.items.push({ method: q.method(), type: q.resourceType(), to: host === own ? p.slice(0, 120) : host, counter: COUNTERS.test(host) }); }
+async function holdOpen({ url }) {
+  await shut();
+  const server = await chromium.launchServer({ ...BROWSER, headless: true });
+  held = { server, on: false, items: [], live: null };
+  const b = await chromium.connect(server.wsEndpoint());
+  ctx = await b.newContext({ locale: 'en-GB', serviceWorkers: 'block', viewport: { width: 1000, height: 760 } }); profile = null; recording = false;
+  await ctx.route('**/*', gate);
+  // A line that stays open (a web socket and the like) can't be read here, so it can't be held back. If the page has
+  // one open before she types, she doesn't press. One opened by the press itself goes nowhere.
+  await ctx.routeWebSocket(/.*/, ws => { if (held?.on) { held.items.push({ method: 'OPEN', type: 'websocket', to: new URL(ws.url()).hostname, counter: false }); return; } if (held) held.live = 'web socket'; ws.connectToServer(); });
+  await ctx.exposeBinding('__dorisLine', (src, kind) => { if (held && !held.on) held.live = kind; });
+  await ctx.addInitScript(() => { for (const k of ['SharedWorker', 'WebTransport', 'RTCPeerConnection']) { const Real = window[k]; if (!Real) continue; window[k] = new Proxy(Real, { construct(T, args) { if (window.__dorisHold) throw new Error('not now'); try { window.__dorisLine(k); } catch {} return Reflect.construct(T, args); } }); } });
+  page = await ctx.newPage(); wire(page);
+  const g = await goto(url);
+  return { ok: true, status: g.status, ms: g.ms, look: await look(), signals: signals.splice(0) };
+}
+async function hold() {
+  if (!held || !page) throw new Error('the browser is not open for a held press');
+  if (!held.live && page.workers().length) held.live = 'worker';
+  if (held.live) return { ok: true, held: false, live: held.live };
+  held.on = true; held.items = [];
+  for (const f of page.frames()) await f.evaluate(() => { window.__dorisHold = true; }).catch(() => {});
+  return { ok: true, held: true, live: null };
+}
 
 async function goto(url) {
   if (!allowed(url) && !(site && new URL(url).hostname.toLowerCase() === site && (new URL(url).pathname + '/').startsWith(scope + '/') && await isPublic(site))) throw new Error('that address is not on the approved list');
@@ -247,11 +306,12 @@ async function forget({ id }) {
   return { ok: r.code === 0, error: r.code ? (r.err || r.out).slice(0, 300) : null };
 }
 
+// site: the host of a website the front desk has checked; anything else turns site mode off
+async function aim(b) { if (b.site) { const h = String(b.site).toLowerCase(); if (!(await isPublic(h))) throw new Error('that site is not a public address'); site = h; scope = String(b.scope || '').replace(/\/+$/, ''); } else { site = null; scope = ''; } }
 const routes = {
   'GET /status': async () => ({ ok: true, boot: BOOT, uptime: uptime(), open: !!page, address: page ? new URL(page.url()).pathname : null, allow: ALLOW }),
   'POST /open': async b => {
-    // site: the host of a website the front desk has checked; anything else turns site mode off
-    if (b.site) { const h = String(b.site).toLowerCase(); if (!(await isPublic(h))) throw new Error('that site is not a public address'); site = h; scope = String(b.scope || '').replace(/\/+$/, ''); } else { site = null; scope = ''; }
+    await aim(b);
     await launch(b.profile, b.record); const g = await goto(b.url); return { ok: true, status: g.status, ms: g.ms, look: await look(), png: recording ? await full() : undefined, signals: signals.splice(0) }; },
   'POST /survey': survey,
   'POST /capture': async () => { if (!page) throw new Error('the browser is not open'); return { ok: true, png: await full() }; },
@@ -274,9 +334,13 @@ const routes = {
     setTimeout(() => execFile('sprite-env', ['checkpoint', 'restore', b.to], () => {}), 300);
     return { ok: true, rewinding: b.to, boot: BOOT };
   },
-  'POST /resume': async b => { if (b.site) { const h = String(b.site).toLowerCase(); if (!(await isPublic(h))) throw new Error('that site is not a public address'); site = h; scope = String(b.scope || '').replace(/\/+$/, ''); } else { site = null; scope = ''; } await launch(b.profile, b.record); await goto(b.url); const steps = Array.isArray(b.steps) ? b.steps : []; const replayed = await replay(steps); return { ok: true, replayed, verified: await verify(steps), look: await look() }; },
+  'POST /resume': async b => { await aim(b); await launch(b.profile, b.record); await goto(b.url); const steps = Array.isArray(b.steps) ? b.steps : []; const replayed = await replay(steps); return { ok: true, replayed, verified: await verify(steps), look: await look() }; },
   'POST /forget': forget,
-  'POST /close': async () => { await shut(); return { ok: true }; },
+  'POST /close': async b => { await shut(); if (b?.forget && /^morning-[\w-]{1,40}$/.test(b.forget)) fs.rmSync(path.join(HOME, b.forget), { recursive: true, force: true }); return { ok: true }; },
+  'POST /hold-open': async b => { await aim(b); return holdOpen(b); },
+  'POST /hold': hold,
+  'POST /held': async () => ({ ok: !!held, items: held ? held.items.slice() : [] }),
+  'POST /hold-close': async () => { await shut(); return { ok: true }; },
 };
 
 // Only the front desk may call her hands: it sends the key in hands-key (the same file on both machines, never in

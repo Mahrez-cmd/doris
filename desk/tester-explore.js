@@ -5,6 +5,7 @@
 'use strict';
 const nap = ms => new Promise(ok => setTimeout(ok, ms));
 const SLOW_MS = Number(process.env.DORIS_SLOW_MS || 3000);
+const PACE = Number(process.env.DORIS_PACE_MS || 800);   // a human pace between pages (shorter only in tests with a pretend site)
 const SKIP = /log ?out|sign ?out|delete|remove|cancel|unsubscribe|pay|checkout\/pay|admin|account\/close/i;
 
 // a form worth trying: one form's own boxes and send button, no card boxes, no password (see tester-form.js)
@@ -16,9 +17,11 @@ function sameSite(href, origin) { try { const u = new URL(href); return u.origin
 const tidy = href => { const u = new URL(href); u.hash = ''; return u.href; };
 
 // until: a time (ms) after which she stops looking round and says so
-async function explore({ hands, start, profile, site, scope = '', maxPages = 8, phonePages = 3, log = () => {}, record = false, until = Infinity }) {
+// For a morning visit: also (pages she knows and wants to see again, opened first), phoneAlso (paths to look at at
+// phone size as well as the first few), and road: false (she presses nothing at all while looking round).
+async function explore({ hands, start, profile, site, scope = '', maxPages = 8, phonePages = 3, log = () => {}, record = false, until = Infinity, also = [], phoneAlso = [], road = true }) {
   const origin = new URL(start).origin;
-  const queue = [tidy(start)], seen = new Set(queue), pages = [], linksFrom = new Map(); let slowPages = 0, stopped = null;
+  const queue = [...new Set([tidy(start), ...also.filter(u => sameSite(u, origin)).map(tidy)])], seen = new Set(queue), pages = [], linksFrom = new Map(); let slowPages = 0, stopped = null;
   while (queue.length && pages.length < maxPages) {
     if (Date.now() > until) { stopped = 'time'; break; }
     if (slowPages >= 2) { stopped = 'slow'; break; }
@@ -50,24 +53,25 @@ async function explore({ hands, start, profile, site, scope = '', maxPages = 8, 
       if (!seen.has(h)) { seen.add(h); queue.push(h); }
     }
     } catch (e) { pages.push({ url, path: new URL(url).pathname, error: String(e.message).slice(0, 160), mine: true }); }   // one bad page: noted, and she carries on
-    await nap(800);   // a human pace
+    await nap(PACE);   // a human pace
   }
   // No form found? Take the safe road to one, as a shopper would: one "Add to basket", then "Checkout"/"Continue"
   // links or buttons. Never anything that pays, buys, places an order, deletes or cancels.
-  if (!pages.some(p => p.form && p.status < 400) && Date.now() < until && !stopped) {
-    const road = await reachForm({ hands, pages, profile, site, scope, record, log }).catch(() => null);
-    if (road) pages.push(road);
+  if (road && !pages.some(p => p.form && p.status < 400) && Date.now() < until && !stopped) {
+    const found = await reachForm({ hands, pages, profile, site, scope, record, log }).catch(() => null);
+    if (found) pages.push(found);
   }
   // phone size: the first few pages that opened
   const phone = [];
-  for (const p of pages.filter(p => p.status && p.status < 400).slice(0, phonePages)) {
+  const opened = pages.filter(p => p.status && p.status < 400);
+  for (const p of [...new Set([...opened.filter(p => phoneAlso.includes(p.path)).slice(0, 5), ...opened.slice(0, phonePages)])].slice(0, Math.max(phonePages, Math.min(6, phoneAlso.length)))) {
     if (Date.now() > until) { stopped = stopped || 'time'; break; }
     try {
       const o = await hands('/open', { url: p.url, profile, record, site, scope }); if (!o.ok) continue;
       const s = await hands('/survey', { phone: true }); if (!s.ok) continue;
       phone.push({ path: p.path, facts: s.facts, png: s.png, jpeg: s.jpeg, size: { w: s.facts.scrollWidth, vw: s.facts.width } }); log({ type: 'phone', path: p.path, sideways: s.facts.sideways });
     } catch {}
-    await nap(800);
+    await nap(PACE);
   }
   return { origin, pages, phone, linksFrom: Object.fromEntries(linksFrom), notVisited: queue.length, stopped };
 }
@@ -97,7 +101,9 @@ async function reachForm({ hands, pages, profile, site, scope, record, log }) {
 }
 
 // Turn what was seen into problems, worst first. Every problem names the page and how to see it again.
-function findings(ex) {
+const findings = ex => merge(facts(ex));
+// one entry for each problem on each page (a morning visit compares these with yesterday's)
+function facts(ex) {
   if (ex.botCheck) return [];   // turned away at the door: nothing about the site itself was seen
   // page: the page she has to open again to check it (phone: at phone size), for an honest recheck
   let cur = null, curPhone = false;
@@ -126,9 +132,12 @@ function findings(ex) {
     if (tn) add(3, `phone-tiny:${ph.path}`, `At phone size, ${tn} link${tn > 1 ? "s or buttons are" : " or button is"} smaller than a fingertip (under 24 px): ${f.tiny.slice(0, 3).map(t => `"${t}"`).join(', ')}`, ph.path, `Open ${ph.path} at 390 px wide`, ph.png);
   }
   const byKey = new Map(); for (const f of out) if (!byKey.has(f.key)) byKey.set(f.key, f);
+  return [...byKey.values()];
+}
+function merge(list) {
   // the same problem on several pages is one problem: one line, with every page it was on
   const byWhat = new Map();
-  for (const f of byKey.values()) { const g = byWhat.get(f.what); if (!g) byWhat.set(f.what, { ...f, pages: [f.where], opened: [f.page] }); else if (!g.pages.includes(f.where)) { g.pages.push(f.where); g.opened.push(f.page); } }
+  for (const f of list) { const g = byWhat.get(f.what); if (!g) byWhat.set(f.what, { ...f, pages: [f.where], opened: [f.page] }); else if (!g.pages.includes(f.where)) { g.pages.push(f.where); g.opened.push(f.page); } }
   return [...byWhat.values()].map(g => g.pages.length > 1 ? { ...g, where: g.pages.length > 3 ? `${g.pages.slice(0, 3).join(', ')} and ${g.pages.length - 3} more pages` : g.pages.join(', '), repeat: `${g.repeat} (the same on ${g.pages.length} pages)` } : g).sort((a, b) => a.severity - b.severity);
 }
-module.exports = { explore, findings, sameSite, isForm, FILE };
+module.exports = { explore, findings, facts, merge, sameSite, isForm, FILE };

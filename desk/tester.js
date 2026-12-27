@@ -55,6 +55,7 @@ function createSiteTester({ hands, log = () => {}, model = brain }) {
       c = await core.run({ url: formPage.url, profile, site, scope, tries: tries ? TRIES.filter(t => tries.includes(t.id)) : TRIES, label: 'form', deadline: t0 + TEST_S * 1000 });
       cost.rewinds = c.rewinds.length;
     }
+    log({ type: 'writing' });
     const problems = [...(c ? fromCore(c, formPage.path) : []), ...facts.filter(f => !(c && c.problems.some(p => p.key === f.key)))]
       .sort((a, b) => a.severity - b.severity);
     const imp = process.env.DORIS_STANDIN === '1' || Date.now() > t0 + TEST_S * 1000 ? [] : await impressions(ex.pages, profile + '-fresh', site, scope).catch(() => []);   // the stand-in test copy uses no AI   // a fresh browser: nothing she did in the test shows
