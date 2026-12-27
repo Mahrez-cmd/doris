@@ -1,0 +1,5600 @@
+[
+ {
+  "id": "202612271227-d3f4",
+  "kind": "test",
+  "host": "doris-front-desk-calqa.sprites.app/s/2fbea98c89",
+  "site": "doris-front-desk-calqa.sprites.app",
+  "scope": "/s/2fbea98c89",
+  "demo": false,
+  "start": "https://doris-front-desk-calqa.sprites.app/s/2fbea98c89/",
+  "result": {
+   "start": "https://doris-front-desk-calqa.sprites.app/s/2fbea98c89/",
+   "at": "2026-12-27T12:30:34.611Z",
+   "ms": 188007,
+   "pages": [
+    {
+     "path": "/s/2fbea98c89/",
+     "status": 200,
+     "ms": 725,
+     "form": false,
+     "login": false
+    },
+    {
+     "path": "/s/2fbea98c89/book",
+     "status": 200,
+     "ms": 88,
+     "form": true,
+     "login": false
+    },
+    {
+     "path": "/s/2fbea98c89/prices",
+     "status": 404,
+     "ms": 62,
+     "form": false,
+     "login": false
+    }
+   ],
+   "notVisited": 0,
+   "stopped": null,
+   "phoneSeen": [
+    "/s/2fbea98c89/",
+    "/s/2fbea98c89/book"
+   ],
+   "couldnt": [],
+   "form": {
+    "tries": [
+     {
+      "n": 1,
+      "try": "normal",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "try": "empty",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ]
+     },
+     {
+      "n": 3,
+      "try": "email",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 4,
+      "try": "long",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 5,
+      "try": "accents",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 6,
+      "try": "twice",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 7,
+      "try": "empty",
+      "again": true,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ]
+     },
+     {
+      "n": 8,
+      "try": "email",
+      "again": true,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 9,
+      "try": "long",
+      "again": true,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 10,
+      "try": "accents",
+      "again": true,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     }
+    ],
+    "path": "/s/2fbea98c89/book",
+    "save": {
+     "id": "v252",
+     "ms": 755,
+     "address": "/s/2fbea98c89/book"
+    },
+    "rewinds": [
+     {
+      "before": "empty",
+      "ms": 17592,
+      "newBoot": true
+     },
+     {
+      "before": "email",
+      "ms": 13383,
+      "newBoot": true
+     },
+     {
+      "before": "long",
+      "ms": 13407,
+      "newBoot": true
+     },
+     {
+      "before": "accents",
+      "ms": 13608,
+      "newBoot": true
+     },
+     {
+      "before": "twice",
+      "ms": 13575,
+      "newBoot": true
+     },
+     {
+      "before": "empty (again)",
+      "ms": 13597,
+      "newBoot": true
+     },
+     {
+      "before": "email (again)",
+      "ms": 14317,
+      "newBoot": true
+     },
+     {
+      "before": "long (again)",
+      "ms": 13849,
+      "newBoot": true
+     },
+     {
+      "before": "accents (again)",
+      "ms": 13881,
+      "newBoot": true
+     }
+    ],
+    "results": [
+     {
+      "try": "normal",
+      "again": false,
+      "title": "The normal way",
+      "how": "filled every box with sensible made-up details and pressed the button once",
+      "n": 1,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Doris Tinselworth",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 689
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t1.tq4ej@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 609
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1573
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Doris Tinselworth. Monday at 10:00.\nBookings under doris.tinselworth+t1.tq4ej@example.com: 1\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     },
+     {
+      "try": "empty",
+      "again": false,
+      "title": "Left empty",
+      "how": "pressed the button without filling anything in",
+      "n": 2,
+      "acts": [
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1200
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "problems": [
+       {
+        "key": "empty-silent",
+        "what": "Pressing the button with nothing filled in showed no message saying what is missing",
+        "severity": 2
+       },
+       {
+        "key": "js:bookingWidget is not defined",
+        "what": "A script error on the page: bookingWidget is not defined",
+        "severity": 3
+       }
+      ],
+      "facts": {
+       "confirmed": false,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book?missing=your%20name%2C%20email",
+       "fresh": "",
+       "signals": [
+        {
+         "type": "script error",
+         "text": "bookingWidget is not defined"
+        }
+       ]
+      },
+      "couldnt": null
+     },
+     {
+      "try": "email",
+      "again": false,
+      "title": "A wrong email",
+      "how": "filled the form normally but typed \"not-an-email\" as the email",
+      "n": 3,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Doris Tinselworth",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 630
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "not-an-email",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 608
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1587
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [
+       {
+        "key": "email-accepted",
+        "what": "\"not-an-email\" was accepted as an email address",
+        "severity": 2
+       }
+      ],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Doris Tinselworth. Monday at 10:00.\nBookings under not-an-email: 1\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     },
+     {
+      "try": "long",
+      "again": false,
+      "title": "Very long text",
+      "how": "typed a 144-letter name (\"Zoë Ångström-Łukasiewicz…\")",
+      "n": 4,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Zoë Ångström-Łukasiewicz Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 632
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t4.tq4ej@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 611
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1183
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [
+       {
+        "key": "5xx:500 /s/2fbea98c89/book",
+        "what": "The server failed (error 500)",
+        "severity": 1
+       }
+      ],
+      "facts": {
+       "confirmed": false,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "Internal Server Error",
+       "signals": [
+        {
+         "type": "error answer",
+         "text": "500 /s/2fbea98c89/book",
+         "status": 500
+        },
+        {
+         "type": "console error",
+         "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+        }
+       ]
+      },
+      "couldnt": null
+     },
+     {
+      "try": "accents",
+      "again": false,
+      "title": "Accented letters",
+      "how": "typed the short name \"Zoë Ångström-Łukasiewicz\"",
+      "n": 5,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Zoë Ångström-Łukasiewicz",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 631
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t5.tq4ej@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 608
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1584
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [
+       {
+        "key": "accents-lost",
+        "what": "Accented letters were lost: she typed \"Zoë Ångström-Łukasiewicz\" but the confirmation did not show it",
+        "severity": 3
+       }
+      ],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Zo ngstrm-ukasiewicz. Monday at 10:00.\nBookings under doris.tinselworth+t5.tq4ej@example.com: 1\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     },
+     {
+      "try": "twice",
+      "again": false,
+      "title": "Pressed twice",
+      "how": "filled the form normally and pressed the button twice quickly",
+      "n": 6,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Doris Tinselworth",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 638
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t6.tq4ej@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 610
+       },
+       {
+        "do": "doubleclick",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 672
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Doris Tinselworth. Monday at 10:00.\nBookings under doris.tinselworth+t6.tq4ej@example.com: 1\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     },
+     {
+      "try": "empty",
+      "again": true,
+      "title": "Left empty",
+      "how": "pressed the button without filling anything in",
+      "n": 7,
+      "acts": [
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1203
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "problems": [
+       {
+        "key": "empty-silent",
+        "what": "Pressing the button with nothing filled in showed no message saying what is missing",
+        "severity": 2
+       },
+       {
+        "key": "js:bookingWidget is not defined",
+        "what": "A script error on the page: bookingWidget is not defined",
+        "severity": 3
+       }
+      ],
+      "facts": {
+       "confirmed": false,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book?missing=your%20name%2C%20email",
+       "fresh": "",
+       "signals": [
+        {
+         "type": "script error",
+         "text": "bookingWidget is not defined"
+        }
+       ]
+      },
+      "couldnt": null
+     },
+     {
+      "try": "email",
+      "again": true,
+      "title": "A wrong email",
+      "how": "filled the form normally but typed \"not-an-email\" as the email",
+      "n": 8,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Doris Tinselworth",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 631
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "not-an-email",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 612
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1601
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [
+       {
+        "key": "email-accepted",
+        "what": "\"not-an-email\" was accepted as an email address",
+        "severity": 2
+       }
+      ],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Doris Tinselworth. Monday at 10:00.\nBookings under not-an-email: 2\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     },
+     {
+      "try": "long",
+      "again": true,
+      "title": "Very long text",
+      "how": "typed a 144-letter name (\"Zoë Ångström-Łukasiewicz…\")",
+      "n": 9,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Zoë Ångström-Łukasiewicz Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 631
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t9.tq4ej@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 609
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1187
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [
+       {
+        "key": "5xx:500 /s/2fbea98c89/book",
+        "what": "The server failed (error 500)",
+        "severity": 1
+       }
+      ],
+      "facts": {
+       "confirmed": false,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "Internal Server Error",
+       "signals": [
+        {
+         "type": "error answer",
+         "text": "500 /s/2fbea98c89/book",
+         "status": 500
+        },
+        {
+         "type": "console error",
+         "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+        }
+       ]
+      },
+      "couldnt": null
+     },
+     {
+      "try": "accents",
+      "again": true,
+      "title": "Accented letters",
+      "how": "typed the short name \"Zoë Ångström-Łukasiewicz\"",
+      "n": 10,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Zoë Ångström-Łukasiewicz",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 630
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t10.tq4ej@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 609
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1587
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [
+       {
+        "key": "accents-lost",
+        "what": "Accented letters were lost: she typed \"Zoë Ångström-Łukasiewicz\" but the confirmation did not show it",
+        "severity": 3
+       }
+      ],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Zo ngstrm-ukasiewicz. Monday at 10:00.\nBookings under doris.tinselworth+t10.tq4ej@example.com: 1\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     }
+    ],
+    "fine": [
+     {
+      "try": "normal",
+      "title": "The normal way",
+      "how": "filled every box with sensible made-up details and pressed the button once"
+     },
+     {
+      "try": "twice",
+      "title": "Pressed twice",
+      "how": "filled the form normally and pressed the button twice quickly"
+     }
+    ],
+    "notRepeated": []
+   },
+   "problems": [
+    {
+     "severity": 1,
+     "key": "5xx:500 /s/2fbea98c89/book",
+     "what": "The server failed (error 500)",
+     "where": "/s/2fbea98c89/book",
+     "repeat": "On /s/2fbea98c89/book, she typed a 144-letter name (\"Zoë Ångström-Łukasiewicz…\")",
+     "seen": 2,
+     "tries": 2,
+     "try": "long",
+     "fromSave": true
+    },
+    {
+     "severity": 2,
+     "key": "empty-silent",
+     "what": "Pressing the button with nothing filled in showed no message saying what is missing",
+     "where": "/s/2fbea98c89/book",
+     "repeat": "On /s/2fbea98c89/book, she pressed the button without filling anything in",
+     "seen": 2,
+     "tries": 2,
+     "try": "empty",
+     "fromSave": true
+    },
+    {
+     "severity": 2,
+     "key": "email-accepted",
+     "what": "\"not-an-email\" was accepted as an email address",
+     "where": "/s/2fbea98c89/book",
+     "repeat": "On /s/2fbea98c89/book, she filled the form normally but typed \"not-an-email\" as the email",
+     "seen": 2,
+     "tries": 2,
+     "try": "email",
+     "fromSave": true
+    },
+    {
+     "severity": 2,
+     "key": "dead:/s/2fbea98c89/prices",
+     "what": "A dead link: \"Prices\" leads to a page that says 404",
+     "where": "/s/2fbea98c89/",
+     "repeat": "On /s/2fbea98c89/, click \"Prices\"",
+     "seen": 1,
+     "tries": 1,
+     "page": "/s/2fbea98c89/prices",
+     "phone": false,
+     "pages": [
+      "/s/2fbea98c89/"
+     ],
+     "opened": [
+      "/s/2fbea98c89/prices"
+     ]
+    },
+    {
+     "severity": 2,
+     "key": "phone-sideways:/s/2fbea98c89/",
+     "what": "At phone size (390 px) the page scrolls sideways: it is 736 px wide. What sticks out: the table that starts \"Opening hours\"",
+     "where": "/s/2fbea98c89/",
+     "repeat": "Open /s/2fbea98c89/ on a phone, or narrow the window to 390 px",
+     "seen": 1,
+     "tries": 1,
+     "page": "/s/2fbea98c89/",
+     "phone": true,
+     "pages": [
+      "/s/2fbea98c89/"
+     ],
+     "opened": [
+      "/s/2fbea98c89/"
+     ]
+    },
+    {
+     "severity": 3,
+     "key": "js:bookingWidget is not defined",
+     "what": "A script error on the page: bookingWidget is not defined",
+     "where": "/s/2fbea98c89/book",
+     "repeat": "Open /s/2fbea98c89/book with the browser's console open",
+     "seen": 2,
+     "tries": 2,
+     "try": "empty",
+     "fromSave": true
+    },
+    {
+     "severity": 3,
+     "key": "accents-lost",
+     "what": "Accented letters were lost: she typed \"Zoë Ångström-Łukasiewicz\" but the confirmation did not show it",
+     "where": "/s/2fbea98c89/book",
+     "repeat": "On /s/2fbea98c89/book, she typed the short name \"Zoë Ångström-Łukasiewicz\"",
+     "seen": 2,
+     "tries": 2,
+     "try": "accents",
+     "fromSave": true
+    },
+    {
+     "severity": 3,
+     "key": "phone-tiny:/s/2fbea98c89/",
+     "what": "At phone size, 4 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\"",
+     "where": "/s/2fbea98c89/",
+     "repeat": "Open /s/2fbea98c89/ at 390 px wide",
+     "seen": 1,
+     "tries": 1,
+     "page": "/s/2fbea98c89/",
+     "phone": true,
+     "pages": [
+      "/s/2fbea98c89/"
+     ],
+     "opened": [
+      "/s/2fbea98c89/"
+     ]
+    },
+    {
+     "severity": 3,
+     "key": "phone-tiny:/s/2fbea98c89/book",
+     "what": "At phone size, 3 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\"",
+     "where": "/s/2fbea98c89/book",
+     "repeat": "Open /s/2fbea98c89/book at 390 px wide",
+     "seen": 1,
+     "tries": 1,
+     "page": "/s/2fbea98c89/book",
+     "phone": true,
+     "pages": [
+      "/s/2fbea98c89/book"
+     ],
+     "opened": [
+      "/s/2fbea98c89/book"
+     ]
+    }
+   ],
+   "impressions": [
+    {
+     "path": "/s/2fbea98c89/",
+     "said": "",
+     "by": "gemini",
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "path": "/s/2fbea98c89/book",
+     "said": "",
+     "by": "gemini",
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "cost": {
+    "gemini": 2,
+    "tokens": 2600,
+    "rewinds": 9,
+    "pages": 5
+   },
+   "pictures": {
+    "phone": [
+     {
+      "path": "/s/2fbea98c89/",
+      "size": {
+       "w": 736,
+       "vw": 390
+      }
+     },
+     {
+      "path": "/s/2fbea98c89/book",
+      "size": {
+       "w": 390,
+       "vw": 390
+      }
+     }
+    ],
+    "pages": [
+     {
+      "path": "/s/2fbea98c89/",
+      "status": 200,
+      "places": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book a haircut",
+        "x": 190,
+        "y": 196,
+        "w": 100,
+        "h": 19
+       }
+      ],
+      "size": {
+       "w": 1000,
+       "h": 760,
+       "vw": 1000,
+       "vh": 760
+      },
+      "from": {
+       "from": "/s/2fbea98c89/",
+       "text": "Home",
+       "box": [
+        124,
+        17,
+        42,
+        19
+       ]
+      }
+     },
+     {
+      "path": "/s/2fbea98c89/book",
+      "status": 200,
+      "places": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "size": {
+       "w": 1000,
+       "h": 760,
+       "vw": 1000,
+       "vh": 760
+      },
+      "from": {
+       "from": "/s/2fbea98c89/",
+       "text": "Book",
+       "box": [
+        182,
+        17,
+        37,
+        19
+       ]
+      }
+     },
+     {
+      "path": "/s/2fbea98c89/prices",
+      "status": 404,
+      "places": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "size": {
+       "w": 1000,
+       "h": 760,
+       "vw": 1000,
+       "vh": 760
+      },
+      "from": {
+       "from": "/s/2fbea98c89/",
+       "text": "Prices",
+       "box": [
+        235,
+        17,
+        42,
+        19
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "recheckOf": null,
+  "verdicts": null,
+  "memory": {
+   "saved": 9,
+   "of": 9
+  }
+ },
+ {
+  "id": "202612271231-8f1a",
+  "kind": "recheck",
+  "host": "doris-front-desk-calqa.sprites.app/s/2fbea98c89",
+  "site": "doris-front-desk-calqa.sprites.app",
+  "scope": "/s/2fbea98c89",
+  "demo": false,
+  "start": "https://doris-front-desk-calqa.sprites.app/s/2fbea98c89/",
+  "result": {
+   "start": "https://doris-front-desk-calqa.sprites.app/s/2fbea98c89/",
+   "at": "2026-12-27T12:33:32.137Z",
+   "ms": 145627,
+   "pages": [
+    {
+     "path": "/s/2fbea98c89/",
+     "status": 200,
+     "ms": 501,
+     "form": false,
+     "login": false
+    },
+    {
+     "path": "/s/2fbea98c89/book",
+     "status": 200,
+     "ms": 28,
+     "form": true,
+     "login": false
+    },
+    {
+     "path": "/s/2fbea98c89/prices",
+     "status": 200,
+     "ms": 25,
+     "form": false,
+     "login": false
+    }
+   ],
+   "notVisited": 0,
+   "stopped": null,
+   "phoneSeen": [
+    "/s/2fbea98c89/",
+    "/s/2fbea98c89/book",
+    "/s/2fbea98c89/prices"
+   ],
+   "couldnt": [],
+   "form": {
+    "tries": [
+     {
+      "n": 1,
+      "try": "normal",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "try": "empty",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 222,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 309,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 396,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 477,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 532,
+        "w": 81,
+        "h": 46
+       }
+      ]
+     },
+     {
+      "n": 3,
+      "try": "email",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Back to the form",
+        "x": 190,
+        "y": 196,
+        "w": 115,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 4,
+      "try": "long",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 350,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 5,
+      "try": "accents",
+      "again": false,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     },
+     {
+      "n": 6,
+      "try": "empty",
+      "again": true,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 222,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 309,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 396,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 477,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 532,
+        "w": 81,
+        "h": 46
+       }
+      ]
+     },
+     {
+      "n": 7,
+      "try": "accents",
+      "again": true,
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ]
+     }
+    ],
+    "path": "/s/2fbea98c89/book",
+    "save": {
+     "id": "v253",
+     "ms": 692,
+     "address": "/s/2fbea98c89/book"
+    },
+    "rewinds": [
+     {
+      "before": "empty",
+      "ms": 17448,
+      "newBoot": true
+     },
+     {
+      "before": "email",
+      "ms": 18518,
+      "newBoot": true
+     },
+     {
+      "before": "long",
+      "ms": 13490,
+      "newBoot": true
+     },
+     {
+      "before": "accents",
+      "ms": 17906,
+      "newBoot": true
+     },
+     {
+      "before": "empty (again)",
+      "ms": 13346,
+      "newBoot": true
+     },
+     {
+      "before": "accents (again)",
+      "ms": 13776,
+      "newBoot": true
+     }
+    ],
+    "results": [
+     {
+      "try": "normal",
+      "again": false,
+      "title": "The normal way",
+      "how": "filled every box with sensible made-up details and pressed the button once",
+      "n": 1,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Doris Tinselworth",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 690
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t1.tuvv8@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 610
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1573
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Doris Tinselworth. Monday at 10:00.\nBookings under doris.tinselworth+t1.tuvv8@example.com: 1\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     },
+     {
+      "try": "empty",
+      "again": false,
+      "title": "Left empty",
+      "how": "pressed the button without filling anything in",
+      "n": 2,
+      "acts": [
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1198
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 222,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 309,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 396,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 477,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 532,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "problems": [
+       {
+        "key": "js:bookingWidget is not defined",
+        "what": "A script error on the page: bookingWidget is not defined",
+        "severity": 3
+       }
+      ],
+      "facts": {
+       "confirmed": false,
+       "message": true,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book?missing=your%20name%2C%20email",
+       "fresh": "Please fill in: your name, email",
+       "signals": [
+        {
+         "type": "script error",
+         "text": "bookingWidget is not defined"
+        }
+       ]
+      },
+      "couldnt": null
+     },
+     {
+      "try": "email",
+      "again": false,
+      "title": "A wrong email",
+      "how": "filled the form normally but typed \"not-an-email\" as the email",
+      "n": 3,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Doris Tinselworth",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 637
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "not-an-email",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 609
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1200
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Back to the form",
+        "x": 190,
+        "y": 196,
+        "w": 115,
+        "h": 19
+       }
+      ],
+      "problems": [],
+      "facts": {
+       "confirmed": false,
+       "message": true,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "That email address doesn't look right.\nBack to the form",
+       "signals": []
+      },
+      "couldnt": null
+     },
+     {
+      "try": "long",
+      "again": false,
+      "title": "Very long text",
+      "how": "typed a 144-letter name (\"Zoë Ångström-Łukasiewicz…\")",
+      "n": 4,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Zoë Ångström-Łukasiewicz Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 630
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t4.tuvv8@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 609
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1601
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 350,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Zo ngstrm-ukasiewicz Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw Featherstonehaugh-Ollerenshaw. Monday at 10:00.\nBookings under doris.tinselworth+t4.tuvv8@example.com: 1\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     },
+     {
+      "try": "accents",
+      "again": false,
+      "title": "Accented letters",
+      "how": "typed the short name \"Zoë Ångström-Łukasiewicz\"",
+      "n": 5,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Zoë Ångström-Łukasiewicz",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 632
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t5.tuvv8@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 609
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1600
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [
+       {
+        "key": "accents-lost",
+        "what": "Accented letters were lost: she typed \"Zoë Ångström-Łukasiewicz\" but the confirmation did not show it",
+        "severity": 3
+       }
+      ],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Zo ngstrm-ukasiewicz. Monday at 10:00.\nBookings under doris.tinselworth+t5.tuvv8@example.com: 1\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     },
+     {
+      "try": "empty",
+      "again": true,
+      "title": "Left empty",
+      "how": "pressed the button without filling anything in",
+      "n": 6,
+      "acts": [
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1195
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 222,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 309,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 396,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 477,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 532,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "problems": [
+       {
+        "key": "js:bookingWidget is not defined",
+        "what": "A script error on the page: bookingWidget is not defined",
+        "severity": 3
+       }
+      ],
+      "facts": {
+       "confirmed": false,
+       "message": true,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book?missing=your%20name%2C%20email",
+       "fresh": "Please fill in: your name, email",
+       "signals": [
+        {
+         "type": "script error",
+         "text": "bookingWidget is not defined"
+        }
+       ]
+      },
+      "couldnt": null
+     },
+     {
+      "try": "accents",
+      "again": true,
+      "title": "Accented letters",
+      "how": "typed the short name \"Zoë Ångström-Łukasiewicz\"",
+      "n": 7,
+      "acts": [
+       {
+        "do": "type",
+        "label": "Your name",
+        "text": "Zoë Ångström-Łukasiewicz",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 629
+       },
+       {
+        "do": "type",
+        "label": "Email",
+        "text": "doris.tinselworth+t7.tuvv8@example.com",
+        "ok": true,
+        "navigated": false,
+        "changed": true,
+        "error": null,
+        "ms": 613
+       },
+       {
+        "do": "click",
+        "label": "Book",
+        "ok": true,
+        "navigated": true,
+        "changed": true,
+        "error": null,
+        "ms": 1588
+       }
+      ],
+      "placesBefore": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "placesAfter": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 190,
+        "y": 299,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "problems": [
+       {
+        "key": "accents-lost",
+        "what": "Accented letters were lost: she typed \"Zoë Ångström-Łukasiewicz\" but the confirmation did not show it",
+        "severity": 3
+       }
+      ],
+      "facts": {
+       "confirmed": true,
+       "message": false,
+       "bubble": [],
+       "address": "/s/2fbea98c89/book",
+       "fresh": "You're booked!\nThank you, Zo ngstrm-ukasiewicz. Monday at 10:00.\nBookings under doris.tinselworth+t7.tuvv8@example.com: 1\nHome",
+       "signals": []
+      },
+      "couldnt": null
+     }
+    ],
+    "fine": [
+     {
+      "try": "normal",
+      "title": "The normal way",
+      "how": "filled every box with sensible made-up details and pressed the button once"
+     },
+     {
+      "try": "email",
+      "title": "A wrong email",
+      "how": "filled the form normally but typed \"not-an-email\" as the email"
+     },
+     {
+      "try": "long",
+      "title": "Very long text",
+      "how": "typed a 144-letter name (\"Zoë Ångström-Łukasiewicz…\")"
+     }
+    ],
+    "notRepeated": []
+   },
+   "problems": [
+    {
+     "severity": 2,
+     "key": "phone-sideways:/s/2fbea98c89/",
+     "what": "At phone size (390 px) the page scrolls sideways: it is 736 px wide. What sticks out: the table that starts \"Opening hours\"",
+     "where": "/s/2fbea98c89/",
+     "repeat": "Open /s/2fbea98c89/ on a phone, or narrow the window to 390 px",
+     "seen": 1,
+     "tries": 1,
+     "page": "/s/2fbea98c89/",
+     "phone": true,
+     "pages": [
+      "/s/2fbea98c89/"
+     ],
+     "opened": [
+      "/s/2fbea98c89/"
+     ]
+    },
+    {
+     "severity": 3,
+     "key": "js:bookingWidget is not defined",
+     "what": "A script error on the page: bookingWidget is not defined",
+     "where": "/s/2fbea98c89/book",
+     "repeat": "Open /s/2fbea98c89/book with the browser's console open",
+     "seen": 2,
+     "tries": 2,
+     "try": "empty",
+     "fromSave": true
+    },
+    {
+     "severity": 3,
+     "key": "accents-lost",
+     "what": "Accented letters were lost: she typed \"Zoë Ångström-Łukasiewicz\" but the confirmation did not show it",
+     "where": "/s/2fbea98c89/book",
+     "repeat": "On /s/2fbea98c89/book, she typed the short name \"Zoë Ångström-Łukasiewicz\"",
+     "seen": 2,
+     "tries": 2,
+     "try": "accents",
+     "fromSave": true
+    },
+    {
+     "severity": 3,
+     "key": "phone-tiny:/s/2fbea98c89/",
+     "what": "At phone size, 4 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\"",
+     "where": "/s/2fbea98c89/",
+     "repeat": "Open /s/2fbea98c89/ at 390 px wide",
+     "seen": 1,
+     "tries": 1,
+     "page": "/s/2fbea98c89/",
+     "phone": true,
+     "pages": [
+      "/s/2fbea98c89/"
+     ],
+     "opened": [
+      "/s/2fbea98c89/"
+     ]
+    },
+    {
+     "severity": 3,
+     "key": "phone-tiny:/s/2fbea98c89/book",
+     "what": "At phone size, 3 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\"",
+     "where": "/s/2fbea98c89/book, /s/2fbea98c89/prices",
+     "repeat": "Open /s/2fbea98c89/book at 390 px wide (the same on 2 pages)",
+     "seen": 1,
+     "tries": 1,
+     "page": "/s/2fbea98c89/book",
+     "phone": true,
+     "pages": [
+      "/s/2fbea98c89/book",
+      "/s/2fbea98c89/prices"
+     ],
+     "opened": [
+      "/s/2fbea98c89/book",
+      "/s/2fbea98c89/prices"
+     ]
+    }
+   ],
+   "impressions": [
+    {
+     "path": "/s/2fbea98c89/",
+     "said": "",
+     "by": "gemini",
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "path": "/s/2fbea98c89/book",
+     "said": "",
+     "by": "gemini",
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "path": "/s/2fbea98c89/prices",
+     "said": "The prices are all squashed together in one line, which makes it look a bit messy and hard to read properly.",
+     "by": "gemini",
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "cost": {
+    "gemini": 3,
+    "tokens": 3893,
+    "rewinds": 6,
+    "pages": 6
+   },
+   "pictures": {
+    "phone": [
+     {
+      "path": "/s/2fbea98c89/",
+      "size": {
+       "w": 736,
+       "vw": 390
+      }
+     },
+     {
+      "path": "/s/2fbea98c89/book",
+      "size": {
+       "w": 390,
+       "vw": 390
+      }
+     },
+     {
+      "path": "/s/2fbea98c89/prices",
+      "size": {
+       "w": 390,
+       "vw": 390
+      }
+     }
+    ],
+    "pages": [
+     {
+      "path": "/s/2fbea98c89/",
+      "status": 200,
+      "places": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book a haircut",
+        "x": 190,
+        "y": 196,
+        "w": 100,
+        "h": 19
+       }
+      ],
+      "size": {
+       "w": 1000,
+       "h": 760,
+       "vw": 1000,
+       "vh": 760
+      },
+      "from": {
+       "from": "/s/2fbea98c89/",
+       "text": "Home",
+       "box": [
+        124,
+        17,
+        42,
+        19
+       ]
+      }
+     },
+     {
+      "path": "/s/2fbea98c89/book",
+      "status": 200,
+      "places": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "box",
+        "label": "Your name",
+        "x": 190,
+        "y": 180,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Email",
+        "x": 190,
+        "y": 267,
+        "w": 620,
+        "h": 46
+       },
+       {
+        "kind": "box",
+        "label": "Day",
+        "x": 190,
+        "y": 354,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "box",
+        "label": "Time",
+        "x": 190,
+        "y": 434,
+        "w": 620,
+        "h": 39
+       },
+       {
+        "kind": "button",
+        "label": "Book",
+        "x": 190,
+        "y": 489,
+        "w": 81,
+        "h": 46
+       }
+      ],
+      "size": {
+       "w": 1000,
+       "h": 760,
+       "vw": 1000,
+       "vh": 760
+      },
+      "from": {
+       "from": "/s/2fbea98c89/",
+       "text": "Book",
+       "box": [
+        182,
+        17,
+        37,
+        19
+       ]
+      }
+     },
+     {
+      "path": "/s/2fbea98c89/prices",
+      "status": 200,
+      "places": [
+       {
+        "kind": "link",
+        "label": "Home",
+        "x": 124,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Book",
+        "x": 182,
+        "y": 17,
+        "w": 37,
+        "h": 19
+       },
+       {
+        "kind": "link",
+        "label": "Prices",
+        "x": 235,
+        "y": 17,
+        "w": 42,
+        "h": 19
+       }
+      ],
+      "size": {
+       "w": 1000,
+       "h": 760,
+       "vw": 1000,
+       "vh": 760
+      },
+      "from": {
+       "from": "/s/2fbea98c89/",
+       "text": "Prices",
+       "box": [
+        235,
+        17,
+        42,
+        19
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "recheckOf": "202612271227-d3f4",
+  "verdicts": [
+   {
+    "severity": 1,
+    "key": "5xx:500 /s/2fbea98c89/book",
+    "what": "The server failed (error 500)",
+    "where": "/s/2fbea98c89/book",
+    "repeat": "On /s/2fbea98c89/book, she typed a 144-letter name (\"Zoë Ångström-Łukasiewicz…\")",
+    "seen": 2,
+    "tries": 2,
+    "try": "long",
+    "fromSave": true,
+    "now": "fixed"
+   },
+   {
+    "severity": 2,
+    "key": "empty-silent",
+    "what": "Pressing the button with nothing filled in showed no message saying what is missing",
+    "where": "/s/2fbea98c89/book",
+    "repeat": "On /s/2fbea98c89/book, she pressed the button without filling anything in",
+    "seen": 2,
+    "tries": 2,
+    "try": "empty",
+    "fromSave": true,
+    "now": "fixed"
+   },
+   {
+    "severity": 2,
+    "key": "email-accepted",
+    "what": "\"not-an-email\" was accepted as an email address",
+    "where": "/s/2fbea98c89/book",
+    "repeat": "On /s/2fbea98c89/book, she filled the form normally but typed \"not-an-email\" as the email",
+    "seen": 2,
+    "tries": 2,
+    "try": "email",
+    "fromSave": true,
+    "now": "fixed"
+   },
+   {
+    "severity": 2,
+    "key": "dead:/s/2fbea98c89/prices",
+    "what": "A dead link: \"Prices\" leads to a page that says 404",
+    "where": "/s/2fbea98c89/",
+    "repeat": "On /s/2fbea98c89/, click \"Prices\"",
+    "seen": 1,
+    "tries": 1,
+    "page": "/s/2fbea98c89/prices",
+    "phone": false,
+    "pages": [
+     "/s/2fbea98c89/"
+    ],
+    "opened": [
+     "/s/2fbea98c89/prices"
+    ],
+    "now": "fixed"
+   },
+   {
+    "severity": 2,
+    "key": "phone-sideways:/s/2fbea98c89/",
+    "what": "At phone size (390 px) the page scrolls sideways: it is 736 px wide. What sticks out: the table that starts \"Opening hours\"",
+    "where": "/s/2fbea98c89/",
+    "repeat": "Open /s/2fbea98c89/ on a phone, or narrow the window to 390 px",
+    "seen": 1,
+    "tries": 1,
+    "page": "/s/2fbea98c89/",
+    "phone": true,
+    "pages": [
+     "/s/2fbea98c89/"
+    ],
+    "opened": [
+     "/s/2fbea98c89/"
+    ],
+    "now": "still there"
+   },
+   {
+    "severity": 3,
+    "key": "js:bookingWidget is not defined",
+    "what": "A script error on the page: bookingWidget is not defined",
+    "where": "/s/2fbea98c89/book",
+    "repeat": "Open /s/2fbea98c89/book with the browser's console open",
+    "seen": 2,
+    "tries": 2,
+    "try": "empty",
+    "fromSave": true,
+    "now": "still there"
+   },
+   {
+    "severity": 3,
+    "key": "accents-lost",
+    "what": "Accented letters were lost: she typed \"Zoë Ångström-Łukasiewicz\" but the confirmation did not show it",
+    "where": "/s/2fbea98c89/book",
+    "repeat": "On /s/2fbea98c89/book, she typed the short name \"Zoë Ångström-Łukasiewicz\"",
+    "seen": 2,
+    "tries": 2,
+    "try": "accents",
+    "fromSave": true,
+    "now": "still there"
+   },
+   {
+    "severity": 3,
+    "key": "phone-tiny:/s/2fbea98c89/",
+    "what": "At phone size, 4 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\"",
+    "where": "/s/2fbea98c89/",
+    "repeat": "Open /s/2fbea98c89/ at 390 px wide",
+    "seen": 1,
+    "tries": 1,
+    "page": "/s/2fbea98c89/",
+    "phone": true,
+    "pages": [
+     "/s/2fbea98c89/"
+    ],
+    "opened": [
+     "/s/2fbea98c89/"
+    ],
+    "now": "still there"
+   },
+   {
+    "severity": 3,
+    "key": "phone-tiny:/s/2fbea98c89/book",
+    "what": "At phone size, 3 links or buttons are smaller than a fingertip (under 24 px): \"Home\", \"Book\", \"Prices\"",
+    "where": "/s/2fbea98c89/book",
+    "repeat": "Open /s/2fbea98c89/book at 390 px wide",
+    "seen": 1,
+    "tries": 1,
+    "page": "/s/2fbea98c89/book",
+    "phone": true,
+    "pages": [
+     "/s/2fbea98c89/book"
+    ],
+    "opened": [
+     "/s/2fbea98c89/book"
+    ],
+    "now": "still there"
+   }
+  ]
+ }
+]
