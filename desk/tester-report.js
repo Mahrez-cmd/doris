@@ -17,6 +17,7 @@ function build(r, { site, shown = s => s, recheck = null, pictures = {} } = {}) 
     <table><tr><th>#</th><th>Try</th><th>What she did</th><th>What she saw</th></tr>${r.form.results.map(x => `<tr><td>${x.n}</td><td>${esc(x.title)}${x.again ? ' (again)' : ''}</td><td>${esc(x.how)}</td><td>${x.problems.length ? P(x.problems.map(q => q.what).join('; ')) : 'fine'}</td></tr>`).join('')}</table>
     <p class="note">A rewind puts her computer back, not the website's own server: anything the site stored during her tries (a booking, an order, a message) is still stored. Each try used its own made-up details.</p>` : '<p>She found no form she could try.</p>';
   const fine = r.form?.fine?.length ? `<h2>What worked fine</h2><ul>${r.form.fine.map(f => `<li>${esc(f.title)}: she ${esc(f.how)}</li>`).join('')}</ul>` : '';
+  const couldnt = r.couldnt?.length ? `<h2>What she couldn't try</h2><p>Not problems with the site: things she couldn't test.</p><ul>${r.couldnt.map(c => `<li>${esc(c.title)}: ${P(c.why)}</li>`).join('')}</ul>` : '';
   const imp = (r.impressions || []).filter(i => i.said).length ? `<h2>Her impressions (opinions, not facts)</h2><ul>${r.impressions.filter(i => i.said).map(i => `<li><code>${P(i.path)}</code>: “${esc(i.said)}”</li>`).join('')}</ul>` : '';
   const rc = recheck ? `<h2>After the fix</h2><table><tr><th>Now</th><th>Problem</th><th>Where</th></tr>${recheck.verdicts.map(v => `<tr><td><b>${esc(v.now)}</b></td><td>${P(v.what)}</td><td><code>${P(v.where)}</code></td></tr>`).join('')}</table>` : '';
   const pages = `<h2>Pages she looked at</h2><p>${r.pages.map(p => `<code>${P(p.path)}</code> ${p.status ?? ''}`).join(' · ')}${r.notVisited ? ` · ${r.notVisited} more not visited (the cap)` : ''}</p>`;
@@ -26,7 +27,7 @@ function build(r, { site, shown = s => s, recheck = null, pictures = {} } = {}) 
   code{font-size:12px}.note{background:#fff4d6;padding:8px;border-radius:6px}.foot{margin-top:24px;font-size:11px;color:#666}</style></head><body>
   <h1>Doris tried ${esc(site || 'your site')}</h1><p>${esc(new Date(r.at).toISOString().slice(0, 16).replace('T', ' '))} UTC · ${Math.round(r.ms / 1000)} s · ${r.problems.length} problem${r.problems.length === 1 ? '' : 's'}</p>
   ${r.botCheck ? `<p class="note">The site's bot check turned her away at <code>${P(r.botCheck.path)}</code> (answer ${esc(r.botCheck.status)}). She did not try to get past it, so nothing on the site was tested.</p>` : ''}
-  <h2>Problems, worst first</h2>${rows}${fine}${form}${imp}${rc}${pages}
+  <h2>Problems, worst first</h2>${rows}${fine}${couldnt}${form}${imp}${rc}${pages}
   <p class="foot">Made only from the test's own log. Nothing a visitor typed is included. Brain: Gemini (impressions only); every problem above comes from what was on the screen or what the site answered.</p></body></html>`;
 }
 module.exports = { build };

@@ -7,7 +7,7 @@ const { createSiteTester, summary } = require('./tester');
 const safety = require('./tester-safety');
 const HANDS = process.env.DORIS_HANDS || 'http://hands--mcp-doris-computer.sprite.internal';
 const DATA = process.env.DORIS_DATA || '/home/sprite/doris/data-test';
-const hands = async (p, body, ms = 180000) => { const r = await fetch(HANDS + p, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(ms) }); return r.json(); };
+const hands = async (p, body, ms = 180000) => { const r = await fetch(HANDS + p, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', ...require('./hands-key').header() }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(ms) }); return r.json(); };
 (async () => {
   const start = process.argv[2];
   const ok = await safety.proven({ url: start, visitor: 'test-copy', secret: 'unused-for-practice' });

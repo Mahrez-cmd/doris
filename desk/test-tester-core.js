@@ -6,7 +6,7 @@ const { createTester } = require('./tester-core');
 const HANDS = process.env.DORIS_HANDS || 'http://hands--mcp-doris-computer.sprite.internal';
 const SHOP = process.env.DORIS_SHOP || 'http://testshop--doris-front-desk.sprite.internal';
 const DATA = process.env.DORIS_DATA || '/home/sprite/doris/data-test';
-const hands = async (p, body, ms = 180000) => { const r = await fetch(HANDS + p, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(ms) }); return r.json(); };
+const hands = async (p, body, ms = 180000) => { const r = await fetch(HANDS + p, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', ...require('./hands-key').header() }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(ms) }); return r.json(); };
 (async () => {
   const key = 'proof' + Date.now().toString(36);
   const tester = createTester({ hands, log: e => console.log(new Date().toISOString().slice(11, 19), JSON.stringify(e)) });

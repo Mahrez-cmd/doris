@@ -4,7 +4,7 @@
 const HANDS = process.env.DORIS_HANDS || 'http://hands--mcp-doris-computer.sprite.internal';
 const SHOP = process.env.DORIS_SHOP || 'http://shop--doris-front-desk.sprite.internal';
 const KEY = 'handstest' + Date.now().toString(36);
-const call = async (route, body, ms = 180000) => (await fetch(HANDS + route, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(ms) })).json();
+const call = async (route, body, ms = 180000) => (await fetch(HANDS + route, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', ...require('./hands-key').header() }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(ms) })).json();
 let fails = 0; const check = (what, ok, saw) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${saw !== undefined ? `  (saw: ${saw})` : ''}`); if (!ok) fails++; };
 const el = (look, kind, re) => look.elements.find(e => e.kind === kind && re.test(e.label || ''));
 const act = async (look, kind, re, how, text) => { const e = el(look, kind, re); const r = await call('/act', { kind: how, ref: e.ref, text }); if (!r.ok) throw new Error(r.error); return r.look; };

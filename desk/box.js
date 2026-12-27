@@ -12,7 +12,8 @@ function find() {
     try { const j = JSON.parse(out); done(j.match === 'connected' ? j.connector?.gateway_base_url || null : null); } catch { done(null); }
   }));
 }
-async function connected() { if (Date.now() - checked > 60000) { checked = Date.now(); gateway = await find(); } return gateway; }
+async function connected() { if (process.env.DORIS_OFFLINE === '1') return null;   // test servers: no Box, no memory
+  if (Date.now() - checked > 60000) { checked = Date.now(); gateway = await find(); } return gateway; }
 
 async function call(base, method, p, body, headers = {}) {
   const r = await fetch(base.replace(/\/$/, '') + p, { method, headers, body, signal: AbortSignal.timeout(60000) });

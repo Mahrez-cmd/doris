@@ -41,16 +41,62 @@ async function publicAddress(raw) {
   return { ok: true, host, addresses: addrs.map(a => a.address) };
 }
 
+// Read at most max bytes of an answer, then stop (a huge file is never downloaded whole).
+async function readCapped(r, max) {
+  const reader = r.body?.getReader(); if (!reader) return Buffer.alloc(0);
+  const chunks = []; let n = 0;
+  try { while (n < max) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); n += value.length; } } finally { reader.cancel().catch(() => {}); }
+  return Buffer.concat(chunks.map(c => Buffer.from(c))).subarray(0, max);
+}
+
+// Find a web address in what someone typed: with or without https://, and without a full stop, comma or bracket
+// that follows it. Returns { url, schemeless } or null. An email address is not a web address.
+function findLink(text) {
+  // with http(s):// anything up to a space counts (so localhost and number addresses are found, and then refused)
+  const m = String(text || '').match(/(https?:\/\/[^\s<>"'`]+)/i) || String(text || '').match(/(?<![\w.@\/-])((?:https?:\/\/)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}(?::\d{2,5})?(?:[\/?#][^\s<>"'`]*)?)(?![\w@-])/i);
+  if (!m) return null;
+  let raw = m[1];
+  for (;;) {   // trailing punctuation is part of the sentence; a closing bracket only if it has no opening one in the link
+    const last = raw.slice(-1);
+    if (/[.,;:!?'"]/.test(last)) { raw = raw.slice(0, -1); continue; }
+    const pairs = { ')': '(', ']': '[', '}': '{', '>': '<' };
+    if (pairs[last] && raw.split(pairs[last]).length - 1 < raw.split(last).length - 1) { raw = raw.slice(0, -1); continue; }
+    break;
+  }
+  const schemeless = !/^https?:\/\//i.test(raw);
+  try { return { url: new URL(schemeless ? 'https://' + raw : raw).href, schemeless }; } catch { return null; }
+}
+
+// Before a proof code is given: follow the site's own redirects from http to https and between example.com and
+// www.example.com (each hop checked as public), so the code is for the address the site really lives at.
+// The path stays as given (except an added trailing slash). Anything else, or an error, leaves the link as it was.
+async function canonical(raw) {
+  const first = new URL(raw), bare = h => h.toLowerCase().replace(/^www\./, '');
+  let url = raw;
+  for (let hop = 0; hop < 5; hop++) {
+    const chk = await publicAddress(url); if (!chk.ok) break;
+    let r; try { r = await fetch(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(10000), headers: { 'user-agent': 'Doris-the-tester (checking a proof code)' } }); } catch { break; }
+    r.body?.cancel().catch(() => {});
+    const loc = r.status >= 300 && r.status < 400 && r.headers.get('location'); if (!loc) break;
+    let nx; try { nx = new URL(loc, url); } catch { break; }
+    if (!/^https?:$/.test(nx.protocol) || bare(nx.hostname) !== bare(first.hostname) || (nx.protocol === 'http:' && new URL(url).protocol === 'https:')) break;
+    url = nx.href;
+  }
+  const end = new URL(url), out = new URL(raw);
+  out.protocol = end.protocol; out.hostname = end.hostname; out.port = end.port;
+  if (end.pathname === first.pathname + '/') out.pathname = end.pathname;
+  return out.href;
+}
+
 // Fetch one page by hand: check the address, follow at most 5 redirects, checking each, staying on the same host.
-async function safeGet(raw, { sameHost = true, max = 200000 } = {}) {
+async function safeGet(raw, { sameHost = true, max = 300000 } = {}) {
   let url = raw; const first = new URL(raw).hostname.toLowerCase();
   for (let hop = 0; hop < 6; hop++) {
     const chk = await publicAddress(url); if (!chk.ok) return { ok: false, reason: chk.reason, url };
     if (sameHost && chk.host !== first) return { ok: false, reason: `it redirects to another site (${chk.host})`, url };
     const r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'Doris-the-tester (checking a proof code)' } });
-    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { url = new URL(r.headers.get('location'), url).href; continue; }
-    const buf = Buffer.from(await r.arrayBuffer()).subarray(0, max);
-    return { ok: true, status: r.status, url, text: buf.toString('utf8') };
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { r.body?.cancel().catch(() => {}); url = new URL(r.headers.get('location'), url).href; continue; }
+    return { ok: true, status: r.status, url, text: (await readCapped(r, max)).toString('utf8') };
   }
   return { ok: false, reason: 'too many redirects', url };
 }
@@ -66,7 +112,7 @@ async function proven({ url, visitor, secret, fetcher = safeGet }) {
   const host = chk.host, scope = scopeOf(url), code = codeFor(secret, visitor, host, scope);
   if (PRACTICE.includes(host)) return practiceOn() ? { ok: true, host, scope, how: 'practice site (its makers invite testers)' } : { ok: false, host, reason: 'that practice site is only used on the test copy' };
   const origin = new URL(url).origin + scope;
-  const file = await fetcher(origin + '/doris-verify.txt').catch(e => ({ ok: false, reason: e.message }));
+  const file = await fetcher(origin + '/doris-verify.txt', { max: 4096 }).catch(e => ({ ok: false, reason: e.message }));   // a proof file is one short line: read no more than 4 KB
   if (file.ok && file.status === 200 && file.text.split(/\s+/).includes(code)) return { ok: true, host, scope, how: 'doris-verify.txt', code };
   const home = await fetcher(origin + '/').catch(e => ({ ok: false, reason: e.message }));
   if (home.ok && home.status === 200) {
@@ -77,4 +123,4 @@ async function proven({ url, visitor, secret, fetcher = safeGet }) {
   return { ok: false, host, scope, code, reason: 'the proof code was not found on the site' };
 }
 
-module.exports = { publicAddress, safeGet, proven, codeFor, scopeOf, privateIp, PRACTICE };
+module.exports = { publicAddress, safeGet, proven, codeFor, scopeOf, privateIp, findLink, canonical, readCapped, PRACTICE };

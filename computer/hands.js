@@ -50,7 +50,7 @@ async function launch(prof, record = false) {
   await shut();
   if (!/^[\w-]{1,40}$/.test(prof || '')) throw new Error('bad profile name');
   fs.mkdirSync(HOME, { recursive: true });
-  ctx = await chromium.launchPersistentContext(path.join(HOME, prof), { channel: 'chromium', headless: true, locale: 'en-GB',
+  ctx = await chromium.launchPersistentContext(path.join(HOME, prof), { channel: 'chromium', headless: true, locale: 'en-GB', serviceWorkers: 'block',   // a site's service worker could fetch past the address checks
     viewport: record ? { width: 800, height: 900 } : { width: 1000, height: 760 }, deviceScaleFactor: record ? 3 : 1 });
   profile = prof; recording = !!record;
   // The browser may only reach approved addresses, whatever a page asks for.
@@ -85,12 +85,21 @@ async function survey({ phone } = {}) {
     const clean = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     const links = [...document.querySelectorAll('a[href]')].filter(vis).map(a => { const r = a.getBoundingClientRect(); return { text: clean(a.innerText || a.getAttribute('aria-label')), href: a.href, box: [Math.round(r.left + scrollX), Math.round(r.top + scrollY), Math.round(r.width), Math.round(r.height)] }; });
     const unlabelled = [...document.querySelectorAll('input,select,textarea')].filter(e => e.type !== 'hidden' && !['submit', 'button'].includes(e.type) && vis(e)).filter(e => !(e.labels && [...e.labels].some(l => clean(l.innerText))) && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')).map(e => ({ kind: e.tagName.toLowerCase(), placeholder: clean(e.getAttribute('placeholder')), near: clean(e.previousElementSibling?.innerText || e.parentElement?.innerText).slice(0, 60) }));
-    const nameless = [...document.querySelectorAll('button,[role=button],input[type=submit],a[href]')].filter(vis).filter(e => !clean(e.innerText || e.value || e.getAttribute('aria-label') || e.getAttribute('title'))).length;
+    // a name a screen reader can say: its text, an image's alt text or an icon's title inside it, or a label pointed to
+    const named = e => clean(e.innerText || e.value || e.getAttribute('aria-label') || e.getAttribute('title') || [...e.querySelectorAll('img[alt],svg title,[aria-label]')].map(x => x.getAttribute('alt') || x.getAttribute('aria-label') || x.textContent).join(' ') || (e.getAttribute('aria-labelledby') || '').split(/\s+/).map(id => document.getElementById(id)?.innerText || '').join(' '));
+    const nameless = [...document.querySelectorAll('button,[role=button],input[type=submit],a[href]')].filter(vis).filter(e => !named(e)).length;
+    // hidden on purpose (a skip link waiting off-screen, text only for screen readers): not something a visitor sees
+    const hiddenOnPurpose = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || (r.width <= 2 && r.height <= 2) || /rect\(0|inset\(50%/.test(cs.clip + ' ' + cs.clipPath); };
+    // inside a strip that scrolls sideways on its own (a swipe strip): meant to run past the edge
+    const inStrip = e => { for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) { const ox = getComputedStyle(x).overflowX; if (/auto|scroll|hidden|clip/.test(ox) && x.scrollWidth > x.clientWidth + 2) return true; } return false; };
+    // a link inside a sentence: the size of the text is fine (the target-size rule leaves these out)
+    const inSentence = e => { if (e.tagName !== 'A' || getComputedStyle(e).display !== 'inline') return false; const p = e.closest('p,li,td,dd,blockquote,figcaption,label'); return !!p && clean(p.innerText).length > clean(e.innerText).length + 15; };
     const W = innerWidth;
     const sideways = document.documentElement.scrollWidth > W + 2;
-    const cutOff = [...document.querySelectorAll('button,a[href],input,select,textarea,img,h1,h2,p')].filter(vis).filter(e => { const r = e.getBoundingClientRect(); return r.right > W + 2 || r.left < -2; }).slice(0, 8).map(e => clean(e.innerText || e.value || e.getAttribute('alt') || e.tagName));
-    const tiny = [...document.querySelectorAll('button,a[href],input[type=submit],input[type=checkbox],input[type=radio]')].filter(vis).filter(e => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).slice(0, 8).map(e => clean(e.innerText || e.value || e.getAttribute('aria-label') || e.type));
-    return { width: W, links, unlabelled, nameless, sideways, scrollWidth: document.documentElement.scrollWidth, cutOff, tiny };
+    const cutOff = [...document.querySelectorAll('button,a[href],input,select,textarea,img,h1,h2,p')].filter(vis).filter(e => !hiddenOnPurpose(e) && !inStrip(e)).filter(e => { const r = e.getBoundingClientRect(); return r.right > W + 2 || r.left < -2; }).slice(0, 8).map(e => clean(e.innerText || e.value || e.getAttribute('alt') || e.tagName));
+    const tinyAll = [...document.querySelectorAll('button,a[href],input[type=submit],input[type=checkbox],input[type=radio]')].filter(vis).filter(e => !hiddenOnPurpose(e) && !inSentence(e) && !(/checkbox|radio/.test(e.type) && e.labels && e.labels.length)).filter(e => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; });
+    const tiny = tinyAll.slice(0, 8).map(e => clean(named(e) || e.type));   // the first few names; tinyCount is every one
+    return { width: W, links, unlabelled, nameless, sideways, scrollWidth: document.documentElement.scrollWidth, cutOff, tiny, tinyCount: tinyAll.length };
   });
   const png = phone ? (await page.screenshot({ type: 'png', fullPage: true })).toString('base64') : undefined;
   const jpeg = phone ? (await page.screenshot({ type: 'jpeg', quality: 90, fullPage: true })).toString('base64') : undefined;   // full width too, for a page that slides sideways
@@ -116,6 +125,12 @@ async function look() {
       let label = kind === 'link' || kind === 'button' ? clean(e.innerText || e.value || e.getAttribute('aria-label')) : clean(labels.join(' ') || e.getAttribute('aria-label') || e.getAttribute('placeholder'));
       const x = { ref, kind, label };
       if (kind === 'text box') { x.value = clean(e.value); if (type === 'password') x.secret = true; if (type === 'search' || e.getAttribute('role') === 'searchbox' || e.closest('[role=search]') || /search|find|filter/i.test(label || '')) x.search = true; }
+      // facts for filling a form properly: the box's type, whether it must be filled, its limits, and which form it is in
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') { x.type = tag === 'input' ? (type || 'text') : tag; if (e.required) x.required = true; if (e.min) x.min = e.min; if (e.max) x.max = e.max; if (kind === 'radio') x.group = e.name || ''; }
+      if (kind === 'button') x.submit = tag === 'button' ? (e.type || 'submit') === 'submit' : type === 'submit';
+      const f = e.form || e.closest('form'); x.form = f ? [...document.forms].indexOf(f) : -1;
+      // card boxes: never typed in (safety, so the autocomplete name and id are read here, but never shown)
+      if (kind === 'text box' && (/^cc-/.test(e.getAttribute('autocomplete') || '') || /card.?(number|no\b)|cardnumber|\bcvc\b|\bcvv\b|security code|expir|exp.?date|name on card/i.test([label, e.name, e.id, e.getAttribute('autocomplete')].join(' ')))) x.card = true;
       if (kind === 'checkbox' || kind === 'radio') x.checked = e.checked;
       if (kind === 'dropdown') { x.value = clean(e.options[e.selectedIndex]?.text); x.options = [...e.options].map(o => clean(o.text)); }
       els.push(x);
@@ -174,11 +189,15 @@ async function act({ kind, ref, text }) {
   const n0 = navs; let error = null; const t0 = Date.now();
   try { if (kind === 'doubleclick') await page.locator(sel).first().dblclick({ timeout: 6000, noWaitAfter: true }); else await perform(step); } catch (e) { error = e.message.split('\n')[0]; }
   await settle();
-  const after = await look();
   const navigated = navs !== n0;
+  // a press on a form the browser itself refused (a required box, a wrong email): it shows its own small bubble
+  let bubble = [];
+  if ((kind === 'click' || kind === 'doubleclick') && !navigated) bubble = await page.evaluate(sel => { const b = document.querySelector(sel); const f = b && (b.form || b.closest('form')); if (!f) return [];
+    return [...f.elements].filter(e => e.willValidate && !e.validity.valid && e.validationMessage).slice(0, 5).map(e => ({ label: (e.labels && e.labels[0] ? e.labels[0].innerText : e.getAttribute('aria-label') || e.getAttribute('placeholder') || '').trim().slice(0, 60), message: e.validationMessage.slice(0, 120) })); }, sel).catch(() => []);
+  const after = await look();
   if (!error && kind !== 'doubleclick') { if (navigated) pageSteps = []; else pageSteps.push(step); }
   if (rec) rec.after = await full();
-  return { ok: !error, error, step, navigated, changed: after.hash !== before.hash, look: after, rec, ms: Date.now() - t0, signals: signals.splice(0) };
+  return { ok: !error, error, step, navigated, changed: after.hash !== before.hash, look: after, rec, ms: Date.now() - t0, signals: signals.splice(0), bubble };
 }
 
 const full = async () => (await page.screenshot({ type: 'png', fullPage: true })).toString('base64');
@@ -260,8 +279,16 @@ const routes = {
   'POST /close': async () => { await shut(); return { ok: true }; },
 };
 
+// Only the front desk may call her hands: it sends the key in hands-key (the same file on both machines, never in
+// the code). While key-required is absent (during a changeover), a call without a key is still let through and noted;
+// a wrong key never is.
+const KEY_FILE = path.join(__dirname, 'hands-key'), KEY_REQUIRED = path.join(__dirname, 'hands-key-required');
+const keyOk = req => { let k = ''; try { k = fs.readFileSync(KEY_FILE, 'utf8').trim(); } catch {} const given = String(req.headers['x-doris-key'] || '');
+  if (!given) return !fs.existsSync(KEY_REQUIRED) && (console.log('a call without the key (allowed until key-required is set)'), true);
+  return !!k && given.length === k.length && require('crypto').timingSafeEqual(Buffer.from(given), Buffer.from(k)); };
 let queue = Promise.resolve();
 http.createServer((req, res) => {
+  if (!keyOk(req)) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"no"}'); }
   let d = ''; req.on('data', c => { d += c; if (d.length > 2e5) req.destroy(); });
   req.on('end', () => {
     queue = queue.then(async () => {

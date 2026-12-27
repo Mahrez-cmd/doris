@@ -49,8 +49,12 @@ const today = () => new Date().toISOString().slice(0, 10);
 function countToday(add = 0) { const f = path.join(DATA, 'days.json'), d = jread(f, {}); d[today()] = (d[today()] || 0) + add; if (add) jwrite(f, d); return d[today()]; }
 
 // ---------- Doris's computer ----------
+// Only the front desk may call her hands: it sends the key kept in hands-key (outside the code and the data folders).
+const HANDS_KEY_FILE = process.env.DORIS_HANDS_KEY_FILE || path.join(__dirname, '..', 'hands-key');
+const handsKey = () => { try { return fs.readFileSync(HANDS_KEY_FILE, 'utf8').trim(); } catch { return ''; } };
 async function hands(route, body, timeout = 120000) {
-  const r = await fetch(HANDS + route, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
+  const k = handsKey();
+  const r = await fetch(HANDS + route, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json', ...(k ? { 'x-doris-key': k } : {}) }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
   const j = await r.json().catch(() => ({ ok: false, error: `the computer answered ${r.status}` }));
   return j;
 }
@@ -74,21 +78,38 @@ const strip = o => JSON.parse(JSON.stringify(o, (k, v) => (['png', 'jpeg', 'befo
 
 // ---------- one visit at a time ----------
 let busy = null; const queue = [];
+const QUEUE_MAX = Number(process.env.DORIS_QUEUE || 10);   // a crowd can't build an endless queue
+// the running job is kept on disk, so a restart can say what happened and pick it up again
+const JOB_FILE = path.join(DATA, 'current-job.json');
+function noteJob(patch) { if (!busy) return; Object.assign(busy, patch); jwrite(JOB_FILE, busy); }
+const pendingTests = vid => { const jobs = [busy, ...queue].filter(j => j && (j.kind === 'test' || j.kind === 'recheck')); return { all: jobs.length, mine: jobs.filter(j => j.vid === vid).length }; };
 function queuePos(vid) { const i = queue.findIndex(q => q.vid === vid); return i < 0 ? 0 : i + 1; }
 function enqueue(job) {
   if (job.kind !== 'test' && job.kind !== 'recheck' && countToday() >= LIMITS.visitsPerDay) return say(job.vid, 'desk', `Doris has done all the shopping she's allowed today (${LIMITS.visitsPerDay} visits). She'll be back tomorrow, jumper and all.`);
   if (busy?.vid === job.vid || queue.some(q => q.vid === job.vid)) return say(job.vid, 'desk', 'Doris is already on it. One errand at a time, please!');
+  if (queue.length >= QUEUE_MAX) return say(job.vid, 'desk', `Doris's queue is full just now (${queue.length} waiting). Please try again in a few minutes.`);
   queue.push(job);
   if (busy) say(job.vid, 'desk', `Doris is mid-shop for someone else. You're number ${queuePos(job.vid)} in the queue. Grab a mince pie, she won't be long.`);
   pump();
 }
 async function pump() {
   if (busy || !queue.length) return;
-  const job = queue.shift(); busy = job; if (job.kind !== 'test' && job.kind !== 'recheck') countToday(1);   // site tests have their own limit
+  const job = queue.shift(); busy = job; jwrite(JOB_FILE, job); if (job.kind !== 'test' && job.kind !== 'recheck') countToday(1);   // site tests have their own limit
   try { await (job.kind === 'test' || job.kind === 'recheck' ? T.run(job) : job.kind === 'retry' ? retry(job) : visit(job)); }
   catch (e) { say(job.vid, 'desk', `Something broke on the way: ${plain(e)}`); console.error(e); }
-  finally { busy = null; setImmediate(pump); }
+  finally { busy = null; try { fs.unlinkSync(JOB_FILE); } catch {} setImmediate(pump); }
 }
+// After a restart: the job that was running is said out loud, never dropped silently. Her save from it is cleaned
+// up. A site test starts again once (it was not counted); a shopping visit is not repeated without being asked.
+setTimeout(async () => {
+  const j = jread(JOB_FILE, null); if (!j) return; try { fs.unlinkSync(JOB_FILE); } catch {}
+  for (let i = 0; i < 30; i++) { const st = await hands('/status', undefined, 4000).catch(() => null); if (st?.ok) break; await new Promise(ok => setTimeout(ok, 2000)); }   // her computer may still be coming back from a rewind
+  if (j.saveId) await hands('/forget', { id: j.saveId }).catch(() => null);
+  const test = j.kind === 'test' || j.kind === 'recheck';
+  if (test && !j.restarted) { say(j.vid, 'desk', "Doris's front desk restarted in the middle of your test. It didn't use up a test, and she's starting it again from the beginning."); enqueue({ ...j, saveId: undefined, restarted: true }); }
+  else if (test) say(j.vid, 'desk', "Doris's front desk restarted in the middle of your test again, so she has stopped. It didn't use up a test. Send the link again when you're ready.");
+  else say(j.vid, 'desk', "Doris's front desk restarted in the middle of her visit, so it stopped there. Send her again when you're ready.");
+}, 2000);
 
 const isSend = el => el && el.kind === 'button';  // pressing a button can send something, so she saves first
 const label = (look, ref) => look.elements.find(e => e.ref === ref);
@@ -281,18 +302,19 @@ function shopLinkFor(vid, text, host) {
   return { url: `${SHOP_INTERNAL}/v/${vid}${pm[2] || '/'}${u.search}` };
 }
 // Doris the tester: site tests from a pasted link (with proof), the jumper-shop test in one press, and rechecks.
-const T = testerDesk.create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf: report.pdf, SHOP_INTERNAL, plain });
+const T = testerDesk.create({ DATA, say, hands, visitor, saveVisitor, enqueue, box, pdf: report.pdf, SHOP_INTERNAL, plain, pending: pendingTests, noteJob });
 async function chat(vid, text, host) {
   text = String(text || '').trim().slice(0, 500); if (!text) return;
   say(vid, 'you', text);
-  const link = shopLinkFor(vid, text, host);
+  // a link, with or without https://, and without the comma or bracket after it
+  let found = T.findLink(text), link = found ? shopLinkFor(vid, found.url, host) : null;
   // a link to someone's own site: a site test (with proof). Links to this page or Doris's own shop never are.
-  const ownHost = h => { try { const u = new URL(String(text).match(/https?:\/\/[^\s<>"']+/i)[0]); if (/^\/s\/[\w-]+(\/|$)/.test(u.pathname) && u.protocol === 'https:') return false;   // our public sample sites can be tested like anyone's site, with a proof code
+  const ownHost = h => { try { const u = new URL(found.url); if (/^\/s\/[\w-]+(\/|$)/.test(u.pathname) && /^https?:$/.test(u.protocol)) return false;   // our public sample sites can be tested like anyone's site, with a proof code
     return [h, 'localhost', '127.0.0.1'].includes(u.host) || u.hostname === (h || '').split(':')[0] || u.hostname === new URL(SHOP_INTERNAL).hostname || /\.sprites?\.(app|dev|internal)$/i.test(u.hostname); } catch { return true; } };
-  if (link?.bad && !ownHost(host) && await T.chat(vid, text)) return;
+  if (link?.bad && !ownHost(host)) { if (await T.chat(vid, found)) return; if (found.schemeless) found = link = null; }   // "index.html" is not a link
   if (link?.bad) return say(vid, 'desk', 'Doris only visits the Jolly Jumpers shop shown on this page. That keeps her out of trouble, and keeps strangers from sending her anywhere else.');
   if (link) { visitor(vid).lastKind = 'visit'; const v = visitor(vid); const record = !!v.recordNext; if (record) { v.recordNext = false; saveVisitor(v); } return enqueue({ kind: 'visit', vid, url: link.url, record }); }
-  if (T.wantsRecheck(vid) && /\b(fixed|check again|recheck|test again|try again|go again|have another go|try it again)\b/i.test(text)) return T.recheck(vid);
+  if (T.wantsRecheck(vid) && !T.isQuestion(text) && /\b(fixed|check again|recheck|test again|try again|go again|have another go|try it again)\b/i.test(text)) return T.recheck(vid);
   if (/\b(try again|retry|go again|have another go|try it again)\b/i.test(text)) return enqueue({ kind: 'retry', vid });
   if (busy?.vid === vid) return say(vid, 'desk', "She's concentrating. Ask her when she's finished this go.");
   // Questions use the AI too, so they have their own limits: one at a time each, 10 a day each, 150 a day for everyone.
@@ -300,7 +322,7 @@ async function chat(vid, text, host) {
   if (asking.has(vid)) return say(vid, 'desk', 'One question at a time, please. She is still answering the last one.');
   if ((d[vk] || 0) >= LIMITS.questionsPerVisitor || (d[qk] || 0) >= LIMITS.questionsPerDay) return say(vid, 'desk', "Doris has answered all the questions she's allowed today. She'll be back tomorrow.");
   d[qk] = (d[qk] || 0) + 1; d[vk] = (d[vk] || 0) + 1; jwrite(f, d);
-  asking.add(vid); try { return await ask(vid, text); } finally { asking.delete(vid); }
+  asking.add(vid); try { if (T.wantsAnswer(vid) && await T.answer(vid, text)) return; return await ask(vid, text); } finally { asking.delete(vid); }   // after a site test: answered from that test
 }
 const asking = new Set();
 
@@ -344,7 +366,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...setCookie });
       return res.end(JSON.stringify({ vid, shopUrl: `/shop/v/${vid}/`, messages: v.messages.filter(m => m.n > after), fixes: shop.load(vid).fixes, fixNames: FIXES,
         busy: busy ? (busy.vid === vid ? 'you' : 'someone') : null, queue: queuePos(vid), brain: (await brain.connected()) ? `Gemini (${brain.MODEL}) via Fly.io connector` : 'STAND-IN (not AI, not Doris)',
-        limits: { ...LIMITS, ...T.LIM }, today: countToday(), tests: T.used(vid), sampleSite: { url: `https://${req.headers.host}/s/${siteKey(vid)}/`, owner: `/site/v/${vid}/keeper` }, phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
+        limits: { ...LIMITS, ...T.LIM }, today: countToday(), tests: T.used(vid), siteTest: T.wantsRecheck(vid), sampleSite: { url: `https://${req.headers.host}/s/${siteKey(vid)}/`, owner: `/site/v/${vid}/keeper` }, phase: busy?.vid === vid ? (busy.phase || 'shopping') : null, knit: knit(last), box: !!(await box.connected()), voice: !!(await voice.connected()),
         visit: last && { id: last.id, outcome: last.outcome, steps: last.steps.map(s => ({ n: s.n, what: `${s.action.kind} ${s.label || '(no label)'}`, result: s.error ? 'failed' : s.navigated ? 'new page' : s.changed ? 'changed' : 'nothing changed', shot: s.shot ? `${last.id}/${s.shot}` : null })), saves: last.saves.length, rewinds: last.rewinds } }));
     }
     if (url.pathname === '/api/chat' && req.method === 'POST') { const b = JSON.parse(await body(req) || '{}'); json(res, 200, { ok: true }); return chat(vid, b.text, req.headers.host); }
@@ -389,7 +411,10 @@ http.createServer(async (req, res) => {
 }).listen(Number(process.env.PRIVATE_PORT || 8079), '127.0.0.1', () => console.log('private door on 127.0.0.1:', process.env.PRIVATE_PORT || 8079));
 
 // Doris's browser sees the shop here. No shopkeeper panel on this side.
+// healthy practice pages, only on the test copy (for proving there are no false alarms); never on the live page
+const HEALTHY = process.env.DORIS_FIXTURES === '1' ? require('./test-healthy-sites') : null;
 http.createServer((req, res) => {
+  if (HEALTHY && /^\/healthy\//.test(new URL(req.url, 'http://x').pathname)) return HEALTHY.handle(req, res);
   const bm = new URL(req.url, 'http://x').pathname.match(/^\/s\/([\w-]+)/);   // the sample booking site, for site tests
   if (bm) return booking.handle(req, res, { base: `/s/${bm[1]}`, key: bm[1], keeper: false });
   const m = new URL(req.url, 'http://x').pathname.match(/^\/v\/([\w-]+)/);

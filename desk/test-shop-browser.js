@@ -8,7 +8,7 @@ const HANDS = process.env.DORIS_HANDS || 'http://hands--mcp-doris-computer.sprit
 const SHOP = process.env.DORIS_SHOP || 'http://shop--doris-front-desk.sprite.internal';
 const shop = createShop({ dataDir: process.env.DORIS_DATA || path.join(__dirname, '..', 'data') });
 const KEY = 'browsertest' + Date.now().toString(36);
-const call = async (route, body) => (await fetch(HANDS + route, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) })).json();
+const call = async (route, body) => (await fetch(HANDS + route, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', ...require('./hands-key').header() }, body: body && JSON.stringify(body) })).json();
 let fails = 0; const check = (what, ok, saw) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${saw !== undefined ? `  (saw: ${saw})` : ''}`); if (!ok) fails++; };
 const find = (look, kind, re) => look.elements.find(e => e.kind === kind && re.test(e.label || ''));
 async function act(look, kind, re, how, text) { const e = typeof re === 'function' ? re(look) : find(look, kind, re); if (!e) throw new Error(`no ${kind} matching ${re} on ${look.address}`); const r = await call('/act', { kind: how, ref: e.ref, text }); if (!r.ok) throw new Error(r.error); return r; }
