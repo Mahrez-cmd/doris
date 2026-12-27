@@ -3,6 +3,8 @@
 // sideways, buttons and links are easy to tap, text is easy to read, every picture loads, nothing is cut off, and
 // movement stops for people who have asked for less of it. Then it walks one whole visit with the keyboard and mouse.
 // Usage (on the front desk): node desk/test-page.js OUTDIR [scene…]   pictures of each screen go in OUTDIR
+// The page that's really online, looked at and not used:  PAGE_LIVE=https://… node desk/test-page.js OUTDIR
+// With PAGE_PRESS=1 it also presses "Break something and send her round" once: a real visit to our own sample site, one of the day's five.
 'use strict';
 const fs = require('fs'), path = require('path');
 process.env.PAGE_SPEED = process.env.PAGE_SPEED || '25';
@@ -30,8 +32,8 @@ function look() {
   for (const e of root.querySelectorAll('.quote,.say-it p,.offer .who')) { if (!seen(e)) continue; const r = document.createRange(); r.selectNodeContents(e); const words = [...e.querySelectorAll('span,p,h2'), e].filter(x => [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect(); }), text = words.length ? Math.max(...words.map(g => g.bottom)) - Math.min(...words.map(g => g.top)) : 0, img = e.querySelector('img'), pic = img?.naturalWidth ? img.offsetWidth * img.naturalHeight / img.naturalWidth : 0, h = e.getBoundingClientRect().height, need = Math.max(text, pic, 44); if (h > need + 56) out.push(`a speech box ${Math.round(h)} px tall, and her words and picture need ${Math.round(need)}`); }
   // what a screen opens with has nothing lying over it
   if (document.elementFromPoint && scrollY < 4 && root === document.body) for (const e of document.querySelectorAll('#app .head h1,#app .head .lede,#app .head .quote,#app .head button,#app .head a')) { if (!seen(e)) continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (y > innerHeight) continue; const t = document.elementFromPoint(x, y); if (t && !e.contains(t) && !t.contains(e)) out.push(`covered: "${name(e)}" lies under "${name(t)}"`); }
-  // on a computer the scarf comes from her hands, level with her jumper, and no words lie over her
-  { const c = document.getElementById('scarf'), her = document.querySelector('.knitter img')?.getBoundingClientRect(); if (c && her && W >= 980 && c.getBoundingClientRect().width) { const b = c.getBoundingClientRect(); if (!her.width) out.push('she is missing from her own screen'); const x = b.left + +c.dataset.front, mid = b.top + b.height / 2; if (!(x > her.left && x < her.left + her.width * .5)) out.push(`the scarf ends at ${Math.round(x)}, and she stands from ${Math.round(her.left)} to ${Math.round(her.right)}`); if (mid < her.top + her.height * .28 || mid > her.top + her.height * .75) out.push(`the scarf is not level with her: its middle is ${Math.round((mid - her.top) / her.height * 100)}% of the way down her`); for (const e of document.querySelectorAll('.show h1,.show .try,.show .label,.show .tally,.show .leave')) { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); if (r.width && r.right > her.left && r.bottom > her.top && r.top < her.bottom) out.push(`words lie over her: ${name(e)}`); } } }
+  // no words lie over her, and on a computer the scarf comes from her hands, level with her jumper
+  { const c = document.getElementById('scarf'), her = document.querySelector('.knitter img')?.getBoundingClientRect(); if (c && her && c.getBoundingClientRect().width) { const b = c.getBoundingClientRect(); if (!her.width) out.push('she is missing from her own screen'); const x = b.left + +c.dataset.front, mid = b.top + b.height / 2; if (W >= 980 && !(x > her.left && x < her.left + her.width * .5)) out.push(`the scarf ends at ${Math.round(x)}, and she stands from ${Math.round(her.left)} to ${Math.round(her.right)}`); if (W >= 980) if (mid < her.top + her.height * .28 || mid > her.top + her.height * .75) out.push(`the scarf is not level with her: its middle is ${Math.round((mid - her.top) / her.height * 100)}% of the way down her`); if (W < 980) { const s = document.querySelector('.show').getBoundingClientRect(); if (Math.abs(s.bottom - her.bottom) > 3) out.push(`she is cut off ${Math.round(s.bottom - her.bottom)} px above the edge of her scene`); } for (const e of document.querySelectorAll('.show h1,.show .try,.show .label,.show .tally,.show .leave')) { const g = document.createRange(); g.selectNodeContents(e); const r = (e.matches('h1,.try') ? g : e).getBoundingClientRect(); if (r.width && r.right > her.left && r.bottom > her.top && r.top < her.bottom) out.push(`words lie over her: ${name(e)}`); } } }
   // each morning's name stands under its own square
   for (const w of root.querySelectorAll('.week')) { if (!seen(w)) continue; const W = w.getBoundingClientRect().width, li = [...w.querySelectorAll('li')], c = w.querySelector('canvas').getBoundingClientRect(); if (li.length && Math.abs(c.width - W) > 4) out.push(`her week is ${Math.round(c.width)} px wide and its names ${Math.round(W)}`); for (const l of li) { const g = document.createRange(); g.selectNodeContents(l); if (g.getBoundingClientRect().width > l.getBoundingClientRect().width + 1) out.push(`a morning's name is wider than its square: ${name(l)}`); } const knit = li.length * (c.height - 12) / 14 * 16 * .9 + 8; if (li.length && Math.abs(knit - W) > W * .05) out.push(`her squares are ${Math.round(knit)} px wide and their names ${Math.round(W)}`); }   // 14 stitches across a square, 16 along it: see wool.js
   // the bar along the top, and the bar that stays at the bottom
@@ -85,10 +87,28 @@ async function still(b, port) {   // for people who have asked their device for 
   check(await p.evaluate(() => document.getElementById('scarf').toDataURL()) === one, 'and her scarf is still there after a look elsewhere'); await c.close();
 }
 
+// the page that's online: its front, the example and the morning visit, at two sizes. It sends nothing, unless asked to press the one button.
+async function online(b, base) {
+  for (const [w, h] of [[390, 844], [1366, 768]]) {
+    const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, deviceScaleFactor: w < 700 ? 2 : 1 }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(`${m.text()} ${m.location?.().url || ''}`); });
+    for (const [at, hash] of [['start', ''], ['example', '#example'], ['watch', '#watch']]) {
+      if (at === 'start') await p.goto(base); else await p.evaluate(x => { location.hash = x; }, hash);
+      const there = await p.waitForFunction(x => document.documentElement.dataset.at === x, at, { timeout: 20000 }).then(() => true, () => false); check(there, `${w}: ${at} opens`); if (!there) continue;
+      await p.evaluate(() => document.fonts.ready); await nap(1200); for (const x of await p.evaluate(look)) fail(`online ${at} ${w}`, x); await p.screenshot({ path: path.join(OUT, `online-${at}-${w}.jpg`), type: 'jpeg', quality: 80 });
+    }
+    if (process.env.PAGE_PRESS && w === 390 && await p.locator('#house .btn').count()) {
+      await p.click('#house .btn'); const h1 = () => p.innerText('#app h1'), done = await p.waitForFunction(() => /She (found|missed) it|on her\./.test(document.querySelector('#app h1').innerText), null, { timeout: 240000 }).then(() => true, () => false);
+      check(done && /She found it/.test(await h1()) && await p.isVisible('#letter'), `${w}: one press ends in her letter`, await h1()); await p.screenshot({ path: path.join(OUT, `online-letter-${w}.jpg`), type: 'jpeg', quality: 80 });
+    }
+    check(!errors.length, `${w}: no errors on the page`, errors.slice(0, 3).join(' | ')); await c.close();
+  }
+}
+
 // a few at a time: quick, without slowing the computer so much that a timing goes wrong
 async function some(jobs, n) { const left = [...jobs]; await Promise.all(Array.from({ length: n }, async () => { while (left.length) await left.shift()(); })); }
 
 (async () => {
+  if (process.env.PAGE_LIVE) { const b = await chromium.launch({ channel: 'chromium' }); await online(b, process.env.PAGE_LIVE); await b.close(); console.log(`RESULT page-online ${fails ? `FAIL (${fails})` : 'PASS'}: ${process.env.PAGE_LIVE}, pictures in ${OUT}`); process.exit(fails ? 1 : 0); }
   const t0 = Date.now(), { server, port } = await pretend.start(0), b = await chromium.launch({ channel: 'chromium' }), scenes = ONLY.length ? ONLY : pretend.SCENES;
   const PART = process.env.PAGE_PART?.split(','), sizes = SIZES.filter(s => !PART || PART.includes(String(s[0]))), has = x => PART ? PART.includes(x) : !ONLY.length;   // PAGE_PART=390,768 or walk or still, or some of each: only those parts
   await some(sizes.map(s => () => screens(b, port, scenes, s)), 3);
